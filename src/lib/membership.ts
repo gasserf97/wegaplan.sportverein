@@ -106,12 +106,39 @@ export async function courtBookingIsFree(userId: string, sport: CourtSport = "TE
   return hasActiveCourtSeasonCard(userId, sport);
 }
 
-/** Startziel für angemeldete Nutzer: zuerst Stammdaten, sonst Tennis/Kurse. */
+/** Ohne Renewal – für Start-Weiterleitung. */
+async function hasActiveClubMembershipNow(userId: string) {
+  const now = new Date();
+  const subscription = await prisma.subscription.findFirst({
+    where: {
+      userId,
+      plan: { kind: "MEMBERSHIP" },
+      ...currentlyValidSubscriptionFilter(now),
+    },
+    select: { id: true },
+  });
+  return Boolean(subscription);
+}
+
+/**
+ * Startziel für angemeldete Nutzer:
+ * Stammdaten → Tennis (mit Saisonkarte) → Mitgliedschaften (ohne Vereinsabo) → Kurse.
+ */
 export async function getLoggedInHomePath(userId: string) {
   if (!(await isUserProfileComplete(userId))) return "/konto/familie";
   if (await hasActiveTennisSeasonCardNow(userId)) {
     const tennisCourts = await prisma.court.count({ where: { sport: "TENNIS" } });
     if (tennisCourts > 0) return "/tennisplatz";
+  }
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+  if (
+    user?.role !== "ADMIN" &&
+    !(await hasActiveClubMembershipNow(userId))
+  ) {
+    return "/abos";
   }
   return "/kurse";
 }
