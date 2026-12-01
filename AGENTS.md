@@ -7,3 +7,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Prüfung der Oberfläche
+
+Screenshots und Bildschirmaufnahmen nicht von selbst anfertigen. Keinen Browser-Agenten starten, der die Seite fotografiert oder filmt.
+
+Änderungen an der Oberfläche im Code prüfen: Typecheck, Lint und gezielte Aufrufe gegen den laufenden Server. Einen Browser mit Foto oder Video nur öffnen, wenn das ausdrücklich verlangt wird.
