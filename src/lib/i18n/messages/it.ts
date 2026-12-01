@@ -993,7 +993,7 @@ export const it = {
       sectionHint: "La sezione assegna l'abbonamento in contabilità.",
       title: "Titolo",
       description: "Descrizione",
-      location: "Luogo",
+      location: "Luogo (opzionale)",
       accent: "Colore",
       pricingPlan: "Piano tariffario",
       pricingHint:
