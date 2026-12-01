@@ -311,6 +311,9 @@ function friendlyProviderMessage(detail: string) {
   if (/key not found/i.test(detail)) {
     return "Der hinterlegte Brevo-API-Key ist bei Brevo unbekannt. Unter Verein → Eigener Mail-Versand einen neuen Schlüssel eintragen (Brevo → SMTP & API → API-Schlüssel).";
   }
+  if (/535|authentication unsuccessful|invalid login/i.test(detail)) {
+    return "Microsoft/GoDaddy hat die SMTP-Anmeldung abgelehnt. SMTP-Benutzer und Absender müssen die volle Postfach-Adresse sein, Passwort prüfen, und in Microsoft 365 für dieses Postfach „Authentifiziertes SMTP“ aktivieren. Bei aktiver Mehrfaktor-Anmeldung ein App-Kennwort verwenden.";
+  }
   if (/ETIMEDOUT|timeout|ESOCKET|ENETUNREACH|ECONNREFUSED/i.test(detail)) {
     return "SMTP-Verbindung hängt/timeout – Render Free blockiert Ports 587/465. Bitte BREVO_API_KEY (HTTPS) nutzen oder Render auf einen bezahlten Plan upgraden.";
   }
