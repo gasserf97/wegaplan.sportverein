@@ -129,24 +129,27 @@ export default async function ClubsPage({
                 name: "smtpHost",
                 label: "SMTP-Host",
                 defaultValue: platformMail.smtpHost,
+                hint: "Titan/GoDaddy: smtpout.secureserver.net · Microsoft 365: smtp.office365.com",
               },
               {
                 name: "smtpPort",
                 label: "SMTP-Port",
                 defaultValue: platformMail.smtpPort,
+                hint: "Titan/GoDaddy: 465 · Microsoft 365: 587",
               },
               {
                 name: "smtpUser",
                 label: "SMTP-Benutzer",
                 defaultValue: platformMail.smtpUser,
+                hint: "Volle Postfach-Adresse, z. B. info@deinedomain.com",
               },
               {
                 name: "smtpPass",
                 label: "SMTP-Passwort",
                 type: "password",
                 hint: platformMail.smtpPass
-                  ? "Gespeichert. Leer lassen zum Behalten."
-                  : "Bei SMTP Pflicht. Ohne Passwort bleibt der Versand unvollständig.",
+                  ? "Gespeichert. Leer lassen zum Behalten. Titan: Postfach-Passwort, nicht GoDaddy-Konto."
+                  : "Bei SMTP Pflicht. Titan: Postfach-Passwort, nicht das GoDaddy-Konto-Passwort.",
               },
             ]}
           />
