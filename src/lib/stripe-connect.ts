@@ -204,7 +204,6 @@ function sectionBank(config: {
 }
 
 async function persistPayoutLast4(sectionId: string, last4: string) {
-  if (!last4) return "";
   await prisma.sectionPaymentConfig.update({
     where: { sectionId },
     data: { stripePayoutLast4: last4 },
@@ -253,11 +252,14 @@ async function syncPayoutLast4FromSectionKey(
     object: "bank_account",
     limit: 10,
   });
-  const last4 = bankLast4FromList(existing, preferredLast4);
-  return persistPayoutLast4(sectionId, last4);
+  // Auch leer speichern, sonst bleibt ein altes Kontoende (z. B. aus Connect) stehen.
+  return persistPayoutLast4(
+    sectionId,
+    bankLast4FromList(existing, preferredLast4),
+  );
 }
 
-/** Hängt die IBAN der Sektion als Auszahlungskonto an ihr Stripe-Konto. */
+/** Liest das Stripe-Auszahlungskonto der Sektion (nicht die Überweisungs-IBAN). */
 export async function syncSectionPayoutBank(sectionId: string) {
   const config = await prisma.sectionPaymentConfig.findUnique({
     where: { sectionId },
@@ -268,18 +270,17 @@ export async function syncSectionPayoutBank(sectionId: string) {
   const sectionKey = cleanStripeEnv(decryptSecret(config?.stripeSecretKey ?? ""));
   if (sectionKey && isValidStripeSecretKey(sectionKey)) {
     try {
-      const last4 = await syncPayoutLast4FromSectionKey(
+      // Eigenes Konto: Auszahlungsende vom Sektions-Key lesen (nicht Connect-Altbestand).
+      return await syncPayoutLast4FromSectionKey(
         sectionId,
         sectionKey,
         bank.last4,
         config?.stripeAccountId ?? "",
       );
-      // Eigenes Konto: Auszahlungsende vom Sektions-Key lesen (nicht Connect-Altbestand).
-      if (last4) return last4;
     } catch (error) {
       console.error("Stripe Auszahlungskonto (Sektions-Key)", sectionId, error);
     }
-    // Kein Connect-Fallback: sonst bleibt ein veraltetes Kontoende (falsche Warnung).
+    // Bei Fehler kein Connect-Fallback – veraltetes Ende löschen, wenn es nicht zur IBAN passt.
     if (config?.stripePayoutLast4 && config.stripePayoutLast4 !== bank.last4) {
       await persistPayoutLast4(sectionId, "");
       return "";
