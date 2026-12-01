@@ -12,6 +12,7 @@ import {
   updateCourtCancelRefundMinutesAction,
   type CourtFormState,
 } from "@/app/actions/reservations";
+import type { CourtSport } from "@/generated/prisma/client";
 import {
   canCancelGuestReservation,
   formatCancelRefundMinutes,
@@ -65,10 +66,16 @@ export function AdminCourtsPanel({
   courts,
   reservations,
   sections,
+  sport,
+  calendarHref,
+  seasonCardLabel,
 }: {
   courts: CourtRow[];
   reservations: ReservationRow[];
   sections: SectionOption[];
+  sport: CourtSport;
+  calendarHref: string;
+  seasonCardLabel: string;
 }) {
   const [pending, start] = useTransition();
   const [cancelError, setCancelError] = useState<string | null>(null);
@@ -79,14 +86,14 @@ export function AdminCourtsPanel({
         <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <h2 className="text-2xl text-primary">Plätze</h2>
           <Link
-            href="/tennisplatz"
+            href={calendarHref}
             className="text-sm text-primary underline-offset-4 hover:underline"
           >
             Kalender ansehen
           </Link>
         </div>
 
-        <AddCourtForm sections={sections} />
+        <AddCourtForm sections={sections} sport={sport} />
 
         <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-card">
           <Table className="min-w-[64rem] table-auto">
@@ -172,8 +179,8 @@ export function AdminCourtsPanel({
           </Table>
         </div>
         <p className="mt-3 text-sm text-muted-foreground">
-          Stundenpreis für Gäste und Mitglieder ohne Tennis-Saisonkarte. Saisonkarten-Inhaber
-          spielen kostenlos.           „Storno mit Gutschrift“: Minuten vor Beginn, bis wann eine bezahlte
+          Stundenpreis für Gäste und Mitglieder ohne {seasonCardLabel}. Inhaber dieser
+          Saisonkarte spielen kostenlos. „Storno mit Gutschrift“: Minuten vor Beginn, bis wann eine bezahlte
           Reservierung storniert werden kann. Rückerstattung abzüglich der
           Transaktionskosten (Standard: 120 Min. = 2 Stunden). Pro Platz kann eine Sektion für die Buchhaltung
           hinterlegt werden.
@@ -274,7 +281,13 @@ export function AdminCourtsPanel({
   );
 }
 
-function AddCourtForm({ sections }: { sections: SectionOption[] }) {
+function AddCourtForm({
+  sections,
+  sport,
+}: {
+  sections: SectionOption[];
+  sport: CourtSport;
+}) {
   const [state, formAction, pending] = useActionState<CourtFormState, FormData>(
     createCourtAction,
     null,
@@ -293,6 +306,7 @@ function AddCourtForm({ sections }: { sections: SectionOption[] }) {
       action={formAction}
       className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-[1fr_10rem_7rem_minmax(10rem,1fr)_auto] sm:items-end"
     >
+      <input type="hidden" name="sport" value={sport} />
       <div className="grid gap-2">
         <Label htmlFor="court-name">Neuer Platz</Label>
         <Input

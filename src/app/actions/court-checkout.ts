@@ -23,6 +23,7 @@ import {
 import { isSectionStripeConfigured } from "@/lib/section-payments";
 import { startShowcaseCheckout } from "@/lib/stripe-demo";
 import { formatSlotDate, formatSlotTime } from "@/lib/booking";
+import { courtPlaceCopy } from "@/lib/court-sport";
 
 export async function expireStalePendingCourtReservations() {
   await prisma.courtReservation.updateMany({
@@ -59,9 +60,13 @@ export async function beginCourtReservationCheckout(reservationId: string) {
     }
   }
 
+  const place = courtPlaceCopy(reservation.court.sport);
+
   if (reservation.priceCents <= 0) {
     await activateCourtReservation(reservationId);
-    return { url: `/zahlung/erfolg?platz=1&kostenlos=1` };
+    return {
+      url: `/zahlung/erfolg?platz=1&kostenlos=1&sport=${reservation.court.sport}`,
+    };
   }
 
   const cardCents = Math.max(
@@ -75,7 +80,7 @@ export async function beginCourtReservationCheckout(reservationId: string) {
     }
     await activateCourtReservation(reservationId);
     return {
-      url: `/zahlung/erfolg?platz=1&kostenlos=1&guthaben=1`,
+      url: `/zahlung/erfolg?platz=1&kostenlos=1&guthaben=1&sport=${reservation.court.sport}`,
     };
   }
 
@@ -123,7 +128,7 @@ export async function beginCourtReservationCheckout(reservationId: string) {
             currency: "eur" as const,
             unit_amount: cardCents,
             product_data: {
-              name: `Tennisplatz ${reservation.court.name} – ${booker}`,
+              name: `${place.placeTitle} ${reservation.court.name} – ${booker}`,
               ...productDescription(description),
             },
           },

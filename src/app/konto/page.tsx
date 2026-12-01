@@ -49,6 +49,7 @@ import {
   toDateInputValue,
 } from "@/lib/format";
 import { membershipPeriodYear } from "@/lib/confirmation-title";
+import { courtPaths, loadCourtNavFlags } from "@/lib/court-sport";
 import { getServerI18n } from "@/lib/i18n";
 import type { Locale, TFunction } from "@/lib/i18n";
 import { calendarFeedUrls } from "@/lib/calendar-feed";
@@ -175,6 +176,13 @@ export default async function AccountPage() {
     }),
     getAccountTransactions(user.id, profile.name),
   ]);
+  const courtNav = await loadCourtNavFlags();
+  const tennisReservations = reservations.filter(
+    (item) => item.court.sport === "TENNIS",
+  );
+  const volleyballReservations = reservations.filter(
+    (item) => item.court.sport === "VOLLEYBALL",
+  );
   const membership = await assertClubMembership(user);
   const calendarUrls =
     profile.calendarSyncEnabled && profile.calendarFeedToken
@@ -644,28 +652,64 @@ export default async function AccountPage() {
         <PwaInstallMenuItem className="text-sm text-primary underline-offset-4 hover:underline" />
       </div>
 
-      <h2 className="mt-10 text-2xl text-primary">{t("account.tennisTitle")}</h2>
-      <div className="mt-4">
-        <MyReservationsList
-          reservations={reservations.map((r) => ({
-            id: r.id,
-            courtName: r.court.name,
-            category: r.court.category,
-            startsAt: r.startsAt.toISOString(),
-            endsAt: r.endsAt.toISOString(),
-            status: r.status,
-            priceCents: r.priceCents,
-            paidAt: r.paidAt?.toISOString() ?? null,
-            cancelRefundMinutesBeforeStart: r.court.cancelRefundMinutesBeforeStart,
-          }))}
-        />
-      </div>
-      <Link
-        href="/tennisplatz"
-        className="mt-3 inline-block text-sm text-primary underline-offset-4 hover:underline"
-      >
-        {t("account.tennisLink")}
-      </Link>
+      {courtNav.showTennis ? (
+        <>
+          <h2 className="mt-10 text-2xl text-primary">{t("account.tennisTitle")}</h2>
+          <div className="mt-4">
+            <MyReservationsList
+              calendarHref={courtPaths("TENNIS").public}
+              reservations={tennisReservations.map((r) => ({
+                id: r.id,
+                courtName: r.court.name,
+                category: r.court.category,
+                startsAt: r.startsAt.toISOString(),
+                endsAt: r.endsAt.toISOString(),
+                status: r.status,
+                priceCents: r.priceCents,
+                paidAt: r.paidAt?.toISOString() ?? null,
+                cancelRefundMinutesBeforeStart:
+                  r.court.cancelRefundMinutesBeforeStart,
+              }))}
+            />
+          </div>
+          <Link
+            href={courtPaths("TENNIS").public}
+            className="mt-3 inline-block text-sm text-primary underline-offset-4 hover:underline"
+          >
+            {t("account.tennisLink")}
+          </Link>
+        </>
+      ) : null}
+      {courtNav.showVolleyball ? (
+        <>
+          <h2 className="mt-10 text-2xl text-primary">
+            {t("account.volleyballTitle")}
+          </h2>
+          <div className="mt-4">
+            <MyReservationsList
+              calendarHref={courtPaths("VOLLEYBALL").public}
+              reservations={volleyballReservations.map((r) => ({
+                id: r.id,
+                courtName: r.court.name,
+                category: r.court.category,
+                startsAt: r.startsAt.toISOString(),
+                endsAt: r.endsAt.toISOString(),
+                status: r.status,
+                priceCents: r.priceCents,
+                paidAt: r.paidAt?.toISOString() ?? null,
+                cancelRefundMinutesBeforeStart:
+                  r.court.cancelRefundMinutesBeforeStart,
+              }))}
+            />
+          </div>
+          <Link
+            href={courtPaths("VOLLEYBALL").public}
+            className="mt-3 inline-block text-sm text-primary underline-offset-4 hover:underline"
+          >
+            {t("account.volleyballLink")}
+          </Link>
+        </>
+      ) : null}
 
       <DeleteOwnAccountSection
         minorNames={isHouseholdRoot ? minorNames : []}

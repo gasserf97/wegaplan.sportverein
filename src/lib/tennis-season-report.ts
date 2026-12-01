@@ -152,10 +152,11 @@ export async function loadTennisSeasonReport(
   const slotHours = BOOKING.slotMinutes / 60;
 
   const [courtCount, reservations] = await Promise.all([
-    prisma.court.count({ where: { active: true } }),
+    prisma.court.count({ where: { active: true, sport: "TENNIS" } }),
     prisma.courtReservation.findMany({
       where: {
         status: "CONFIRMED",
+        court: { sport: "TENNIS" },
         startsAt: { lt: range.endsAt },
         endsAt: { gt: range.startsAt },
       },

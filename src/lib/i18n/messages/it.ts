@@ -3,6 +3,7 @@ export const it = {
     courses: "Corsi",
     subscriptions: "Abbonamenti",
     tennis: "Campo da tennis",
+    volleyball: "Pallavolo",
     autos: "Prenotazione auto",
     account: "Il mio account",
     family: "La mia famiglia",
@@ -17,6 +18,7 @@ export const it = {
     tabSubscriptions: "Abbonamenti",
     tabCourses: "Corsi",
     tabTennis: "Tennis",
+    tabVolleyball: "Volley",
     tabAutos: "Auto",
     tabAccount: "Account",
     mainNavAria: "Navigazione principale",
@@ -31,6 +33,7 @@ export const it = {
     adminClub: "Società",
     adminSections: "Sezioni",
     adminCourts: "Campi da tennis",
+    adminVolleyball: "Campi da pallavolo",
     adminFleet: "Parco veicoli",
     adminTickets: "Ticket",
     adminHosting: "Visitatori",
@@ -566,6 +569,15 @@ export const it = {
       blocked: "I campi bloccati non sono prenotabili.",
     },
   },
+
+  volleyball: {
+    title: "Prenota il campo da pallavolo",
+    myReservations: "Le mie prenotazioni",
+    backToCalendar: "← Torna al calendario",
+    myTitle: "Le mie prenotazioni",
+    myDesc: "Prenotazioni del campo da pallavolo di {name}.",
+  },
+
   autos: {
     title: "Prenotazione auto",
     eyebrow: "Parco veicoli",
@@ -633,14 +645,16 @@ export const it = {
     noMembershipFirst:
       "Non avete ancora un abbonamento. Prima completate il tesseramento al club.",
     familyLink: "Gestisci famiglia ({n} {label})",
-    tennisTitle: "Tennis",
-    tennisLink: "Alle prenotazioni campo",
+    tennisTitle: "Prenotazioni campo da tennis",
+    tennisLink: "Prenota un campo da tennis",
+    volleyballTitle: "Prenotazioni campo da pallavolo",
+    volleyballLink: "Prenota un campo da pallavolo",
     calendarTitle: "Sincronizza calendario",
     calendarHint:
-      "Le prenotazioni confermate dei campi da tennis e i corsi prenotati possono comparire in Google Calendar e nel calendario iPhone. Per farlo, abbonatevi una volta al link personale.",
+      "Le prenotazioni confermate dei campi da tennis e da pallavolo e i corsi prenotati possono comparire in Google Calendar e nel calendario iPhone. Per farlo, abbonatevi una volta al link personale.",
     calendarEnable: "Sincronizza calendario",
     calendarChoicesHint: "Cosa mostrare nel calendario:",
-    calendarChoiceTennis: "Prenotazioni tennis",
+    calendarChoiceTennis: "Prenotazioni campi",
     calendarChoiceCourses: "Corsi",
     calendarChoiceChildCourses: "Corsi dei bambini",
     calendarSubscribeHint:
@@ -840,6 +854,7 @@ export const it = {
     cancelMessage: "Il pagamento è stato annullato. Nessun addebito.",
     cancelBackAutos: "Torna alle auto",
     cancelBackTennis: "Torna al tennis",
+    cancelBackVolleyball: "Torna alla pallavolo",
     cancelBackTitle: "Torna alle prenotazioni",
     cancelCatalog: "Torna al catalogo",
     transferTitle: "Bonifico bancario",

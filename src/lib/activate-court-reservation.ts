@@ -11,8 +11,11 @@ import { withStripeAccounts } from "@/lib/stripe";
 export function revalidateCourtBookingPaths() {
   revalidatePath("/tennisplatz");
   revalidatePath("/tennisplatz/meine");
+  revalidatePath("/volleyballplatz");
+  revalidatePath("/volleyballplatz/meine");
   revalidatePath("/konto");
   revalidatePath("/admin/tennisplaetze");
+  revalidatePath("/admin/volleyballplaetze");
   revalidatePath("/admin/buchhaltung");
   revalidatePath("/", "layout");
 }

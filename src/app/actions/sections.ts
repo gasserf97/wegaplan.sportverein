@@ -146,7 +146,7 @@ export async function deleteSectionAction(sectionId: string): Promise<ActionStat
     blockers.push(`${deviceCount} Fahrzeug${deviceCount === 1 ? "" : "e"}`);
   }
   if (courtCount > 0) {
-    blockers.push(`${courtCount} Tennisplatz${courtCount === 1 ? "" : "plätze"}`);
+    blockers.push(`${courtCount} Platz${courtCount === 1 ? "" : "plätze"}`);
   }
   if (pendingRefundCount > 0) {
     blockers.push(

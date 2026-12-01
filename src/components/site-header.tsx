@@ -23,6 +23,8 @@ function NavLinks({
   user,
   showAdmin,
   showFleet,
+  showTennis = true,
+  showVolleyball = false,
   linkClass,
   LinkComponent = Link,
   showPwaInstall = false,
@@ -31,6 +33,8 @@ function NavLinks({
   user: SessionUser | null;
   showAdmin?: boolean;
   showFleet?: boolean;
+  showTennis?: boolean;
+  showVolleyball?: boolean;
   linkClass: string;
   LinkComponent?: React.ElementType;
   showPwaInstall?: boolean;
@@ -46,9 +50,16 @@ function NavLinks({
       <Item href="/abos" className={linkClass}>
         {t("nav.subscriptions")}
       </Item>
-      <Item href="/tennisplatz" className={linkClass}>
-        {t("nav.tennis")}
-      </Item>
+      {showTennis ? (
+        <Item href="/tennisplatz" className={linkClass}>
+          {t("nav.tennis")}
+        </Item>
+      ) : null}
+      {showVolleyball ? (
+        <Item href="/volleyballplatz" className={linkClass}>
+          {t("nav.volleyball")}
+        </Item>
+      ) : null}
       {user && showFleet ? (
         <Item href="/autos" className={linkClass}>
           {t("nav.autos")}
@@ -112,6 +123,8 @@ export function SiteHeader({
   user,
   showAdmin = false,
   showFleet = false,
+  showTennis = true,
+  showVolleyball = false,
   homeHref = "/",
   lockNavigation = false,
   clubName = "Sportverein",
@@ -121,6 +134,8 @@ export function SiteHeader({
   user: SessionUser | null;
   showAdmin?: boolean;
   showFleet?: boolean;
+  showTennis?: boolean;
+  showVolleyball?: boolean;
   homeHref?: string;
   lockNavigation?: boolean;
   clubName?: string;
@@ -161,6 +176,8 @@ export function SiteHeader({
               user={user}
               showAdmin={showAdmin}
               showFleet={showFleet}
+              showTennis={showTennis}
+              showVolleyball={showVolleyball}
               linkClass={linkClass}
             />
           </nav>
@@ -230,6 +247,8 @@ export function SiteHeader({
                       user={user}
                       showAdmin={showAdmin}
                       showFleet={showFleet}
+                      showTennis={showTennis}
+                      showVolleyball={showVolleyball}
                       linkClass={linkClass}
                       LinkComponent={MobileNavLink}
                       showPwaInstall

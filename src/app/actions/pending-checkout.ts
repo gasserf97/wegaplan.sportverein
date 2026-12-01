@@ -18,9 +18,12 @@ function revalidateCommercePaths() {
   revalidatePath("/autos/meine");
   revalidatePath("/tennisplatz");
   revalidatePath("/tennisplatz/meine");
+  revalidatePath("/volleyballplatz");
+  revalidatePath("/volleyballplatz/meine");
   revalidatePath("/admin");
   revalidatePath("/admin/abos");
   revalidatePath("/admin/tennisplaetze");
+  revalidatePath("/admin/volleyballplaetze");
   revalidatePath("/admin/geraete");
   revalidatePath("/admin/buchhaltung");
 }

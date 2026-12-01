@@ -10,7 +10,9 @@ import {
   courtReceiptPdfFilename,
   formatCourtReceiptNumber,
 } from "@/lib/court-receipt-pdf";
+import type { CourtSport } from "@/generated/prisma/client";
 import { reservationBookerName } from "@/lib/court-booking";
+import { courtPlaceCopy } from "@/lib/court-sport";
 import { getLocale, parseLocale } from "@/lib/i18n/locale";
 import type { Locale } from "@/lib/i18n/types";
 import { prisma } from "@/lib/prisma";
@@ -68,39 +70,41 @@ function buildReceiptMailCopy(input: {
   receiptNumber: number;
   courtName: string;
   locale: Locale;
+  sport?: CourtSport;
 }) {
   const no = formatCourtReceiptNumber(input.receiptNumber);
+  const place = courtPlaceCopy(input.sport ?? "TENNIS", input.locale);
   if (input.locale === "it") {
-    const subject = `Ricevuta N. ${no} – Campo da tennis ${input.courtName}`;
+    const subject = `Ricevuta N. ${no} – ${place.placeTitle} ${input.courtName}`;
     const text = [
       `Ciao ${input.recipientName},`,
       "",
-      `in allegato trovi la ricevuta N. ${no} per la tua prenotazione del campo da tennis (${input.courtName}).`,
+      `in allegato trovi la ricevuta N. ${no} per la tua prenotazione del ${place.place} (${input.courtName}).`,
       "",
       "Cordiali saluti",
-      "ASC Lajen Raiffeisen – Sezione Tennis",
+      `ASC Lajen Raiffeisen – Sezione ${place.section}`,
     ].join("\n");
     const html = `
     <p>Ciao ${escapeHtml(input.recipientName)},</p>
-    <p>in allegato trovi la <strong>ricevuta N. ${no}</strong> per la tua prenotazione del campo da tennis (${escapeHtml(input.courtName)}).</p>
-    <p>Cordiali saluti<br/>ASC Lajen Raiffeisen – Sezione Tennis</p>
+    <p>in allegato trovi la <strong>ricevuta N. ${no}</strong> per la tua prenotazione del ${escapeHtml(place.place)} (${escapeHtml(input.courtName)}).</p>
+    <p>Cordiali saluti<br/>ASC Lajen Raiffeisen – Sezione ${escapeHtml(place.section)}</p>
   `.trim();
     return { subject, text, html };
   }
 
-  const subject = `Quittung Nr. ${no} – Tennisplatz ${input.courtName}`;
+  const subject = `Quittung Nr. ${no} – ${place.placeTitle} ${input.courtName}`;
   const text = [
     `Hallo ${input.recipientName},`,
     "",
-    `im Anhang finden Sie die Quittung Nr. ${no} für Ihre Tennisplatz-Reservierung (${input.courtName}).`,
+    `im Anhang finden Sie die Quittung Nr. ${no} für Ihre ${place.placeTitle}-Reservierung (${input.courtName}).`,
     "",
     "Freundliche Grüße",
-    "ASC Lajen Raiffeisen – Sektion Tennis",
+    `ASC Lajen Raiffeisen – Sektion ${place.section}`,
   ].join("\n");
   const html = `
     <p>Hallo ${escapeHtml(input.recipientName)},</p>
-    <p>im Anhang finden Sie die <strong>Quittung Nr. ${no}</strong> für Ihre Tennisplatz-Reservierung (${escapeHtml(input.courtName)}).</p>
-    <p>Freundliche Grüße<br/>ASC Lajen Raiffeisen – Sektion Tennis</p>
+    <p>im Anhang finden Sie die <strong>Quittung Nr. ${no}</strong> für Ihre ${escapeHtml(place.placeTitle)}-Reservierung (${escapeHtml(input.courtName)}).</p>
+    <p>Freundliche Grüße<br/>ASC Lajen Raiffeisen – Sektion ${escapeHtml(place.section)}</p>
   `.trim();
   return { subject, text, html };
 }
@@ -157,7 +161,7 @@ export async function sendCourtReservationReceipt(
   const reservation = await prisma.courtReservation.findUnique({
     where: { id: reservationId },
     include: {
-      court: { select: { name: true } },
+      court: { select: { name: true, sport: true } },
       user: { select: { name: true, email: true } },
     },
   });
@@ -212,6 +216,7 @@ export async function sendCourtReservationReceipt(
     receiptNumber,
     recipientName,
     courtName: reservation.court.name,
+    sport: reservation.court.sport,
     startsAt: reservation.startsAt,
     endsAt: reservation.endsAt,
     amountCents: reservation.priceCents,
@@ -232,6 +237,7 @@ export async function sendCourtReservationReceipt(
     recipientName,
     receiptNumber,
     courtName: reservation.court.name,
+    sport: reservation.court.sport,
     locale,
   });
 
