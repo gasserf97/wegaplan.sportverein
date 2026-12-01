@@ -61,7 +61,7 @@ function mergePlanValues(
     confirmationTitle:
       draft?.confirmationTitle ?? defaults?.confirmationTitle ?? "",
     description: draft?.description ?? defaults?.description ?? "",
-    location: draft?.location ?? defaults?.location ?? "ASC Lajen",
+    location: draft?.location ?? defaults?.location ?? "",
     accent: draft?.accent ?? defaults?.accent ?? "green",
     priceEuro: draft?.priceEuro ?? defaults?.priceEuro ?? "",
     childPriceEuro: draft?.childPriceEuro ?? defaults?.childPriceEuro ?? "",
@@ -356,12 +356,11 @@ export function PlanForm({
           </p>
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="location">Ort</Label>
+          <Label htmlFor="location">Ort (optional)</Label>
           <Input
             id="location"
             name="location"
             defaultValue={values.location}
-            required
           />
         </div>
         <div className="grid gap-2">

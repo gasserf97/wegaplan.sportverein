@@ -511,7 +511,7 @@ model SubscriptionPlan {
   familyChildren   Int?
   interval         SubscriptionInterval
   kind             PlanKind              @default(ADDON)
-  location         String                @default("ASC Lajen")
+  location         String                @default("")
   published        Boolean               @default(true)
   accent           String                @default("green")
   autoRenewOffered Boolean               @default(false)

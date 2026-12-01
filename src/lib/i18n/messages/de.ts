@@ -1037,7 +1037,7 @@ export const de = {
     subscriptionsFormKindMembership: "Vereinsmitgliedschaft (Schritt 1, Pflicht)",
     subscriptionsFormKindAddon:
       "Zusatzmitgliedschaft (z. B. Tennis-Saisonkarte)",
-    subscriptionsFormLocation: "Ort",
+    subscriptionsFormLocation: "Ort (optional)",
     subscriptionsFormAccent: "Farbe der Karte",
     subscriptionsFormPublish: "Mitgliedschaft veröffentlichen",
     subscriptionsFormAutoRenew: "Automatische Verlängerung anbieten",

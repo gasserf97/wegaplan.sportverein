@@ -81,7 +81,7 @@ function planError(error: string, formData: FormData): PlanFormState {
 const planSchema = z.object({
   title: z.string().trim().min(3, { error: "Bitte einen Titel angeben." }),
   description: z.string().trim().max(5000),
-  location: z.string().trim().min(2, { error: "Bitte den Ort angeben." }),
+  location: z.string().trim(),
   accent: z.string(),
   price: z.string().optional(),
   childPrice: z.string().optional(),
