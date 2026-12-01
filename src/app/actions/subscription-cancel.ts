@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
+import { isInCurrentClub } from "@/lib/club-scope";
 import { canActFor } from "@/lib/family";
 import { addCreditBalance } from "@/lib/credit";
 import { cancelledSubscriptionData } from "@/lib/expire-pending";
@@ -15,15 +16,19 @@ export async function cancelPendingSubscriptionAction(
 
   const subscription = await prisma.subscription.findUnique({
     where: { id: subscriptionId },
-    include: { plan: { select: { id: true, title: true } } },
+    include: { plan: { select: { id: true, title: true, clubId: true } } },
   });
 
   if (!subscription) return { error: "Mitgliedschaft nicht gefunden." };
+  if (!(await isInCurrentClub(subscription.plan.clubId))) {
+    return { error: "Mitgliedschaft nicht gefunden." };
+  }
 
   const allowed =
     (await canActFor(user.id, subscription.userId)) ||
     subscription.purchasedById === user.id ||
-    user.role === "ADMIN";
+    (user.role === "ADMIN" &&
+      (await isInCurrentClub(subscription.plan.clubId)));
 
   if (!allowed) return { error: "Keine Berechtigung." };
 

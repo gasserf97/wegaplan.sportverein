@@ -20,6 +20,7 @@ import {
   type AccountingPeriodKey,
 } from "@/lib/accounting-shared";
 import { sectionListOrderBy } from "@/lib/section-order";
+import { requestClubId } from "@/lib/club-scope";
 export {
   ALL_SECTIONS,
   ALL_TIME,
@@ -475,17 +476,19 @@ function planSectionWhere(sectionIds: string[] | null) {
 
 async function loadMemberCounts(
   sectionIds: string[] | null,
+  clubId: string | null,
   now = new Date(),
 ): Promise<AccountingMemberCounts> {
   const valid = currentlyValidSubscriptionFilter(now);
   const sectionFilter = planSectionWhere(sectionIds);
+  const clubFilter = clubId ? { clubId } : { id: "__none__" };
 
   function activePaidWhere(kind: "MEMBERSHIP" | "ADDON") {
     return {
       AND: [
         valid,
         { OR: [{ paidAt: { not: null } }, { payments: { some: {} } }] },
-        { plan: { kind, ...sectionFilter } },
+        { plan: { kind, ...clubFilter, ...sectionFilter } },
       ],
     };
   }
@@ -521,17 +524,36 @@ export async function loadAccountingReport(
   const periodKey = parseAccountingPeriodKey(requestedPeriod);
   const periodRange = accountingPeriodRange(periodKey);
   const where = sectionWhere(selection.sectionIds);
+  const clubId = await requestClubId();
+  // Ohne Vereinskontext keine Buchhaltungsdaten anderer Mandanten.
+  const clubGate = clubId ? { clubId } : { id: "__none__" };
+  const courseScope =
+    selection.sectionIds === null
+      ? clubGate
+      : { AND: [clubGate, where] };
+  const planScope =
+    selection.sectionIds === null
+      ? clubGate
+      : { AND: [clubGate, where] };
+  const courtScope =
+    selection.sectionIds === null
+      ? clubGate
+      : { AND: [clubGate, where] };
+  const deviceScope =
+    selection.sectionIds === null
+      ? clubGate
+      : { AND: [clubGate, where] };
 
   const [enrollments, subscriptions, subscriptionPayments, courtReservations, deviceReservations, memberCounts, confirmedRefunds, pendingRefundRows, accountingExclusions, clubMemberships] =
     await Promise.all([
     prisma.enrollment.findMany({
       where:
         selection.sectionIds === null
-          ? {}
+          ? { course: courseScope }
           : {
               OR: [
-                { course: where },
-                { course: { bundledPlan: where } },
+                { course: courseScope },
+                { course: { AND: [clubGate, { bundledPlan: where }] } },
               ],
             },
       orderBy: { createdAt: "desc" },
@@ -557,6 +579,7 @@ export async function loadAccountingReport(
             title: true,
             priceCents: true,
             sectionId: true,
+            clubId: true,
             section: { select: { name: true } },
             bundledPlan: {
               select: {
@@ -571,7 +594,7 @@ export async function loadAccountingReport(
       },
     }),
     prisma.subscription.findMany({
-      where: { plan: where },
+      where: { plan: planScope },
       orderBy: { createdAt: "desc" },
       select: {
         id: true,
@@ -594,13 +617,14 @@ export async function loadAccountingReport(
             kind: true,
             pricingMode: true,
             sectionId: true,
+            clubId: true,
             section: { select: { name: true } },
           },
         },
       },
     }),
     prisma.subscriptionPayment.findMany({
-      where: { subscription: { plan: where } },
+      where: { subscription: { plan: planScope } },
       orderBy: { paidAt: "desc" },
       select: {
         id: true,
@@ -623,6 +647,7 @@ export async function loadAccountingReport(
                 kind: true,
                 pricingMode: true,
                 sectionId: true,
+                clubId: true,
                 section: { select: { name: true } },
               },
             },
@@ -631,7 +656,7 @@ export async function loadAccountingReport(
       },
     }),
     prisma.courtReservation.findMany({
-      where: { priceCents: { gt: 0 }, court: where },
+      where: { priceCents: { gt: 0 }, court: courtScope },
       orderBy: { createdAt: "desc" },
       select: {
         id: true,
@@ -653,13 +678,14 @@ export async function loadAccountingReport(
             name: true,
             sport: true,
             sectionId: true,
+            clubId: true,
             section: { select: { name: true } },
           },
         },
       },
     }),
     prisma.deviceReservation.findMany({
-      where: { priceCents: { gt: 0 }, device: where },
+      where: { priceCents: { gt: 0 }, device: deviceScope },
       orderBy: { createdAt: "desc" },
       select: {
         id: true,
@@ -677,30 +703,39 @@ export async function loadAccountingReport(
           select: {
             name: true,
             sectionId: true,
+            clubId: true,
             section: { select: { name: true } },
           },
         },
       },
     }),
-    loadMemberCounts(selection.sectionIds),
+    loadMemberCounts(selection.sectionIds, clubId),
     loadConfirmedCashRefundKeys(),
     prisma.pendingRefundTransfer.findMany({
       where: {
         status: "PENDING",
         ...(selection.sectionIds
           ? { sectionId: { in: selection.sectionIds } }
-          : {}),
+          : clubId
+            ? {
+                OR: [
+                  { sectionId: { in: access.sections.map((s) => s.id) } },
+                  { sectionId: null, user: { clubId } },
+                ],
+              }
+            : { id: "__none__" }),
       },
       orderBy: { createdAt: "desc" },
     }),
     prisma.accountingExclusion.findMany({
+      where: clubId ? { clubId } : { clubId: "__none__" },
       select: { paymentKey: true },
     }),
     prisma.subscription.findMany({
       where: {
         paidAt: { not: null },
         status: { not: "PENDING" },
-        plan: { kind: "MEMBERSHIP" },
+        plan: { kind: "MEMBERSHIP", ...clubGate },
       },
       select: {
         userId: true,
@@ -1337,6 +1372,9 @@ export function paymentChannelLabel(item: AccountingPayment, t: TFunction): stri
 
 /** Nur Einträge mit Status „Erfolgreich“ dürfen aus der Buchhaltung entfernt werden. */
 export async function isSuccessfulAccountingPayment(paymentKey: string) {
+  const clubId = await requestClubId();
+  if (!clubId) return false;
+
   if (paymentKey.startsWith("plan-pay-")) {
     const id = paymentKey.slice("plan-pay-".length);
     if (!id) return false;
@@ -1345,10 +1383,15 @@ export async function isSuccessfulAccountingPayment(paymentKey: string) {
       select: {
         id: true,
         subscriptionId: true,
-        subscription: { select: { status: true } },
+        subscription: {
+          select: {
+            status: true,
+            plan: { select: { clubId: true } },
+          },
+        },
       },
     });
-    if (!payment) return false;
+    if (!payment || payment.subscription.plan.clubId !== clubId) return false;
     if (payment.subscription.status !== "CANCELLED") return true;
     const latest = await prisma.subscriptionPayment.findFirst({
       where: { subscriptionId: payment.subscriptionId },
@@ -1363,9 +1406,11 @@ export async function isSuccessfulAccountingPayment(paymentKey: string) {
     if (!id) return false;
     const subscription = await prisma.subscription.findUnique({
       where: { id },
-      select: { status: true },
+      select: { status: true, plan: { select: { clubId: true } } },
     });
-    return subscription?.status === "ACTIVE";
+    return (
+      subscription?.plan.clubId === clubId && subscription.status === "ACTIVE"
+    );
   }
 
   if (paymentKey.startsWith("course-")) {
@@ -1373,9 +1418,11 @@ export async function isSuccessfulAccountingPayment(paymentKey: string) {
     if (!id) return false;
     const enrollment = await prisma.enrollment.findUnique({
       where: { id },
-      select: { status: true },
+      select: { status: true, course: { select: { clubId: true } } },
     });
-    return enrollment?.status === "PAID";
+    return (
+      enrollment?.course.clubId === clubId && enrollment.status === "PAID"
+    );
   }
 
   if (paymentKey.startsWith("court-")) {
@@ -1383,9 +1430,17 @@ export async function isSuccessfulAccountingPayment(paymentKey: string) {
     if (!id) return false;
     const reservation = await prisma.courtReservation.findUnique({
       where: { id },
-      select: { status: true, priceCents: true },
+      select: {
+        status: true,
+        priceCents: true,
+        court: { select: { clubId: true } },
+      },
     });
-    return reservation?.status === "CONFIRMED" && reservation.priceCents > 0;
+    return (
+      reservation?.court.clubId === clubId &&
+      reservation.status === "CONFIRMED" &&
+      reservation.priceCents > 0
+    );
   }
 
   if (paymentKey.startsWith("device-")) {
@@ -1393,9 +1448,17 @@ export async function isSuccessfulAccountingPayment(paymentKey: string) {
     if (!id) return false;
     const reservation = await prisma.deviceReservation.findUnique({
       where: { id },
-      select: { status: true, priceCents: true },
+      select: {
+        status: true,
+        priceCents: true,
+        device: { select: { clubId: true } },
+      },
     });
-    return reservation?.status === "CONFIRMED" && reservation.priceCents > 0;
+    return (
+      reservation?.device.clubId === clubId &&
+      reservation.status === "CONFIRMED" &&
+      reservation.priceCents > 0
+    );
   }
 
   return false;

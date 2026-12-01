@@ -19,7 +19,11 @@ export type ApproveBankTransferState =
 async function canApproveEnrollment(userId: string, enrollmentId: string) {
   const enrollment = await prisma.enrollment.findUnique({
     where: { id: enrollmentId },
-    include: { course: true },
+    select: {
+      course: {
+        select: { sectionId: true, createdById: true, clubId: true },
+      },
+    },
   });
   if (!enrollment?.course) return false;
   return canManageCourse(userId, enrollment.course);
@@ -28,7 +32,11 @@ async function canApproveEnrollment(userId: string, enrollmentId: string) {
 async function canApproveSubscription(userId: string, subscriptionId: string) {
   const subscription = await prisma.subscription.findUnique({
     where: { id: subscriptionId },
-    include: { plan: true },
+    select: {
+      plan: {
+        select: { sectionId: true, createdById: true, clubId: true },
+      },
+    },
   });
   if (!subscription?.plan) return false;
   return canManagePlan(userId, subscription.plan);

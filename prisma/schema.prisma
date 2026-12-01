@@ -148,10 +148,13 @@ model TennisWhatsAppResponse {
 /// Zahlungseingang, den ein Haupt-Admin aus der Buchhaltung entfernt hat.
 model AccountingExclusion {
   paymentKey   String   @id
+  clubId       String
   excludedById String
   createdAt    DateTime @default(now())
+  club         Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
   excludedBy   User     @relation("AccountingExclusions", fields: [excludedById], references: [id], onDelete: Restrict)
 
+  @@index([clubId])
   @@index([excludedById])
 }
 
@@ -770,6 +773,7 @@ model Club {
   plans     SubscriptionPlan[]
   tickets   SupportTicket[]
   events    ClubEvent[]
+  accountingExclusions AccountingExclusion[]
 }
 
 model ClubHost {

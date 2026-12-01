@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
+import { isInCurrentClub } from "@/lib/club-scope";
 import { canActFor } from "@/lib/family";
 import {
   canCancelCourseEnrollment,
@@ -58,6 +59,7 @@ export async function cancelEnrollmentAction(
           startsAt: true,
           cancelDeadlineDaysBeforeStart: true,
           sectionId: true,
+          clubId: true,
         },
       },
       user: { select: { name: true } },
@@ -67,11 +69,15 @@ export async function cancelEnrollmentAction(
   });
 
   if (!enrollment) return { error: "Anmeldung nicht gefunden." };
+  if (!(await isInCurrentClub(enrollment.course.clubId))) {
+    return { error: "Anmeldung nicht gefunden." };
+  }
 
   const allowed =
     (await canActFor(user.id, enrollment.userId)) ||
     enrollment.purchasedById === user.id ||
-    user.role === "ADMIN";
+    (user.role === "ADMIN" &&
+      (await isInCurrentClub(enrollment.course.clubId)));
 
   if (!allowed) return { error: "Keine Berechtigung." };
 

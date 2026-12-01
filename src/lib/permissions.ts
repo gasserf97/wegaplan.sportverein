@@ -1,5 +1,6 @@
 import type { CourtSport } from "@/generated/prisma/client";
 import type { SessionUser } from "@/lib/auth";
+import { isInCurrentClub } from "@/lib/club-scope";
 import { sectionNameMatchesSport } from "@/lib/court-sport";
 import { prisma } from "@/lib/prisma";
 
@@ -39,6 +40,13 @@ export async function canManageSection(
   userId: string,
   sectionId: string,
 ): Promise<boolean> {
+  const section = await prisma.section.findUnique({
+    where: { id: sectionId },
+    select: { id: true, clubId: true },
+  });
+  // Tenant-findUnique: anderer Verein → null
+  if (!section) return false;
+  if (!(await isInCurrentClub(section.clubId))) return false;
   const access = await getUserAccess(userId);
   if (access.isGlobalAdmin) return true;
   return access.sectionAdminIds.includes(sectionId);
@@ -46,17 +54,37 @@ export async function canManageSection(
 
 export async function canManageCourse(
   userId: string,
-  course: { sectionId: string | null; createdById: string | null },
+  course: {
+    sectionId: string | null;
+    createdById?: string | null;
+    clubId?: string | null;
+  },
 ): Promise<boolean> {
+  if (course.clubId != null && !(await isInCurrentClub(course.clubId))) {
+    return false;
+  }
   const access = await getUserAccess(userId);
-  if (access.isGlobalAdmin) return true;
+  if (access.isGlobalAdmin) {
+    if (course.clubId != null) {
+      return isInCurrentClub(course.clubId);
+    }
+    // Ohne clubId am Objekt: Sektion muss im aktuellen Verein liegen.
+    if (course.sectionId) {
+      return canManageSection(userId, course.sectionId);
+    }
+    return false;
+  }
   if (!course.sectionId) return false;
   return access.sectionAdminIds.includes(course.sectionId);
 }
 
 export async function canManagePlan(
   userId: string,
-  plan: { sectionId: string | null; createdById: string | null },
+  plan: {
+    sectionId: string | null;
+    createdById?: string | null;
+    clubId?: string | null;
+  },
 ): Promise<boolean> {
   return canManageCourse(userId, plan);
 }

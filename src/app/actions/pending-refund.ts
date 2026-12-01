@@ -31,9 +31,21 @@ export async function confirmPendingRefundAction(
   }
 
   const access = await getUserAccess(manager.id);
-  if (!access.isGlobalAdmin) {
-    const sectionIds = await getManagedSectionIds(manager.id);
-    if (!transfer.sectionId || !sectionIds.includes(transfer.sectionId)) {
+  const sectionIds = await getManagedSectionIds(manager.id);
+  if (transfer.sectionId) {
+    // sectionIds sind bereits auf den aktuellen Verein beschränkt
+    if (!sectionIds.includes(transfer.sectionId)) {
+      return { ok: false, error: "Keine Berechtigung für diese Sektion." };
+    }
+  } else if (!access.isGlobalAdmin) {
+    return { ok: false, error: "Keine Berechtigung für diese Sektion." };
+  } else {
+    // Haupt-Admin: Empfänger muss im aktuellen Verein liegen (Tenant-findUnique).
+    const recipient = await prisma.user.findUnique({
+      where: { id: transfer.userId },
+      select: { id: true },
+    });
+    if (!recipient) {
       return { ok: false, error: "Keine Berechtigung für diese Sektion." };
     }
   }
