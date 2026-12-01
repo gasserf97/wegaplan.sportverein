@@ -146,7 +146,7 @@ export default async function ClubsPage({
                 type: "password",
                 hint: platformMail.smtpPass
                   ? "Gespeichert. Leer lassen zum Behalten."
-                  : undefined,
+                  : "Bei SMTP Pflicht. Ohne Passwort bleibt der Versand unvollständig.",
               },
             ]}
           />

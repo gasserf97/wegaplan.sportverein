@@ -39,13 +39,23 @@ function clubMailConfigured(settings: {
   brevoApiKey: string;
   resendApiKey: string;
   smtpHost: string;
+  smtpUser?: string;
+  smtpPass?: string;
 } | null) {
   if (!settings) return false;
   const provider = settings.mailProvider.trim().toLowerCase();
   if (!provider) return false;
   if (provider === "brevo") return Boolean(decryptSecret(settings.brevoApiKey));
   if (provider === "resend") return Boolean(decryptSecret(settings.resendApiKey));
-  if (provider === "smtp") return Boolean(settings.smtpHost.trim());
+  if (provider === "smtp") {
+    // Ohne Passwort/Benutzer gilt die Vereins-SMTP nicht als fertig.
+    // Sonst verdeckt sie den zentralen Versand und meldet „SMTP_PASS fehlt“.
+    return Boolean(
+      settings.smtpHost.trim() &&
+        (settings.smtpUser ?? "").trim() &&
+        decryptSecret(settings.smtpPass ?? ""),
+    );
+  }
   return false;
 }
 

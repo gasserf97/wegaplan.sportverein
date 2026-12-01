@@ -171,28 +171,30 @@ function mailConfigIssueSync(): string | null {
   if (isMailConfiguredSync()) return null;
 
   if (env("MAIL_PROVIDER").toLowerCase() === "brevo" || env("BREVO_API_KEY")) {
-    if (!env("BREVO_API_KEY")) return "BREVO_API_KEY fehlt in Render.";
+    if (!env("BREVO_API_KEY")) {
+      return "Brevo-API-Key fehlt. Unter Vereine → Zentraler E-Mail-Versand oder beim Verein hinterlegen.";
+    }
     if (!resolveFromRaw()) {
-      return "MAIL_FROM fehlt (z. B. ASC Lajen <app@asclajen.com>) – Absender/Domain in Brevo verifizieren.";
+      return "Absender-Adresse fehlt (z. B. info@ihre-domain.com) – Absender/Domain in Brevo verifizieren.";
     }
   }
 
   if (env("MAIL_PROVIDER").toLowerCase() === "smtp" || smtpHostSet()) {
     const missingSmtp = [
-      !env("SMTP_HOST") ? "SMTP_HOST" : null,
-      !env("SMTP_USER") ? "SMTP_USER" : null,
-      !smtpPass() ? "SMTP_PASS" : null,
+      !env("SMTP_HOST") ? "SMTP-Host" : null,
+      !env("SMTP_USER") ? "SMTP-Benutzer" : null,
+      !smtpPass() ? "SMTP-Passwort" : null,
     ].filter(Boolean) as string[];
     if (missingSmtp.length > 0) {
-      return `Gmail/SMTP unvollständig – in Render fehlt noch: ${missingSmtp.join(", ")}. Hinweis: Auf Render Free ist SMTP oft blockiert – besser BREVO_API_KEY (HTTPS) nutzen.`;
+      return `SMTP unvollständig – es fehlt noch: ${missingSmtp.join(", ")}. Unter Vereine → Zentraler E-Mail-Versand erneut speichern. Das Passwortfeld leer lassen behält ein bereits gespeichertes Passwort nur, wenn schon eines hinterlegt war. SMTP wird auf dem Server oft blockiert; Brevo (HTTPS) ist zuverlässiger.`;
     }
   }
 
   if (env("RESEND_API_KEY") && !env("MAIL_FROM")) {
-    return "RESEND_API_KEY ist gesetzt, aber MAIL_FROM fehlt (verifizierte Domain, nicht @gmail.com).";
+    return "Resend-API-Key ist gesetzt, aber die Absender-Adresse fehlt (verifizierte Domain, nicht @gmail.com).";
   }
 
-  return "E-Mail nicht konfiguriert. Empfohlen: Brevo-API-Key und Absender in den Vereinseinstellungen. SMTP ist auf kleinen Hosting-Plänen oft blockiert.";
+  return "E-Mail nicht konfiguriert. Unter Vereine → Zentraler E-Mail-Versand Brevo oder SMTP hinterlegen. SMTP ist auf kleinen Hosting-Plänen oft blockiert.";
 }
 
 export async function mailConfigIssue() {

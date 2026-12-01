@@ -273,12 +273,37 @@ export async function savePlatformMailAction(
     return { error: "Mail-Anbieter: smtp, brevo oder resend." };
   }
 
+  const mailFrom = String(formData.get("mailFrom") ?? "").trim();
+  const smtpHost = String(formData.get("smtpHost") ?? "").trim();
+  const smtpPort = String(formData.get("smtpPort") ?? "").trim();
+  const smtpUser = String(formData.get("smtpUser") ?? "").trim();
+  const clearSmtp = formData.get("clearSmtp") === "on";
+  const smtpPass = keepSecret(
+    String(formData.get("smtpPass") ?? ""),
+    previous.smtpPass,
+    clearSmtp,
+  );
+  if (mailProvider === "smtp") {
+    if (!smtpHost || !smtpUser || !mailFrom.includes("@")) {
+      return {
+        error:
+          "Für SMTP Absender-Adresse, SMTP-Host und SMTP-Benutzer ausfüllen.",
+      };
+    }
+    if (!smtpPass) {
+      return {
+        error:
+          "Für SMTP das Passwort eintragen. Ein leeres Feld speichert keines, wenn noch keines hinterlegt war.",
+      };
+    }
+  }
+
   await prisma.platformSettings.upsert({
     where: { id: "default" },
     create: {
       id: "default",
       mailProvider,
-      mailFrom: String(formData.get("mailFrom") ?? "").trim(),
+      mailFrom,
       brevoApiKey: keepSecret(
         String(formData.get("brevoApiKey") ?? ""),
         "",
@@ -289,18 +314,14 @@ export async function savePlatformMailAction(
         "",
         formData.get("clearResend") === "on",
       ),
-      smtpHost: String(formData.get("smtpHost") ?? "").trim(),
-      smtpPort: String(formData.get("smtpPort") ?? "").trim(),
-      smtpUser: String(formData.get("smtpUser") ?? "").trim(),
-      smtpPass: keepSecret(
-        String(formData.get("smtpPass") ?? ""),
-        "",
-        formData.get("clearSmtp") === "on",
-      ),
+      smtpHost,
+      smtpPort,
+      smtpUser,
+      smtpPass,
     },
     update: {
       mailProvider,
-      mailFrom: String(formData.get("mailFrom") ?? "").trim(),
+      mailFrom,
       brevoApiKey: keepSecret(
         String(formData.get("brevoApiKey") ?? ""),
         previous.brevoApiKey,
@@ -311,14 +332,10 @@ export async function savePlatformMailAction(
         previous.resendApiKey,
         formData.get("clearResend") === "on",
       ),
-      smtpHost: String(formData.get("smtpHost") ?? "").trim(),
-      smtpPort: String(formData.get("smtpPort") ?? "").trim(),
-      smtpUser: String(formData.get("smtpUser") ?? "").trim(),
-      smtpPass: keepSecret(
-        String(formData.get("smtpPass") ?? ""),
-        previous.smtpPass,
-        formData.get("clearSmtp") === "on",
-      ),
+      smtpHost,
+      smtpPort,
+      smtpUser,
+      smtpPass,
     },
   });
 
