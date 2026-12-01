@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { cache } from "react";
 import { compare, hash } from "bcryptjs";
 import { jwtVerify, SignJWT } from "jose";
@@ -98,15 +99,28 @@ export async function loginPlatformAdmin(login: string, password: string) {
   } satisfies PlatformAdminSession;
 }
 
+const PLATFORM_ENTER_TTL_MS = 5 * 60 * 1000;
+
 export async function createPlatformEnterToken(input: {
   userId: string;
   platformAdminId: string;
 }) {
+  const jti = randomBytes(24).toString("base64url");
+  const expiresAt = new Date(Date.now() + PLATFORM_ENTER_TTL_MS);
+  await prisma.platformEnterToken.create({
+    data: {
+      jti,
+      userId: input.userId,
+      platformAdminId: input.platformAdminId,
+      expiresAt,
+    },
+  });
   return new SignJWT({
     purpose: "platform-enter",
     platformAdminId: input.platformAdminId,
   })
     .setSubject(input.userId)
+    .setJti(jti)
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("5m")
@@ -118,5 +132,23 @@ export async function readPlatformEnterToken(token: string) {
   if (payload.purpose !== "platform-enter") return null;
   if (typeof payload.sub !== "string") return null;
   if (typeof payload.platformAdminId !== "string") return null;
-  return { userId: payload.sub, platformAdminId: payload.platformAdminId };
+  if (typeof payload.jti !== "string" || !payload.jti) return null;
+  return {
+    userId: payload.sub,
+    platformAdminId: payload.platformAdminId,
+    jti: payload.jti,
+  };
+}
+
+/** Markiert den Enter-Token als verbraucht. false = ungültig/bereits genutzt/abgelaufen. */
+export async function consumePlatformEnterToken(jti: string) {
+  const result = await prisma.platformEnterToken.updateMany({
+    where: {
+      jti,
+      usedAt: null,
+      expiresAt: { gt: new Date() },
+    },
+    data: { usedAt: new Date() },
+  });
+  return result.count === 1;
 }

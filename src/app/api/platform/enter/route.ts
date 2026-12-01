@@ -5,7 +5,10 @@ import {
   publicUrlFromRequest,
   supportsClubSubdomains,
 } from "@/lib/host";
-import { readPlatformEnterToken } from "@/lib/platform-auth";
+import {
+  consumePlatformEnterToken,
+  readPlatformEnterToken,
+} from "@/lib/platform-auth";
 import { prisma } from "@/lib/prisma";
 import { sessionCookieSecure } from "@/lib/session-token";
 import { slugFromHost } from "@/lib/tenant";
@@ -15,7 +18,11 @@ export async function GET(request: Request) {
   const token = url.searchParams.get("token") ?? "";
   if (!token) return new Response("Token fehlt", { status: 400 });
 
-  let claims: { userId: string; platformAdminId: string } | null = null;
+  let claims: {
+    userId: string;
+    platformAdminId: string;
+    jti: string;
+  } | null = null;
   try {
     claims = await readPlatformEnterToken(token);
   } catch {
@@ -55,6 +62,12 @@ export async function GET(request: Request) {
   // Ohne Subdomain und ohne ?club= nur erlauben, wenn Same-Host-Vorschau vorgesehen ist.
   if (!hostSlug && !requestedSlug && supportsClubSubdomains()) {
     return new Response("Verein im Host fehlt", { status: 400 });
+  }
+
+  if (!(await consumePlatformEnterToken(claims.jti))) {
+    return new Response("Token bereits verwendet oder abgelaufen", {
+      status: 400,
+    });
   }
 
   await setSessionCookie(

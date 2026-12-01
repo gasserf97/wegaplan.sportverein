@@ -69,6 +69,14 @@ export default async function ConfirmEmailPage({
       />
     );
   }
+  if (result.status === "used") {
+    return (
+      <InvalidLink
+        title="Link bereits verwendet"
+        body="Dieser Bestätigungslink wurde bereits genutzt. Bitte anmelden oder bei Bedarf eine neue Einladung anfordern."
+      />
+    );
+  }
   if (result.status === "missing") {
     return (
       <InvalidLink

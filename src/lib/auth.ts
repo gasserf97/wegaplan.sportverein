@@ -153,13 +153,14 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   if (!user) return null;
 
   // Simulation darf die Aktivitätsstatistik des Mitglieds nicht verfälschen.
+  // E-Mail nie hier „nebenbei“ verifizieren – nur über Bestätigungslink/Passwort-Flow.
   if (!claims.impersonatorId && !claims.platformImpersonatorId) {
     try {
       await touchDailyPresence(
         user.id,
         user.lastLoginAt,
         user.lastClient,
-        !user.emailVerifiedAt,
+        false,
       );
     } catch (error) {
       console.error("Aktivität speichern fehlgeschlagen", error);

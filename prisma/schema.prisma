@@ -795,6 +795,18 @@ model PlatformAdmin {
   createdAt    DateTime @default(now())
 }
 
+/// Einmal-Token „Als Admin öffnen“ (Superadmin → Vereins-Admin-Session).
+model PlatformEnterToken {
+  jti             String    @id
+  userId          String
+  platformAdminId String
+  expiresAt       DateTime
+  usedAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([expiresAt])
+}
+
 /// Ein Datensatz für den gesamten Betreiber (id = default).
 /// Vereine ohne eigene Mail-Zugangsdaten nutzen diese Einstellungen.
 model PlatformSettings {

@@ -35,10 +35,21 @@ export function cronSecretFromRequest(request: Request) {
   return "";
 }
 
-/** null = authorized (or CRON_SECRET unset for local). */
+/**
+ * null = authorized.
+ * Produktion: CRON_SECRET Pflicht. Lokal (NODE_ENV !== production) ohne Secret erlaubt.
+ */
 export function cronUnauthorizedResponse(request: Request): Response | null {
   const expected = cleanCronSecret(process.env.CRON_SECRET);
-  if (!expected) return null;
+  if (!expected) {
+    if (process.env.NODE_ENV === "production") {
+      return new Response(
+        "Unauthorized: CRON_SECRET fehlt in der Umgebung des Web-Service.",
+        { status: 401 },
+      );
+    }
+    return null;
+  }
   const presented = cronSecretFromRequest(request);
   if (cronSecretsMatch(expected, presented)) return null;
   return new Response(

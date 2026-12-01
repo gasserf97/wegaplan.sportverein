@@ -59,7 +59,7 @@ services:
       - key: RENDER_POSTGRES_ID
         sync: false
       - key: CRON_SECRET
-        # Einmal in Render setzen – nicht automatisch neu erzeugen.
+        # Pflicht in Produktion (Cron sonst 401). Einmal setzen, nicht neu erzeugen.
         sync: false
       - key: UPLOAD_DIR
         value: /var/data/uploads

@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import type { User } from "@/generated/prisma/client";
 import { SignJWT, jwtVerify, errors as JoseErrors } from "jose";
 import { prisma } from "@/lib/prisma";
@@ -38,13 +39,18 @@ export type EmailVerificationResult = {
 export type VerifyTokenLookup =
   | { status: "ok"; user: User }
   | { status: "missing" }
-  | { status: "expired" };
+  | { status: "expired" }
+  | { status: "used" };
 
-/** Signierter Link-Token (kein DB-Lookup nötig – behebt „Link ungültig“). */
-async function createVerifyJwt(userId: string) {
-  return new SignJWT({ purpose: PURPOSE })
+function tokenFingerprint(token: string) {
+  return createHash("sha256").update(token).digest("base64url");
+}
+
+async function createVerifyJwt(userId: string, jti: string) {
+  return new SignJWT({ purpose: PURPOSE, jti })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
+    .setJti(jti)
     .setIssuedAt()
     .setExpirationTime(`${VERIFY_HOURS}h`)
     .sign(getAuthSecret());
@@ -73,6 +79,31 @@ export async function lookupVerifyToken(
     if (!user || !user.canLogin) {
       return { status: "missing" };
     }
+
+    if (
+      user.emailVerifyExpiresAt &&
+      user.emailVerifyExpiresAt.getTime() < Date.now()
+    ) {
+      return { status: "expired" };
+    }
+
+    const stored = user.emailVerifyToken?.trim() ?? "";
+    if (!stored) {
+      // Bereits verbraucht oder nie ausgestellt.
+      return user.emailVerifiedAt ? { status: "used" } : { status: "missing" };
+    }
+
+    const fingerprint = tokenFingerprint(token);
+    const jti = typeof payload.jti === "string" ? payload.jti : "";
+    // Aktuell: Hash des JWT. Legacy vor dem Fix: "jwt:<userId>".
+    const matches =
+      stored === fingerprint ||
+      stored === `jwt:${payload.sub}` ||
+      (jti.length > 0 && stored === `jti:${jti}`);
+    if (!matches) {
+      return { status: "used" };
+    }
+
     return { status: "ok", user };
   } catch (error) {
     if (
@@ -96,12 +127,12 @@ async function issueLink(
   send: (confirmUrl: string) => Promise<{ sent: boolean; message?: string }>,
   clubSlug?: string,
 ): Promise<EmailVerificationResult> {
-  const token = await createVerifyJwt(userId);
-  // Merker für UI/Admin: offener Bestätigungslink (kein Lookup mehr darüber).
+  const jti = randomBytes(18).toString("base64url");
+  const token = await createVerifyJwt(userId, jti);
   await prisma.user.update({
     where: { id: userId },
     data: {
-      emailVerifyToken: `jwt:${userId}`,
+      emailVerifyToken: tokenFingerprint(token),
       emailVerifyExpiresAt: new Date(Date.now() + VERIFY_HOURS * 60 * 60 * 1000),
     },
   });
@@ -169,11 +200,11 @@ export async function issueAccountInvite(
 }
 
 export async function verifyEmailToken(token: string) {
-  const user = await findUserByVerifyToken(token);
-  if (!user) return null;
+  const lookup = await lookupVerifyToken(token);
+  if (lookup.status !== "ok") return null;
 
   return prisma.user.update({
-    where: { id: user.id },
+    where: { id: lookup.user.id },
     data: {
       emailVerifiedAt: new Date(),
       emailVerifyToken: null,
