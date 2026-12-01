@@ -349,10 +349,12 @@ export async function updateClubAdminAction(
 
   const result = await runWithClub(club.id, async () => {
     const user = await prisma.user.findFirst({
-      where: { id: userId, role: "ADMIN" },
-      select: { id: true, email: true, canLogin: true },
+      where: { id: userId, clubId: club.id },
+      select: { id: true, email: true, canLogin: true, role: true },
     });
-    if (!user) return { error: "Haupt-Admin nicht gefunden." };
+    if (!user || user.role !== "ADMIN") {
+      return { error: "Haupt-Admin nicht gefunden." };
+    }
 
     const emailChanged = user.email.trim().toLowerCase() !== email;
     if (emailChanged) {
@@ -408,9 +410,18 @@ export async function updateClubAdminAction(
   redirect(`/vereine/${clubId}?admin=saved`);
 }
 
-export async function deleteClubAdminAction(clubId: string, userId: string) {
+export async function deleteClubAdminAction(input: {
+  clubId: string;
+  userId: string;
+}) {
   const actor = await requirePlatform();
   if (!actor) redirect("/vereine");
+
+  const clubId = String(input?.clubId ?? "").trim();
+  const userId = String(input?.userId ?? "").trim();
+  if (!clubId || !userId) {
+    redirect("/vereine");
+  }
 
   const club = await prisma.club.findUnique({
     where: { id: clubId },
@@ -419,16 +430,23 @@ export async function deleteClubAdminAction(clubId: string, userId: string) {
   if (!club) redirect("/vereine");
 
   const result = await runWithClub(club.id, async () => {
+    // Explizit clubId: auf der Plattform ist der Tenant-Kontext sonst leicht leer,
+    // und ein reines id+role-Lookup ohne Verein kann fehlschlagen bzw. mehrdeutig sein.
     const user = await prisma.user.findFirst({
-      where: { id: userId, role: "ADMIN" },
+      where: { id: userId, clubId: club.id },
       select: {
         id: true,
+        role: true,
         _count: { select: { dependents: true } },
       },
     });
-    if (!user) return { error: "Haupt-Admin nicht gefunden." };
+    if (!user || user.role !== "ADMIN") {
+      return { error: "Haupt-Admin nicht gefunden." };
+    }
 
-    const adminCount = await prisma.user.count({ where: { role: "ADMIN" } });
+    const adminCount = await prisma.user.count({
+      where: { clubId: club.id, role: "ADMIN" },
+    });
     if (adminCount <= 1) {
       return {
         error:
@@ -444,7 +462,7 @@ export async function deleteClubAdminAction(clubId: string, userId: string) {
     }
 
     const pendingRefundCount = await prisma.pendingRefundTransfer.count({
-      where: { userId, status: "PENDING" },
+      where: { userId: user.id, status: "PENDING" },
     });
     if (pendingRefundCount > 0) {
       return {
@@ -460,7 +478,7 @@ export async function deleteClubAdminAction(clubId: string, userId: string) {
           await import("@/lib/stripe-subscription-cancel");
         const subscriptions = await prisma.subscription.findMany({
           where: {
-            userId,
+            userId: user.id,
             OR: [
               { stripeSubscriptionId: { not: null } },
               { stripeSessionId: { not: null } },
@@ -485,31 +503,35 @@ export async function deleteClubAdminAction(clubId: string, userId: string) {
         }
       }
     } catch (error) {
-      console.error("Stripe beim Haupt-Admin-Löschen", userId, error);
+      console.error("Stripe beim Haupt-Admin-Löschen", user.id, error);
       return {
         error:
           "Laufende Kartenzahlungen konnten bei Stripe nicht beendet werden.",
       };
     }
 
-    await prisma.user.delete({ where: { id: userId } });
+    await prisma.user.delete({ where: { id: user.id } });
     return { ok: true as const };
   });
 
   if ("error" in result && result.error) {
     redirect(
-      `/vereine/${clubId}?admin=error&m=${encodeURIComponent(result.error)}`,
+      `/vereine/${club.id}?admin=error&m=${encodeURIComponent(result.error)}`,
     );
   }
-  redirect(`/vereine/${clubId}?admin=deleted`);
+  redirect(`/vereine/${club.id}?admin=deleted`);
 }
 
-export async function resendClubAdminInviteForUserAction(
-  clubId: string,
-  userId: string,
-) {
+export async function resendClubAdminInviteForUserAction(input: {
+  clubId: string;
+  userId: string;
+}) {
   const actor = await requirePlatform();
   if (!actor) redirect("/vereine");
+  const clubId = String(input?.clubId ?? "").trim();
+  const userId = String(input?.userId ?? "").trim();
+  if (!clubId || !userId) redirect("/vereine");
+
   const club = await prisma.club.findUnique({
     where: { id: clubId },
     select: { id: true, slug: true },
@@ -518,14 +540,17 @@ export async function resendClubAdminInviteForUserAction(
 
   const result = await runWithClub(club.id, async () => {
     const admin = await prisma.user.findFirst({
-      where: { id: userId, role: "ADMIN", canLogin: true },
+      where: { id: userId, clubId: club.id, canLogin: true },
       select: {
         id: true,
+        role: true,
         emailVerifiedAt: true,
         emailVerifyToken: true,
       },
     });
-    if (!admin) return { error: "Haupt-Admin nicht gefunden." };
+    if (!admin || admin.role !== "ADMIN") {
+      return { error: "Haupt-Admin nicht gefunden." };
+    }
     if (admin.emailVerifiedAt && !admin.emailVerifyToken) {
       return { error: "Die Registrierung ist bereits abgeschlossen." };
     }
@@ -542,9 +567,9 @@ export async function resendClubAdminInviteForUserAction(
   });
 
   if ("error" in result) {
-    redirect(`/vereine/${clubId}?invite=error`);
+    redirect(`/vereine/${club.id}?invite=error`);
   }
-  redirect(`/vereine/${clubId}?invite=sent`);
+  redirect(`/vereine/${club.id}?invite=sent`);
 }
 
 export async function openClubAdminAction(clubId: string) {

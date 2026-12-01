@@ -84,7 +84,10 @@ function AdminActions({
           className="inline-flex h-9 items-center rounded-md border border-border bg-background px-3 text-sm disabled:opacity-60"
           onClick={() => {
             start(async () => {
-              await resendClubAdminInviteForUserAction(clubId, admin.id);
+              await resendClubAdminInviteForUserAction({
+                clubId,
+                userId: admin.id,
+              });
             });
           }}
         >
@@ -110,7 +113,7 @@ function AdminActions({
             return;
           }
           start(async () => {
-            await deleteClubAdminAction(clubId, admin.id);
+            await deleteClubAdminAction({ clubId, userId: admin.id });
           });
         }}
       >
