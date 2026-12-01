@@ -396,7 +396,7 @@ export async function saveClubSettingsAction(
         supportTicketNotifyEmail: String(formData.get("supportTicketNotifyEmail") ?? "").trim(),
         stripeFeePercent: String(formData.get("stripeFeePercent") ?? "").trim(),
         stripeFeeFixedCents: String(formData.get("stripeFeeFixedCents") ?? "").trim(),
-        showcaseMode: formData.get("showcaseMode") === "on",
+        showcaseMode: false,
         impressumUrl: String(formData.get("impressumUrl") ?? "").trim(),
       },
     });

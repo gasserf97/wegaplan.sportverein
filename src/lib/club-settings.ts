@@ -188,7 +188,8 @@ export async function stripeFeeSetting(): Promise<{
 export async function clubShowcaseMode(): Promise<boolean | null> {
   const club = await getCurrentClubRecord();
   if (!club || usesLegacyEnv(club)) return null;
-  return Boolean(club.settings?.showcaseMode);
+  // Kein Vorführ-Modus mehr für Vereine auf der Plattform.
+  return false;
 }
 
 export async function clubImpressumUrl() {

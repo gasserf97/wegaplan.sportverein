@@ -121,11 +121,6 @@ export default async function ClubSettingsPage({
             submitLabel="Einstellungen speichern"
             checks={[
               { name: "active", label: "Verein aktiv", defaultChecked: club.active },
-              {
-                name: "showcaseMode",
-                label: "Vorführ-Modus (Testkarte, solange kein Stripe-Konto verbunden ist)",
-                defaultChecked: settings.showcaseMode,
-              },
             ]}
             fields={[
               { name: "name", label: "Name", defaultValue: club.name },
