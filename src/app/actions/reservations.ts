@@ -624,10 +624,10 @@ export async function createCourtAction(
   if (!admin) return courtError("Keine Berechtigung.");
 
   const name = draft.name.trim();
-  const category = draft.category.trim() || "Freiluft";
   const priceEuro = draft.priceEuro.trim().replace(",", ".");
   const sport = isCourtSport(draft.sport) ? draft.sport : null;
   if (!sport) return courtError("Unbekannte Sportart.");
+  const category = sport === "VOLLEYBALL" ? "" : draft.category.trim() || "Freiluft";
 
   const sectionId = parseRequiredSectionId(draft.sectionId);
   const sectionError = await validateSectionId(sectionId);

@@ -79,6 +79,8 @@ export function AdminCourtsPanel({
 }) {
   const [pending, start] = useTransition();
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const showCategory = sport !== "VOLLEYBALL";
+  const columnCount = showCategory ? 8 : 7;
 
   return (
     <div className="space-y-10">
@@ -100,7 +102,9 @@ export function AdminCourtsPanel({
             <TableHeader>
               <TableRow>
                 <TableHead className={cellWrap}>Platz</TableHead>
-                <TableHead className={cellWrap}>Kategorie</TableHead>
+                {showCategory ? (
+                  <TableHead className={cellWrap}>Kategorie</TableHead>
+                ) : null}
                 <TableHead className={cellWrap}>Preis / Std.</TableHead>
                 <TableHead className={cellWrap}>Storno mit Gutschrift</TableHead>
                 <TableHead className={cellWrap}>Sektion (Buchhaltung)</TableHead>
@@ -112,7 +116,7 @@ export function AdminCourtsPanel({
             <TableBody>
               {courts.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className={cellWrap}>
+                  <TableCell colSpan={columnCount} className={cellWrap}>
                     <p className="py-4 text-sm text-muted-foreground">
                       Noch keine Plätze angelegt.
                     </p>
@@ -124,7 +128,9 @@ export function AdminCourtsPanel({
                     <TableCell className={`${cellWrap} font-medium`}>
                       {court.name}
                     </TableCell>
-                    <TableCell className={cellWrap}>{court.category}</TableCell>
+                    {showCategory ? (
+                      <TableCell className={cellWrap}>{court.category}</TableCell>
+                    ) : null}
                     <TableCell className={cellWrap}>
                       <CourtPriceField
                         courtId={court.id}
@@ -293,6 +299,7 @@ function AddCourtForm({
     null,
   );
   const draft = state && "error" in state ? state.fields : undefined;
+  const showCategory = sport !== "VOLLEYBALL";
   const formKey =
     state && "ok" in state
       ? "court-ok"
@@ -304,7 +311,11 @@ function AddCourtForm({
     <form
       key={formKey}
       action={formAction}
-      className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-[1fr_10rem_7rem_minmax(10rem,1fr)_auto] sm:items-end"
+      className={
+        showCategory
+          ? "grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-[1fr_10rem_7rem_minmax(10rem,1fr)_auto] sm:items-end"
+          : "grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-[1fr_7rem_minmax(10rem,1fr)_auto] sm:items-end"
+      }
     >
       <input type="hidden" name="sport" value={sport} />
       <div className="grid gap-2">
@@ -318,18 +329,20 @@ function AddCourtForm({
           maxLength={80}
         />
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor="court-category">Kategorie</Label>
-        <select
-          id="court-category"
-          name="category"
-          defaultValue={draft?.category || "Freiluft"}
-          className="h-9 rounded-lg border border-input bg-transparent px-2.5 text-sm"
-        >
-          <option value="Freiluft">Freiluft</option>
-          <option value="Halle">Halle</option>
-        </select>
-      </div>
+      {showCategory ? (
+        <div className="grid gap-2">
+          <Label htmlFor="court-category">Kategorie</Label>
+          <select
+            id="court-category"
+            name="category"
+            defaultValue={draft?.category || "Freiluft"}
+            className="h-9 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+          >
+            <option value="Freiluft">Freiluft</option>
+            <option value="Halle">Halle</option>
+          </select>
+        </div>
+      ) : null}
       <div className="grid gap-2">
         <Label htmlFor="court-price">Preis / Std. (€)</Label>
         <Input

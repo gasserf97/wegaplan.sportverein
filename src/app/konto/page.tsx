@@ -679,6 +679,7 @@ export default async function AccountPage() {
           <div className="mt-4">
             <MyReservationsList
               calendarHref={courtPaths("VOLLEYBALL").public}
+              showCategory={false}
               reservations={volleyballReservations.map((r) => ({
                 id: r.id,
                 courtName: r.court.name,
