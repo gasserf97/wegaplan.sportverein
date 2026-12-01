@@ -19,12 +19,13 @@ export async function GET(request: Request) {
     const result = await runWithClub(club.id, () => sendRegistrationBackupEmail());
     results.push({ slug: club.slug, ...result });
   }
-  // Ein Verein ohne eigene Mail ist kein Ausfall des Cron-Jobs.
-  const failed = results.filter(
-    (item) =>
-      !item.ok &&
-      (!("reason" in item) || item.reason !== "not_configured"),
-  );
+  // Fehlende Mail oder fehlende Empfängeradresse ist Einrichtung, kein Ausfall.
+  const quiet = new Set(["not_configured", "no_recipient"]);
+  const failed = results.filter((item) => {
+    if (item.ok) return false;
+    const reason = "reason" in item ? item.reason : undefined;
+    return !reason || !quiet.has(reason);
+  });
   return Response.json(
     { ok: failed.length === 0, results },
     { status: failed.length === 0 ? 200 : 500 },

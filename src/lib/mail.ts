@@ -29,10 +29,14 @@ const SMTP_TIMEOUT_MS = 12_000;
 type MailOverlay = Record<string, string> | null;
 const mailAls = new AsyncLocalStorage<MailOverlay>();
 
-async function mailContext<T>(fn: () => Promise<T> | T): Promise<T> {
-  if (mailAls.getStore() !== undefined) return await fn();
-  const { mailEnvOverlay } = await import("@/lib/club-settings");
-  const overlay = await mailEnvOverlay();
+async function mailContext<T>(
+  fn: () => Promise<T> | T,
+  source: "auto" | "platform" = "auto",
+): Promise<T> {
+  if (source === "auto" && mailAls.getStore() !== undefined) return await fn();
+  const { mailEnvOverlay, platformMailOverlay } = await import("@/lib/club-settings");
+  const overlay =
+    source === "platform" ? await platformMailOverlay() : await mailEnvOverlay();
   return mailAls.run(overlay, async () => fn());
 }
 
@@ -302,6 +306,9 @@ async function parseJsonError(response: Response, fallbackPrefix: string) {
 }
 
 function friendlyProviderMessage(detail: string) {
+  if (/key not found/i.test(detail)) {
+    return "Der hinterlegte Brevo-API-Key ist bei Brevo unbekannt. Unter Verein → Eigener Mail-Versand einen neuen Schlüssel eintragen (Brevo → SMTP & API → API-Schlüssel).";
+  }
   if (/ETIMEDOUT|timeout|ESOCKET|ENETUNREACH|ECONNREFUSED/i.test(detail)) {
     return "SMTP-Verbindung hängt/timeout – Render Free blockiert Ports 587/465. Bitte BREVO_API_KEY (HTTPS) nutzen oder Render auf einen bezahlten Plan upgraden.";
   }
@@ -512,14 +519,20 @@ async function sendViaResend(options: OutgoingMail): Promise<MailDeliveryResult>
   return { sent: true, messageId, provider: "resend" };
 }
 
-export async function sendMail(options: {
-  to: string;
-  subject: string;
-  text: string;
-  html: string;
-  attachments?: MailAttachment[];
-}): Promise<MailDeliveryResult> {
-  return mailContext(() => deliverMail(options));
+export async function sendMail(
+  options: {
+    to: string;
+    subject: string;
+    text: string;
+    html: string;
+    attachments?: MailAttachment[];
+  },
+  delivery?: { platformOnly?: boolean },
+): Promise<MailDeliveryResult> {
+  return mailContext(
+    () => deliverMail(options),
+    delivery?.platformOnly ? "platform" : "auto",
+  );
 }
 
 async function deliverMail(options: {

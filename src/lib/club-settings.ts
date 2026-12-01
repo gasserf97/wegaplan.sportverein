@@ -77,6 +77,20 @@ export async function getPlatformSettings() {
   });
 }
 
+export function clubExportStem(name: string) {
+  const stem = name
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^A-Za-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  return stem || "Verein";
+}
+
+function cleanApiKey(value: string) {
+  return value.replace(/\s+/g, "");
+}
+
 function overlayFromMailSettings(settings: {
   mailProvider: string;
   mailFrom: string;
@@ -101,8 +115,8 @@ function overlayFromMailSettings(settings: {
   return {
     MAIL_PROVIDER: settings.mailProvider ?? "",
     MAIL_FROM: resolved,
-    BREVO_API_KEY: decryptSecret(settings.brevoApiKey ?? ""),
-    RESEND_API_KEY: decryptSecret(settings.resendApiKey ?? ""),
+    BREVO_API_KEY: cleanApiKey(decryptSecret(settings.brevoApiKey ?? "")),
+    RESEND_API_KEY: cleanApiKey(decryptSecret(settings.resendApiKey ?? "")),
     SMTP_HOST: settings.smtpHost ?? "",
     SMTP_PORT: settings.smtpPort ?? "",
     SMTP_USER: settings.smtpUser ?? "",
@@ -135,8 +149,8 @@ export async function mailEnvOverlay(): Promise<MailEnvOverlay | null> {
         return {
           MAIL_PROVIDER: settings?.mailProvider ?? "",
           MAIL_FROM: mailFrom,
-          BREVO_API_KEY: decryptSecret(settings?.brevoApiKey ?? ""),
-          RESEND_API_KEY: decryptSecret(settings?.resendApiKey ?? ""),
+          BREVO_API_KEY: cleanApiKey(decryptSecret(settings?.brevoApiKey ?? "")),
+          RESEND_API_KEY: cleanApiKey(decryptSecret(settings?.resendApiKey ?? "")),
           SMTP_HOST: settings?.smtpHost ?? "",
           SMTP_PORT: settings?.smtpPort ?? "",
           SMTP_USER: settings?.smtpUser ?? "",
@@ -146,6 +160,11 @@ export async function mailEnvOverlay(): Promise<MailEnvOverlay | null> {
     }
   }
 
+  return platformMailOverlay();
+}
+
+/** Nur die zentrale Plattform-Mail, ohne die Einstellungen des aktuellen Vereins. */
+export async function platformMailOverlay(): Promise<MailEnvOverlay | null> {
   const platform = await getPlatformSettings();
   return overlayFromMailSettings(platform);
 }

@@ -1,4 +1,8 @@
-import { registrationBackupEmailSetting, clubDisplayName } from "@/lib/club-settings";
+import {
+  clubDisplayName,
+  clubExportStem,
+  registrationBackupEmailSetting,
+} from "@/lib/club-settings";
 import { formatDateTime, formatShortDate } from "@/lib/format";
 import { isMailConfigured, isSendableEmail, sendMail } from "@/lib/mail";
 import { buildMembersExportWorkbook } from "@/lib/members-export";
@@ -104,14 +108,14 @@ function compareName(a: string, b: string) {
   return a.localeCompare(b, "de", { sensitivity: "base" });
 }
 
-function backupFilename(now: Date) {
+function backupFilename(now: Date, clubName: string) {
   const day = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Rome",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(now);
-  return `ASC-Lajen-Abos-Kurse-${day}.xlsx`;
+  return `${clubExportStem(clubName)}-Abos-Kurse-${day}.xlsx`;
 }
 
 export async function buildRegistrationBackupWorkbook(now = new Date()) {
@@ -269,7 +273,7 @@ export async function buildRegistrationBackupWorkbook(now = new Date()) {
   const buffer = buildXlsx([overview, ...courseSheets, ...planSheets]);
   return {
     buffer,
-    filename: backupFilename(now),
+    filename: backupFilename(now, await clubDisplayName()),
     courseCount: courses.length,
     enrollmentCount,
     planCount: plans.length,
@@ -321,6 +325,7 @@ export async function sendRegistrationBackupEmail(options?: { to?: string | null
   if (recipients.length === 0) {
     return {
       ok: false as const,
+      reason: "no_recipient" as const,
       message:
         invalid.length > 0
           ? `Ungültige Empfängeradresse: ${invalid.join(", ")}.`
@@ -367,13 +372,26 @@ export async function sendRegistrationBackupEmail(options?: { to?: string | null
   const delivered: string[] = [];
   const failures: string[] = [];
   for (const to of recipients) {
-    const result = await sendMail({
+    const mail = {
       to,
       subject: copy.subject,
       text: copy.text,
       html: copy.html,
       attachments,
-    });
+    };
+    const result = await sendMail(mail);
+    if (!result.sent && /bei Brevo unbekannt|Key not found/i.test(result.message)) {
+      const viaPlatform = await sendMail(mail, { platformOnly: true });
+      if (viaPlatform.sent) {
+        delivered.push(to);
+        failures.push(
+          `${to}: Der Brevo-Key des Vereins ist ungültig. Die Datei ging über die Plattform-Mail.`,
+        );
+        continue;
+      }
+      failures.push(`${to}: ${result.message}`);
+      continue;
+    }
     if (result.sent) delivered.push(to);
     else failures.push(`${to}: ${result.message}`);
   }

@@ -1,3 +1,4 @@
+import { clubDisplayName, clubExportStem } from "@/lib/club-settings";
 import { formatBirthDate, formatShortDate } from "@/lib/format";
 import {
   displayUserEmail,
@@ -46,14 +47,14 @@ function compareName(a: string, b: string) {
   return a.localeCompare(b, "de", { sensitivity: "base" });
 }
 
-function exportFilename(now: Date) {
+function exportFilename(now: Date, clubName: string) {
   const day = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Rome",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(now);
-  return `ASC-Lajen-Mitglieder-${day}.xlsx`;
+  return `${clubExportStem(clubName)}-Mitglieder-${day}.xlsx`;
 }
 
 export async function buildMembersExportWorkbook(now = new Date()) {
@@ -240,7 +241,7 @@ export async function buildMembersExportWorkbook(now = new Date()) {
   const buffer = buildXlsx([membersSheet, subscriptionsSheet]);
   return {
     buffer,
-    filename: exportFilename(now),
+    filename: exportFilename(now, await clubDisplayName()),
     memberCount: users.length,
     subscriptionCount: subRows.length,
   };
