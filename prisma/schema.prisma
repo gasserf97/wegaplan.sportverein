@@ -343,9 +343,15 @@ model EnrollmentDocument {
   @@index([uploadedById])
 }
 
+enum CourtSport {
+  TENNIS
+  VOLLEYBALL
+}
+
 model Court {
   id                String             @id @default(cuid())
   name              String
+  sport             CourtSport         @default(TENNIS)
   category          String             @default("Freiluft")
   sortOrder         Int                @default(0)
   active            Boolean            @default(true)

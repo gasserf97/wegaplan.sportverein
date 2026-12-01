@@ -118,7 +118,7 @@ export async function loadCourtCalendarEvents(userId: string, now = new Date()) 
       endsAt: { gte: since },
     },
     include: {
-      court: { select: { name: true, category: true } },
+      court: { select: { name: true, category: true, sport: true } },
     },
     orderBy: { startsAt: "asc" },
   });
@@ -132,8 +132,12 @@ export async function loadCourtCalendarEvents(userId: string, now = new Date()) 
     ].filter(Boolean);
     return {
       id: reservation.id,
-      title: `Tennis · ${reservation.court.name}`,
-      description: details.join("\n") || "Tennisplatz-Reservierung",
+      title: `${reservation.court.sport === "VOLLEYBALL" ? "Volleyball" : "Tennis"} · ${reservation.court.name}`,
+      description:
+        details.join("\n") ||
+        (reservation.court.sport === "VOLLEYBALL"
+          ? "Volleyballplatz-Reservierung"
+          : "Tennisplatz-Reservierung"),
       location: `${reservation.court.name}, ${locationBase}`,
       startsAt: reservation.startsAt,
       endsAt: reservation.endsAt,

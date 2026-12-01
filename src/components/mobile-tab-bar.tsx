@@ -9,6 +9,7 @@ import {
   UserIcon,
 } from "lucide-react";
 import { TennisRacketIcon } from "@/components/icons/tennis-racket-icon";
+import { VolleyballIcon } from "@/components/icons/volleyball-icon";
 import { useI18n } from "@/components/locale-provider";
 import { cn } from "@/lib/utils";
 
@@ -21,9 +22,36 @@ const hiddenPrefixes = [
   "/zahlung",
 ];
 
-export function MobileTabBar({ isLoggedIn }: { isLoggedIn?: boolean }) {
+export function MobileTabBar({
+  isLoggedIn,
+  showTennis = true,
+  showVolleyball = false,
+}: {
+  isLoggedIn?: boolean;
+  showTennis?: boolean;
+  showVolleyball?: boolean;
+}) {
   const pathname = usePathname();
   const { t } = useI18n();
+
+  const courtTabs = [
+    showTennis
+      ? {
+          href: "/tennisplatz",
+          label: t("nav.tabTennis"),
+          icon: TennisRacketIcon,
+          active: (path: string) => path.startsWith("/tennisplatz"),
+        }
+      : null,
+    showVolleyball
+      ? {
+          href: "/volleyballplatz",
+          label: t("nav.tabVolleyball"),
+          icon: VolleyballIcon,
+          active: (path: string) => path.startsWith("/volleyballplatz"),
+        }
+      : null,
+  ].filter((tab) => tab !== null);
 
   const guestTabs = [
     {
@@ -38,12 +66,7 @@ export function MobileTabBar({ isLoggedIn }: { isLoggedIn?: boolean }) {
       icon: IdCardIcon,
       active: (path: string) => path.startsWith("/abos"),
     },
-    {
-      href: "/tennisplatz",
-      label: t("nav.tabTennis"),
-      icon: TennisRacketIcon,
-      active: (path: string) => path.startsWith("/tennisplatz"),
-    },
+    ...courtTabs,
     {
       href: "/kurse",
       label: t("nav.tabCourses"),
@@ -56,7 +79,7 @@ export function MobileTabBar({ isLoggedIn }: { isLoggedIn?: boolean }) {
       icon: UserIcon,
       active: (path: string) => path.startsWith("/konto"),
     },
-  ] as const;
+  ];
 
   const memberTabs = [
     {
@@ -65,12 +88,7 @@ export function MobileTabBar({ isLoggedIn }: { isLoggedIn?: boolean }) {
       icon: IdCardIcon,
       active: (path: string) => path.startsWith("/abos"),
     },
-    {
-      href: "/tennisplatz",
-      label: t("nav.tabTennis"),
-      icon: TennisRacketIcon,
-      active: (path: string) => path.startsWith("/tennisplatz"),
-    },
+    ...courtTabs,
     {
       href: "/kurse",
       label: t("nav.tabCourses"),
@@ -83,7 +101,7 @@ export function MobileTabBar({ isLoggedIn }: { isLoggedIn?: boolean }) {
       icon: UserIcon,
       active: (path: string) => path.startsWith("/konto"),
     },
-  ] as const;
+  ];
 
   if (hiddenPrefixes.some((prefix) => pathname.startsWith(prefix))) {
     return null;
@@ -99,7 +117,7 @@ export function MobileTabBar({ isLoggedIn }: { isLoggedIn?: boolean }) {
       <ul
         className={cn(
           "mx-auto grid max-w-lg",
-          isLoggedIn ? "grid-cols-4" : "grid-cols-5",
+          tabGridClass(tabs.length),
         )}
       >
         {tabs.map((tab) => {
@@ -125,4 +143,11 @@ export function MobileTabBar({ isLoggedIn }: { isLoggedIn?: boolean }) {
       </ul>
     </nav>
   );
+}
+
+function tabGridClass(count: number) {
+  if (count <= 3) return "grid-cols-3";
+  if (count === 4) return "grid-cols-4";
+  if (count === 5) return "grid-cols-5";
+  return "grid-cols-6";
 }

@@ -131,6 +131,9 @@ export function CourtBookingCalendar({
   sectionCreditCents = {},
   bookerName,
   offerCalendarSync = false,
+  basePath = "/tennisplatz",
+  seasonCardLabel = "Tennis-Saisonkarte",
+  adminDurationHint = "Als Admin oder Tennis-Sektions-Admin können Sie länger als 2 Stunden buchen.",
 }: {
   dayIso: string;
   courts: Court[];
@@ -146,6 +149,9 @@ export function CourtBookingCalendar({
   bookerName: string | null;
   /** Nach kostenloser Buchung Kalender-Sync anbieten. */
   offerCalendarSync?: boolean;
+  basePath?: string;
+  seasonCardLabel?: string;
+  adminDurationHint?: string;
 }) {
   const router = useRouter();
   const day = useMemo(() => new Date(`${dayIso}T12:00:00`), [dayIso]);
@@ -360,6 +366,7 @@ export function CourtBookingCalendar({
       useCredit={useCredit}
       setUseCredit={setUseCredit}
       error={error}
+      adminDurationHint={adminDurationHint}
     />
   ) : null;
 
@@ -399,7 +406,7 @@ export function CourtBookingCalendar({
               className="min-h-10"
               aria-label="Vorheriger Tag"
               disabled={dayIso <= today}
-              onClick={() => router.push(`/tennisplatz?tag=${prevDay}`)}
+              onClick={() => router.push(`${basePath}?tag=${prevDay}`)}
             >
               <ChevronLeftIcon />
             </Button>
@@ -407,7 +414,7 @@ export function CourtBookingCalendar({
               variant="outline"
               size="sm"
               className="min-h-10"
-              onClick={() => router.push(`/tennisplatz?tag=${today}`)}
+              onClick={() => router.push(`${basePath}?tag=${today}`)}
             >
               Heute
             </Button>
@@ -416,7 +423,7 @@ export function CourtBookingCalendar({
               size="sm"
               className="min-h-10"
               aria-label="Nächster Tag"
-              onClick={() => router.push(`/tennisplatz?tag=${nextDay}`)}
+              onClick={() => router.push(`${basePath}?tag=${nextDay}`)}
             >
               <ChevronRightIcon />
             </Button>
@@ -430,7 +437,7 @@ export function CourtBookingCalendar({
               onChange={(event) => {
                 const value = event.target.value;
                 if (!value) return;
-                router.push(`/tennisplatz?tag=${value}`);
+                router.push(`${basePath}?tag=${value}`);
               }}
               className="min-h-9 w-full bg-transparent text-sm outline-none sm:w-auto"
             />
@@ -608,7 +615,7 @@ export function CourtBookingCalendar({
       {!isLoggedIn ? (
         <p className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
           Reservieren ohne Konto mit Name, E-Mail und Zahlung.{" "}
-          <Link href={`/anmelden?next=/tennisplatz?tag=${dayIso}`} className="underline">
+          <Link href={`/anmelden?next=${basePath}?tag=${dayIso}`} className="underline">
             Anmelden
           </Link>{" "}
           für Saisonkarten-Inhaber (kostenlos) oder{" "}
@@ -619,7 +626,7 @@ export function CourtBookingCalendar({
         </p>
       ) : hasSeasonCard ? (
         <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
-          Mit aktiver Tennis-Saisonkarte spielen Sie kostenlos.
+          Mit aktiver {seasonCardLabel} spielen Sie kostenlos.
         </p>
       ) : null}
 
@@ -927,6 +934,7 @@ function BookingFormFields({
   useCredit,
   setUseCredit,
   error,
+  adminDurationHint,
 }: {
   pending: PendingSlot;
   durationMinutes: number;
@@ -955,6 +963,7 @@ function BookingFormFields({
   useCredit: boolean;
   setUseCredit: (value: boolean) => void;
   error: string | null;
+  adminDurationHint: string;
 }) {
   const { t } = useI18n();
   const seriesMinDate = toDateParam(
@@ -993,7 +1002,7 @@ function BookingFormFields({
           </p>
           <p className="text-xs text-muted-foreground">
             {maxDurationHours > BOOKING.maxHoursPerBooking
-              ? "Als Admin oder Tennis-Sektions-Admin können Sie länger als 2 Stunden buchen."
+              ? adminDurationHint
               : `Maximal ${BOOKING.maxHoursPerBooking} Stunden pro Reservierung.`}
           </p>
         </div>
@@ -1130,14 +1139,20 @@ function BookingFormFields({
   );
 }
 
-export function ReservationRules({ compact = false }: { compact?: boolean }) {
+export function ReservationRules({
+  compact = false,
+  seasonCardLabel = "Tennis-Saisonkarte",
+}: {
+  compact?: boolean;
+  seasonCardLabel?: string;
+}) {
   return (
     <div className="rounded-xl border border-border bg-card p-4 text-sm sm:p-5">
       <h3 className="font-heading text-lg text-primary">Regeln</h3>
       <ul className={cn("mt-3 grid gap-2 text-muted-foreground", compact && "text-xs")}>
         <li>· ½-Stunden-Takt, Dauer beim Buchen wählbar</li>
         <li>· Preis pro Stunde je nach Platz (siehe Kalender)</li>
-        <li>· Tennis-Saisonkarte: kostenlos (angemeldet)</li>
+        <li>· {seasonCardLabel}: kostenlos (angemeldet)</li>
         <li>· Gäste: nur Kartenzahlung. Löschbar bis zum Vortag, Rückerstattung abzüglich Transaktionskosten. Am Tag der Reservierung nicht mehr.</li>
         <li>· Max. {BOOKING.maxHoursPerBooking} Stunden pro Reservierung (Admins länger)</li>
         <li>· Bezahlte Reservierungen: Stornierung nur bis zur eingestellten Frist vor Beginn (je Platz). Rückerstattung abzüglich Transaktionskosten.</li>
@@ -1152,7 +1167,9 @@ export function ReservationRules({ compact = false }: { compact?: boolean }) {
 
 export function MyReservationsList({
   reservations,
+  calendarHref = "/tennisplatz",
 }: {
+  calendarHref?: string;
   reservations: Array<{
     id: string;
     courtName: string;
@@ -1205,7 +1222,7 @@ export function MyReservationsList({
     return (
       <p className="rounded-xl border border-border bg-card p-8 text-muted-foreground">
         {t("tennis.myEmpty")}{" "}
-        <Link href="/tennisplatz" className="underline">
+        <Link href={calendarHref} className="underline">
           {t("common.bookCourt")}
         </Link>
       </p>

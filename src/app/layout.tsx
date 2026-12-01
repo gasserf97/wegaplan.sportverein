@@ -6,6 +6,7 @@ import { getLocale } from "@/lib/i18n/locale";
 import { localeToIntlTag } from "@/lib/i18n/intl";
 import { getServerI18n } from "@/lib/i18n";
 import { getLoggedInHomePath } from "@/lib/membership";
+import { loadCourtNavFlags } from "@/lib/court-sport";
 import { canAccessCourseAdmin, canBookFleetDevices } from "@/lib/permissions";
 import {
   resolveProfileGate,
@@ -83,6 +84,9 @@ export default async function RootLayout({
     user !== null &&
     !lockNavigation &&
     (await canBookFleetDevices(user));
+  const courtNav = lockNavigation
+    ? { showTennis: false, showVolleyball: false }
+    : await loadCourtNavFlags();
 
   return (
     <html
@@ -96,6 +100,8 @@ export default async function RootLayout({
               user={user}
               showAdmin={showAdmin}
               showFleet={showFleet}
+              showTennis={courtNav.showTennis}
+              showVolleyball={courtNav.showVolleyball}
               homeHref={homeHref}
               lockNavigation={lockNavigation}
             />
@@ -108,7 +114,11 @@ export default async function RootLayout({
             </main>
             <SiteFooter reserveTabBar={!lockNavigation} />
             {!lockNavigation ? (
-              <MobileTabBar isLoggedIn={Boolean(user)} />
+              <MobileTabBar
+                isLoggedIn={Boolean(user)}
+                showTennis={courtNav.showTennis}
+                showVolleyball={courtNav.showVolleyball}
+              />
             ) : null}
             {!lockNavigation ? (
               <SupportTicketButton isLoggedIn={Boolean(user)} />

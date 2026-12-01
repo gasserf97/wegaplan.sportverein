@@ -10,6 +10,7 @@ import { getServerI18n } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 import { listAllStripeSecretKeys } from "@/lib/section-payments";
 import { isShowcaseSessionId, loadShowcaseCheckout } from "@/lib/stripe-demo";
+import { courtPaths, isCourtSport } from "@/lib/court-sport";
 import { isTennisSeasonAddonPlan } from "@/lib/tennis-whatsapp";
 import { tennisWhatsAppInviteDismissed } from "@/lib/tennis-whatsapp-status";
 
@@ -28,6 +29,7 @@ export default async function PaymentSuccessPage({
     abo?: string;
     platz?: string;
     geraet?: string;
+    sport?: string;
   }>;
 }) {
   const { t } = await getServerI18n();
@@ -155,6 +157,16 @@ export default async function PaymentSuccessPage({
           : t("payment.successCourse", { title })
     : t("payment.successGeneric");
 
+  const courtSport = isCourtSport(params.sport) ? params.sport : "TENNIS";
+  let courtHref = courtPaths(courtSport).public;
+  if (params.session_id) {
+    const paidCourt = await prisma.courtReservation.findFirst({
+      where: { stripeSessionId: params.session_id },
+      select: { court: { select: { sport: true } } },
+    });
+    if (paidCourt) courtHref = courtPaths(paidCourt.court.sport).public;
+  }
+
   const chargeMessage =
     params.kostenlos === "1"
       ? t("payment.nothingCharged")
@@ -188,7 +200,7 @@ export default async function PaymentSuccessPage({
       <div className="mt-8 flex flex-wrap gap-3">
         {kind === "court" ? (
           <Link
-            href="/tennisplatz"
+            href={courtHref}
             className="inline-flex h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground"
           >
             {t("payment.backCalendar")}
@@ -221,7 +233,7 @@ export default async function PaymentSuccessPage({
             kind === "subscription"
               ? "/abos"
               : kind === "court"
-                ? "/tennisplatz"
+                ? courtHref
                 : kind === "device"
                   ? "/autos"
                   : "/kurse"

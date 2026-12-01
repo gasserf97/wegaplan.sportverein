@@ -363,7 +363,7 @@ export async function finalizeCourtReservationPayment(
     where: { id: reservationId },
     select: {
       creditAppliedCents: true,
-      court: { select: { name: true, sectionId: true } },
+      court: { select: { name: true, sport: true, sectionId: true } },
     },
   });
   if (!reservation || reservation.creditAppliedCents <= 0) return;
@@ -375,7 +375,7 @@ export async function finalizeCourtReservationPayment(
   if (existing) return;
 
   await spendCreditBalance(payerUserId, reservation.creditAppliedCents, {
-    description: `Tennisplatz: ${reservation.court.name}`,
+    description: `${reservation.court.sport === "VOLLEYBALL" ? "Volleyballplatz" : "Tennisplatz"}: ${reservation.court.name}`,
     courtReservationId: reservationId,
     sectionId: reservation.court.sectionId,
   });

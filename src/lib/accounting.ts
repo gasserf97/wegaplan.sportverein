@@ -651,6 +651,7 @@ export async function loadAccountingReport(
         court: {
           select: {
             name: true,
+            sport: true,
             sectionId: true,
             section: { select: { name: true } },
           },
@@ -932,7 +933,10 @@ export async function loadAccountingReport(
     ...courtReservations.map((item) => ({
       id: `court-${item.id}`,
       kind: "court" as const,
-      title: reservationSlotTitle(item.court.name, item.startsAt, item.endsAt),
+      title:
+        item.court.sport === "VOLLEYBALL"
+          ? `Volleyball · ${reservationSlotTitle(item.court.name, item.startsAt, item.endsAt)}`
+          : reservationSlotTitle(item.court.name, item.startsAt, item.endsAt),
       sectionId: item.court.sectionId,
       sectionName: item.court.section?.name ?? "Ohne Sektion",
       memberName: reservationBookerName(item),

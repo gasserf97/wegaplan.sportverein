@@ -22,9 +22,10 @@ import {
 import { refundPaidCourtReservation } from "@/lib/court-refund";
 import { describeCardRefundError } from "@/lib/stripe-refund";
 import { getSpendableCourtCreditCents } from "@/lib/pending-refund";
+import { courtPlaceCopy, isCourtSport } from "@/lib/court-sport";
 import { courtBookingIsFree } from "@/lib/membership";
 import { emailSchema } from "@/lib/profile";
-import { canBookLongTennisSlots } from "@/lib/permissions";
+import { canBookLongCourtSlots } from "@/lib/permissions";
 import { beginCourtReservationCheckout, expireStalePendingCourtReservations } from "@/app/actions/court-checkout";
 
 export type CourtAdminBookingOptions = {
@@ -55,6 +56,7 @@ export type CourtFormState =
         category: string;
         priceEuro: string;
         sectionId: string;
+        sport: string;
       };
     }
   | { ok: true }
@@ -63,8 +65,11 @@ export type CourtFormState =
 function revalidateBookingPaths() {
   revalidatePath("/tennisplatz");
   revalidatePath("/tennisplatz/meine");
+  revalidatePath("/volleyballplatz");
+  revalidatePath("/volleyballplatz/meine");
   revalidatePath("/konto");
   revalidatePath("/admin/tennisplaetze");
+  revalidatePath("/admin/volleyballplaetze");
   revalidatePath("/admin/buchhaltung");
   revalidatePath("/", "layout");
 }
@@ -274,7 +279,7 @@ export async function createReservationAction(
     return { paymentUrl: checkout.url, reservationId: reservation.id };
   }
 
-  const bypassLimit = await canBookLongTennisSlots(user);
+  const bypassLimit = await canBookLongCourtSlots(user, court.sport);
   const ruleError = validateBookingRules(startsAt, endsAt, bypassLimit);
   if (ruleError) return { error: ruleError };
 
@@ -283,8 +288,7 @@ export async function createReservationAction(
 
   if (wantsAdminBlock && !bypassLimit) {
     return {
-      error:
-        "Kommentar und Serienbuchung sind nur für Haupt-Admins und Tennis-Sektions-Admins.",
+      error: `Kommentar und Serienbuchung sind nur für Haupt-Admins und ${courtPlaceCopy(court.sport).section}-Sektions-Admins.`,
     };
   }
 
@@ -351,7 +355,7 @@ export async function createReservationAction(
     return { error: "Dieser Zeitraum ist bereits belegt." };
   }
 
-  const isFree = await courtBookingIsFree(user.id);
+  const isFree = await courtBookingIsFree(user.id, court.sport);
   const priceCents = isFree
     ? 0
     : courtBookingPriceCents(court.priceCentsPerHour, startsAt, endsAt);
@@ -416,6 +420,7 @@ export async function cancelReservationAction(
       court: {
         select: {
           name: true,
+          sport: true,
           sectionId: true,
           cancelRefundMinutesBeforeStart: true,
         },
@@ -426,7 +431,7 @@ export async function cancelReservationAction(
     return { error: "Reservierung nicht gefunden." };
   }
 
-  const canManageBlocks = await canBookLongTennisSlots(user);
+  const canManageBlocks = await canBookLongCourtSlots(user, reservation.court.sport);
   if (
     reservation.userId !== user.id &&
     user.role !== "ADMIN" &&
@@ -478,7 +483,7 @@ export async function cancelReservationAction(
             startsAt: { gte: reservation.startsAt },
           },
           include: {
-            court: { select: { name: true, sectionId: true } },
+            court: { select: { name: true, sport: true, sectionId: true } },
           },
         })
       : [reservation];
@@ -611,6 +616,7 @@ export async function createCourtAction(
     category: String(formData.get("category") ?? "Freiluft"),
     priceEuro: String(formData.get("priceEuro") ?? ""),
     sectionId: String(formData.get("sectionId") ?? ""),
+    sport: String(formData.get("sport") ?? "TENNIS"),
   };
   const courtError = (error: string): CourtFormState => ({ error, fields: draft });
 
@@ -620,6 +626,9 @@ export async function createCourtAction(
   const name = draft.name.trim();
   const category = draft.category.trim() || "Freiluft";
   const priceEuro = draft.priceEuro.trim().replace(",", ".");
+  const sport = isCourtSport(draft.sport) ? draft.sport : null;
+  if (!sport) return courtError("Unbekannte Sportart.");
+
   const sectionId = parseRequiredSectionId(draft.sectionId);
   const sectionError = await validateSectionId(sectionId);
   if (sectionError) return courtError(sectionError);
@@ -635,11 +644,15 @@ export async function createCourtAction(
     );
   }
 
-  const maxOrder = await prisma.court.aggregate({ _max: { sortOrder: true } });
+  const maxOrder = await prisma.court.aggregate({
+    where: { sport },
+    _max: { sortOrder: true },
+  });
 
   await prisma.court.create({
     data: {
       name,
+      sport,
       category,
       priceCentsPerHour: Math.round(euros * 100),
       sectionId,
@@ -677,7 +690,7 @@ export async function adminCancelReservationAction(
   const reservation = await prisma.courtReservation.findUnique({
     where: { id: reservationId },
     include: {
-      court: { select: { name: true, sectionId: true } },
+      court: { select: { name: true, sport: true, sectionId: true } },
     },
   });
   if (!reservation) return { error: "Reservierung nicht gefunden." };

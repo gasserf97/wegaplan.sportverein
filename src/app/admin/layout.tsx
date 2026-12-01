@@ -77,6 +77,9 @@ export default async function AdminLayout({
               <AdminNavLink href="/admin/tennisplaetze">
                 {t("nav.adminCourts")}
               </AdminNavLink>
+              <AdminNavLink href="/admin/volleyballplaetze">
+                {t("nav.adminVolleyball")}
+              </AdminNavLink>
             </>
           ) : null}
           {tennisReporting ? (

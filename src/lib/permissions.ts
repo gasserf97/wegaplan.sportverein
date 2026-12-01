@@ -1,5 +1,7 @@
-import { prisma } from "@/lib/prisma";
+import type { CourtSport } from "@/generated/prisma/client";
 import type { SessionUser } from "@/lib/auth";
+import { sectionNameMatchesSport } from "@/lib/court-sport";
+import { prisma } from "@/lib/prisma";
 
 export type UserAccess = {
   isGlobalAdmin: boolean;
@@ -100,9 +102,27 @@ export async function canAccessTennisReporting(
   return isTennisSectionAdmin(user.id);
 }
 
-export async function canBookLongTennisSlots(user: SessionUser): Promise<boolean> {
+export async function canBookLongCourtSlots(
+  user: SessionUser,
+  sport: CourtSport,
+): Promise<boolean> {
   if (user.role === "ADMIN") return true;
-  return isTennisSectionAdmin(user.id);
+  const sections = await prisma.section.findMany({
+    select: { id: true, name: true },
+  });
+  const sectionIds = sections
+    .filter((section) => sectionNameMatchesSport(section.name, sport))
+    .map((section) => section.id);
+  if (sectionIds.length === 0) return false;
+  const admin = await prisma.sectionAdmin.findFirst({
+    where: { userId: user.id, sectionId: { in: sectionIds } },
+    select: { id: true },
+  });
+  return Boolean(admin);
+}
+
+export async function canBookLongTennisSlots(user: SessionUser): Promise<boolean> {
+  return canBookLongCourtSlots(user, "TENNIS");
 }
 
 /** Fuhrpark (Autos/Busse): nur mit explizitem Recht oder als Haupt-Admin. */

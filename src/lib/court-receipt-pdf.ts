@@ -1,5 +1,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
+import type { CourtSport } from "@/generated/prisma/client";
 import { ASC_CLUB, ASC_LAJEN } from "@/lib/brand";
+import { courtPlaceCopy } from "@/lib/court-sport";
 import type { Locale } from "@/lib/i18n/types";
 import { readPublicAsset } from "@/lib/public-asset";
 
@@ -7,6 +9,7 @@ export type CourtReceiptPdfInput = {
   receiptNumber: number;
   recipientName: string;
   courtName: string;
+  sport?: CourtSport;
   startsAt: Date;
   endsAt: Date;
   amountCents: number;
@@ -68,14 +71,19 @@ function formatDuration(hours: number, locale: Locale) {
 }
 
 /** "Platz 2" / "Campo 2" → localized usage line */
-export function courtUsageDescription(courtName: string, locale: Locale = "de") {
+export function courtUsageDescription(
+  courtName: string,
+  locale: Locale = "de",
+  sport: CourtSport = "TENNIS",
+) {
+  const place = courtPlaceCopy(sport, locale);
   const match = courtName.trim().match(/(\d+)\s*$/);
   if (locale === "it") {
-    if (match) return `Utilizzo campo da tennis n. ${match[1]}`;
-    return `Utilizzo campo da tennis: ${courtName.trim()}`;
+    if (match) return `Utilizzo ${place.place} n. ${match[1]}`;
+    return `Utilizzo ${place.place}: ${courtName.trim()}`;
   }
-  if (match) return `Nutzung Tennisplatz Nr. ${match[1]}`;
-  return `Nutzung Tennisplatz: ${courtName.trim()}`;
+  if (match) return `Nutzung ${place.placeTitle} Nr. ${match[1]}`;
+  return `Nutzung ${place.placeTitle}: ${courtName.trim()}`;
 }
 
 export function courtReceiptPdfFilename(
@@ -153,11 +161,13 @@ function drawLeftRight(
   });
 }
 
-function copyFor(locale: Locale) {
+function copyFor(locale: Locale, sport: CourtSport = "TENNIS") {
+  const place = courtPlaceCopy(sport, locale);
   if (locale === "it") {
     return {
       title: (no: string) => `Ricevuta N. ${no}`,
-      subject: "Ricevuta utilizzo campo da tennis",
+      subject: `Ricevuta utilizzo ${place.place}`,
+      clubLine: place.clubLine,
       language: "it-IT",
       legalForm: "ASSOCIAZIONE SPORTIVA DILETTANTISTICA",
       receiptHeading: (no: string) => `RICEVUTA N. ${no}`,
@@ -173,7 +183,8 @@ function copyFor(locale: Locale) {
   }
   return {
     title: (no: string) => `Quittung Nr. ${no}`,
-    subject: "Quittung Nutzung Tennisplatz",
+    subject: `Quittung Nutzung ${place.placeTitle}`,
+    clubLine: place.clubLine,
     language: "de-IT",
     legalForm: "AMATEUR-SPORTVEREIN",
     receiptHeading: (no: string) => `QUITTUNG NR. ${no}`,
@@ -190,7 +201,7 @@ function copyFor(locale: Locale) {
 
 export async function buildCourtPaymentReceiptPdf(input: CourtReceiptPdfInput) {
   const locale: Locale = input.locale === "it" ? "it" : "de";
-  const labels = copyFor(locale);
+  const labels = copyFor(locale, input.sport ?? "TENNIS");
   const amount = formatEuro(input.amountCents, locale);
   const receiptNo = formatReceiptNumber(input.receiptNumber);
   const paidDate = formatDate(input.paidAt, locale);
@@ -198,7 +209,7 @@ export async function buildCourtPaymentReceiptPdf(input: CourtReceiptPdfInput) {
   const hours =
     (input.endsAt.getTime() - input.startsAt.getTime()) / 3_600_000;
   const duration = formatDuration(hours, locale);
-  const usage = courtUsageDescription(input.courtName, locale);
+  const usage = courtUsageDescription(input.courtName, locale, input.sport ?? "TENNIS");
 
   const pdf = await PDFDocument.create();
   pdf.setTitle(labels.title(receiptNo));
@@ -232,7 +243,7 @@ export async function buildCourtPaymentReceiptPdf(input: CourtReceiptPdfInput) {
 
   drawCentered(page, labels.legalForm, bold, 11, y, dark);
   y -= 16;
-  drawCentered(page, ASC_CLUB.tennisClubName, bold, 13, y, dark);
+  drawCentered(page, labels.clubLine, bold, 13, y, dark);
   y -= 18;
   drawCentered(page, ASC_CLUB.street, regular, 10, y, dark);
   y -= 14;

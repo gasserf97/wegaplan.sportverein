@@ -1,3 +1,5 @@
+import type { CourtSport } from "@/generated/prisma/client";
+import { courtPlaceCopy } from "@/lib/court-sport";
 import { restoreSpentCredit } from "@/lib/credit";
 import { settleFailedCardRefund } from "@/lib/failed-refund";
 import { cashRefundPayoutCents } from "@/lib/pending-refund";
@@ -20,7 +22,7 @@ type RefundableCourtReservation = {
   stripeFeeCents: number | null;
   stripeSessionId: string | null;
   paidAt: Date | null;
-  court: { name: string; sectionId: string | null };
+  court: { name: string; sectionId: string | null; sport?: CourtSport };
 };
 
 export type CourtCancellationRefund = {
@@ -78,7 +80,7 @@ export async function refundPaidCourtReservation(
         sectionId: reservation.court.sectionId,
         userId: reservation.userId,
         creditCents: cents,
-        creditDescription: `Stornierung Tennisplatz (Kartenerstattung fehlgeschlagen): ${reservation.court.name}`,
+        creditDescription: `Stornierung ${courtPlaceCopy(reservation.court.sport ?? "TENNIS").placeTitle} (Kartenerstattung fehlgeschlagen): ${reservation.court.name}`,
         courtReservationId: reservation.id,
         pending: {
           kind: "COURT",
@@ -154,7 +156,7 @@ export async function refundPaidCourtReservation(
       reservation.userId,
       reservation.creditAppliedCents,
       {
-        description: `Stornierung Tennisplatz (Guthabenanteil): ${reservation.court.name}`,
+        description: `Stornierung ${courtPlaceCopy(reservation.court.sport ?? "TENNIS").placeTitle} (Guthabenanteil): ${reservation.court.name}`,
         courtReservationId: reservation.id,
       },
     );

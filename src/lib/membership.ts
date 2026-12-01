@@ -1,5 +1,7 @@
 import type { SessionUser } from "@/lib/auth";
 import { shouldShowMembershipNotices } from "@/lib/membership-notices";
+import type { CourtSport } from "@/generated/prisma/client";
+import { sectionNameMatchesSport } from "@/lib/court-sport";
 import { prisma } from "@/lib/prisma";
 import { isUserProfileComplete } from "@/lib/profile-gate";
 import {
@@ -55,15 +57,29 @@ export async function hasActiveTennisSeasonCard(userId: string) {
   return hasActiveTennisSeasonCardNow(userId);
 }
 
-/** Ohne Renewal-Nebenwirkung – z. B. für Start-Weiterleitung im Layout. */
-export async function hasActiveTennisSeasonCardNow(userId: string) {
+async function sectionIdsForSport(sport: CourtSport) {
+  const sections = await prisma.section.findMany({
+    select: { id: true, name: true },
+  });
+  return sections
+    .filter((section) => sectionNameMatchesSport(section.name, sport))
+    .map((section) => section.id);
+}
+
+/** Saisonkarte der passenden Sektion (Tennis bzw. Volleyball/Volley). */
+export async function hasActiveCourtSeasonCardNow(
+  userId: string,
+  sport: CourtSport,
+) {
+  const sectionIds = await sectionIdsForSport(sport);
+  if (sectionIds.length === 0) return false;
   const now = new Date();
   const subscription = await prisma.subscription.findFirst({
     where: {
       userId,
       plan: {
         kind: "ADDON",
-        section: { name: "Tennis" },
+        sectionId: { in: sectionIds },
       },
       ...currentlyValidSubscriptionFilter(now),
     },
@@ -72,14 +88,31 @@ export async function hasActiveTennisSeasonCardNow(userId: string) {
   return Boolean(subscription);
 }
 
-export async function courtBookingIsFree(userId: string) {
-  return hasActiveTennisSeasonCard(userId);
+export async function hasActiveCourtSeasonCard(
+  userId: string,
+  sport: CourtSport,
+) {
+  const { processDueAutoRenewals } = await import("@/lib/subscription-renewal");
+  await processDueAutoRenewals();
+  return hasActiveCourtSeasonCardNow(userId, sport);
+}
+
+/** Ohne Renewal-Nebenwirkung – z. B. für Start-Weiterleitung im Layout. */
+export async function hasActiveTennisSeasonCardNow(userId: string) {
+  return hasActiveCourtSeasonCardNow(userId, "TENNIS");
+}
+
+export async function courtBookingIsFree(userId: string, sport: CourtSport = "TENNIS") {
+  return hasActiveCourtSeasonCard(userId, sport);
 }
 
 /** Startziel für angemeldete Nutzer: zuerst Stammdaten, sonst Tennis/Kurse. */
 export async function getLoggedInHomePath(userId: string) {
   if (!(await isUserProfileComplete(userId))) return "/konto/familie";
-  if (await hasActiveTennisSeasonCardNow(userId)) return "/tennisplatz";
+  if (await hasActiveTennisSeasonCardNow(userId)) {
+    const tennisCourts = await prisma.court.count({ where: { sport: "TENNIS" } });
+    if (tennisCourts > 0) return "/tennisplatz";
+  }
   return "/kurse";
 }
 
