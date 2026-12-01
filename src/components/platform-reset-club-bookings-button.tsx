@@ -46,7 +46,7 @@ export function PlatformResetClubBookingsButton({
               return;
             }
             setMessage(
-              `Zurückgesetzt: ${result.enrollments ?? 0} Kursanmeldungen, ${result.subscriptions ?? 0} Abos.`,
+              `Zurückgesetzt: ${result.enrollments ?? 0} Kursanmeldungen, ${result.subscriptions ?? 0} Abos, ${result.courtReservations ?? 0} Platz-, ${result.deviceReservations ?? 0} Fahrzeugbuchungen.`,
             );
             router.refresh();
           });
