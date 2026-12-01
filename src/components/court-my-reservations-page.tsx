@@ -44,6 +44,7 @@ export async function CourtMyReservationsPage({ sport }: { sport: CourtSport }) 
       <div className="mt-8">
         <MyReservationsList
           calendarHref={paths.public}
+          showCategory={sport !== "VOLLEYBALL"}
           reservations={reservations.map((r) => ({
             id: r.id,
             courtName: r.court.name,

@@ -120,6 +120,7 @@ export async function CourtCalendarPage({
         basePath={paths.public}
         seasonCardLabel={copy.seasonCard}
         adminDurationHint={copy.adminDurationHint}
+        showCategory={sport !== "VOLLEYBALL"}
         courts={courts}
         currentUserId={user?.id ?? null}
         isLoggedIn={Boolean(user)}

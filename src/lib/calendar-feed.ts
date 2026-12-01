@@ -127,7 +127,7 @@ export async function loadCourtCalendarEvents(userId: string, now = new Date()) 
 
   return reservations.map((reservation): CalendarFeedEvent => {
     const details = [
-      reservation.court.category,
+      reservation.court.sport === "VOLLEYBALL" ? "" : reservation.court.category,
       reservation.partnerName ? `Partner: ${reservation.partnerName}` : "",
     ].filter(Boolean);
     return {

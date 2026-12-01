@@ -134,6 +134,7 @@ export function CourtBookingCalendar({
   basePath = "/tennisplatz",
   seasonCardLabel = "Tennis-Saisonkarte",
   adminDurationHint = "Als Admin oder Tennis-Sektions-Admin können Sie länger als 2 Stunden buchen.",
+  showCategory = true,
 }: {
   dayIso: string;
   courts: Court[];
@@ -152,6 +153,7 @@ export function CourtBookingCalendar({
   basePath?: string;
   seasonCardLabel?: string;
   adminDurationHint?: string;
+  showCategory?: boolean;
 }) {
   const router = useRouter();
   const day = useMemo(() => new Date(`${dayIso}T12:00:00`), [dayIso]);
@@ -452,22 +454,31 @@ export function CourtBookingCalendar({
               <th className="sticky left-0 z-10 w-14 bg-muted/40 px-1.5 py-2.5 text-left text-xs font-medium sm:w-20 sm:px-3 sm:py-3 sm:text-sm">
                 Uhrzeit
               </th>
-              {courts.map((court) => (
-                <th
-                  key={court.id}
-                  className="min-w-0 px-1.5 py-2.5 text-center text-xs font-medium sm:min-w-28 sm:px-3 sm:py-3 sm:text-sm"
-                >
-                  <div className="truncate">{court.name}</div>
-                  <div className="truncate text-[0.65rem] font-normal text-muted-foreground sm:text-xs">
-                    {court.category}
-                    {court.blocked
-                      ? " · gesperrt"
-                      : hasSeasonCard
-                        ? null
-                        : ` · ${formatEuro(court.priceCentsPerHour)}/Std.`}
-                  </div>
-                </th>
-              ))}
+              {courts.map((court) => {
+                const caption = [
+                  showCategory ? court.category : null,
+                  court.blocked
+                    ? "gesperrt"
+                    : hasSeasonCard
+                      ? null
+                      : `${formatEuro(court.priceCentsPerHour)}/Std.`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+                return (
+                  <th
+                    key={court.id}
+                    className="min-w-0 px-1.5 py-2.5 text-center text-xs font-medium sm:min-w-28 sm:px-3 sm:py-3 sm:text-sm"
+                  >
+                    <div className="truncate">{court.name}</div>
+                    {caption ? (
+                      <div className="truncate text-[0.65rem] font-normal text-muted-foreground sm:text-xs">
+                        {caption}
+                      </div>
+                    ) : null}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -1168,8 +1179,10 @@ export function ReservationRules({
 export function MyReservationsList({
   reservations,
   calendarHref = "/tennisplatz",
+  showCategory = true,
 }: {
   calendarHref?: string;
+  showCategory?: boolean;
   reservations: Array<{
     id: string;
     courtName: string;
@@ -1247,7 +1260,8 @@ export function MyReservationsList({
         >
           <div>
             <p className="font-medium">
-              {item.courtName} · {item.category}
+              {item.courtName}
+              {showCategory && item.category ? ` · ${item.category}` : ""}
               {item.label ? ` · ${item.label}` : null}
               {hasSeries ? ` · ${t("tennis.seriesBadge")}` : null}
             </p>
