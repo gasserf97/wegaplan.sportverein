@@ -421,8 +421,11 @@ export async function loginAction(
   redirect(await resolvePostAuthPath(user.id, formData.get("next")));
 }
 
-/** Ein Klick auf einen Beispielzugang. Das Passwort kommt nicht aus dem Formular. */
+/** Ein Klick auf einen Beispielzugang. Nur mit SHOWCASE_MODE=1 (lokal). */
 export async function demoLoginAction(formData: FormData): Promise<void> {
+  if (process.env.SHOWCASE_MODE?.trim() !== "1") {
+    redirect("/anmelden");
+  }
   const account = findDemoAccount(String(formData.get("username") ?? ""));
   if (!account) {
     redirect("/anmelden");
