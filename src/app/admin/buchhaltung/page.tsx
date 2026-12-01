@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 
 import { AccountingFilter } from "@/components/accounting-filter";
 import { DeleteAccountingPaymentButton } from "@/components/delete-accounting-payment-button";
-import { ResetAccountingExclusionsButton } from "@/components/reset-accounting-exclusions-button";
 
 import { ApproveBankTransferButton } from "@/components/approve-bank-transfer-button";
 import { ConfirmPendingRefundButton } from "@/components/confirm-pending-refund-button";
@@ -23,10 +22,7 @@ import {
 
 import { CreditAccountsSection } from "@/components/credit-balance-section";
 
-import {
-  getSessionPlatformImpersonatorId,
-  requireCourseManager,
-} from "@/lib/auth";
+import { requireCourseManager } from "@/lib/auth";
 
 import {
   ALL_SECTIONS,
@@ -93,8 +89,6 @@ export default async function AccountingPage({
       ? report.sections[0].name
       : t("accounting.filterCombined");
 
-  const platformSuperadminId = await getSessionPlatformImpersonatorId();
-
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -109,28 +103,25 @@ export default async function AccountingPage({
           </p>
         </div>
 
-        <div className="flex flex-col items-stretch gap-3 sm:items-end">
-          {platformSuperadminId ? <ResetAccountingExclusionsButton /> : null}
-          {report.sections.length > 0 ? (
-            <AccountingFilter
-              sections={report.sections}
+        {report.sections.length > 0 ? (
+          <AccountingFilter
+            sections={report.sections}
 
-              selectedKey={
-                report.allowCombined || report.selectedKey !== ALL_SECTIONS
-                  ? report.selectedKey
-                  : (report.sections[0]?.id ?? ALL_SECTIONS)
-              }
+            selectedKey={
+              report.allowCombined || report.selectedKey !== ALL_SECTIONS
+                ? report.selectedKey
+                : (report.sections[0]?.id ?? ALL_SECTIONS)
+            }
 
-              selectedPeriod={report.periodKey}
+            selectedPeriod={report.periodKey}
 
-              allowClubWide={report.allowClubWide}
+            allowClubWide={report.allowClubWide}
 
-              allowCombined={report.allowCombined}
+            allowCombined={report.allowCombined}
 
-              combinedLabel={combinedLabel}
-            />
-          ) : null}
-        </div>
+            combinedLabel={combinedLabel}
+          />
+        ) : null}
       </div>
 
       <p className="mt-4 text-sm text-muted-foreground">

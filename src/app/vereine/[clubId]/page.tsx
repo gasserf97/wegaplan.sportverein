@@ -10,6 +10,7 @@ import {
   type PlatformClubAdmin,
 } from "@/components/platform-club-admins";
 import { PlatformForm } from "@/components/platform-form";
+import { PlatformResetClubBookingsButton } from "@/components/platform-reset-club-bookings-button";
 import { formatIban } from "@/lib/bank-transfer";
 import { decryptSecret } from "@/lib/club-secrets";
 import { getPlatformAdmin } from "@/lib/platform-auth";
@@ -122,6 +123,20 @@ export default async function ClubSettingsPage({
           </p>
         ) : null}
       </div>
+
+      <section className="rounded-xl border border-destructive/30 bg-card p-5">
+        <h2 className="text-2xl">Daten zurücksetzen</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Setzt Kursanmeldungen, Abos/Mitgliedschaften und die Buchhaltung dieses
+          Vereins zurück. Nur für Superadmin – ohne Simulation im Verein.
+        </p>
+        <div className="mt-4">
+          <PlatformResetClubBookingsButton
+            clubId={club.id}
+            clubName={club.name}
+          />
+        </div>
+      </section>
 
       <section className="rounded-xl border border-border bg-card p-5">
         <h2 className="text-2xl">Haupt-Admins</h2>
