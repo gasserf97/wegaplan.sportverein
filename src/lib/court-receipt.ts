@@ -12,6 +12,11 @@ import {
 } from "@/lib/court-receipt-pdf";
 import type { CourtSport } from "@/generated/prisma/client";
 import { reservationBookerName } from "@/lib/court-booking";
+import {
+  clubBrandEmailSignatureHtml,
+  clubBrandEmailSignatureText,
+  getClubBrand,
+} from "@/lib/club-brand";
 import { courtPlaceCopy } from "@/lib/court-sport";
 import { getLocale, parseLocale } from "@/lib/i18n/locale";
 import type { Locale } from "@/lib/i18n/types";
@@ -65,7 +70,7 @@ function resolvePaymentMethod(
   return `${cash} / ${card}`;
 }
 
-function buildReceiptMailCopy(input: {
+async function buildReceiptMailCopy(input: {
   recipientName: string;
   receiptNumber: number;
   courtName: string;
@@ -74,6 +79,10 @@ function buildReceiptMailCopy(input: {
 }) {
   const no = formatCourtReceiptNumber(input.receiptNumber);
   const place = courtPlaceCopy(input.sport ?? "TENNIS", input.locale);
+  const brand = await getClubBrand();
+  const greeting = input.locale === "it" ? "Cordiali saluti" : "Mit freundlichen Grüßen";
+  const signatureText = clubBrandEmailSignatureText(brand, greeting);
+  const signatureHtml = clubBrandEmailSignatureHtml(brand, greeting);
   if (input.locale === "it") {
     const subject = `Ricevuta N. ${no} – ${place.placeTitle} ${input.courtName}`;
     const text = [
@@ -81,13 +90,12 @@ function buildReceiptMailCopy(input: {
       "",
       `in allegato trovi la ricevuta N. ${no} per la tua prenotazione del ${place.place} (${input.courtName}).`,
       "",
-      "Cordiali saluti",
-      `ASC Lajen Raiffeisen – Sezione ${place.section}`,
+      signatureText,
     ].join("\n");
     const html = `
     <p>Ciao ${escapeHtml(input.recipientName)},</p>
     <p>in allegato trovi la <strong>ricevuta N. ${no}</strong> per la tua prenotazione del ${escapeHtml(place.place)} (${escapeHtml(input.courtName)}).</p>
-    <p>Cordiali saluti<br/>ASC Lajen Raiffeisen – Sezione ${escapeHtml(place.section)}</p>
+    ${signatureHtml}
   `.trim();
     return { subject, text, html };
   }
@@ -98,13 +106,12 @@ function buildReceiptMailCopy(input: {
     "",
     `im Anhang finden Sie die Quittung Nr. ${no} für Ihre ${place.placeTitle}-Reservierung (${input.courtName}).`,
     "",
-    "Freundliche Grüße",
-    `ASC Lajen Raiffeisen – Sektion ${place.section}`,
+    signatureText,
   ].join("\n");
   const html = `
     <p>Hallo ${escapeHtml(input.recipientName)},</p>
     <p>im Anhang finden Sie die <strong>Quittung Nr. ${no}</strong> für Ihre ${escapeHtml(place.placeTitle)}-Reservierung (${escapeHtml(input.courtName)}).</p>
-    <p>Freundliche Grüße<br/>ASC Lajen Raiffeisen – Sektion ${escapeHtml(place.section)}</p>
+    ${signatureHtml}
   `.trim();
   return { subject, text, html };
 }
@@ -233,7 +240,7 @@ export async function sendCourtReservationReceipt(
     },
   ];
 
-  const copy = buildReceiptMailCopy({
+  const copy = await buildReceiptMailCopy({
     recipientName,
     receiptNumber,
     courtName: reservation.court.name,

@@ -105,6 +105,44 @@ export function clubBrandAddressLine(brand: ClubBrand) {
     .join(", ");
 }
 
+/** Wie in der Einzahlungsbestätigungs-Mail: Name, Straße, PLZ Ort, Steuernummer. */
+export function clubBrandEmailSignatureLines(brand: ClubBrand) {
+  return [
+    brand.name,
+    brand.street,
+    [brand.postalCode, brand.city].filter(Boolean).join(" "),
+    brand.taxId ? `Steuernummer ${brand.taxId}` : "",
+  ].filter(Boolean);
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function clubBrandEmailSignatureText(
+  brand: ClubBrand,
+  greeting = "Mit freundlichen Grüßen",
+) {
+  return [greeting, ...clubBrandEmailSignatureLines(brand)].join("\n");
+}
+
+export function clubBrandEmailSignatureHtml(
+  brand: ClubBrand,
+  greeting = "Mit freundlichen Grüßen",
+) {
+  const lines = clubBrandEmailSignatureLines(brand);
+  return [
+    `<p style="margin:0 0 24px;">${escapeHtml(greeting)}<br />${escapeHtml(brand.name)}</p>`,
+    `<p style="margin:0;font-size:13px;line-height:1.45;color:#555555;">${lines
+      .map((line) => escapeHtml(line))
+      .join("<br />")}</p>`,
+  ].join("");
+}
+
 export const getClubBrand = cache(async () => {
   const club = await getCurrentClubRecord();
   return resolveClubBrand(club);

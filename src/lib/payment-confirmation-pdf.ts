@@ -1,6 +1,10 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import { ASC_LAJEN } from "@/lib/brand";
-import { getClubBrand } from "@/lib/club-brand";
+import {
+  clubBrandEmailSignatureHtml,
+  clubBrandEmailSignatureText,
+  getClubBrand,
+} from "@/lib/club-brand";
 import { readPublicAsset } from "@/lib/public-asset";
 
 export type CourseConfirmationLetterInput = {
@@ -409,13 +413,7 @@ export async function buildCourseConfirmationMailCopy(input: {
     "",
     attachmentLine,
     "",
-    "Mit freundlichen Grüßen",
-    ...[
-      brand.name,
-      brand.street,
-      [brand.postalCode, brand.city].filter(Boolean).join(" "),
-      brand.taxId ? `Steuernummer ${brand.taxId}` : "",
-    ].filter(Boolean),
+    clubBrandEmailSignatureText(brand),
   ].join("\n");
 
   const html = `<!DOCTYPE html>
@@ -430,18 +428,7 @@ export async function buildCourseConfirmationMailCopy(input: {
     <p style="margin:0 0 16px;">${escapeHtml(greeting)}</p>
     <div style="margin:0 0 16px;">${introHtml}</div>
     <p style="margin:0 0 16px;">${escapeHtml(attachmentLine)}</p>
-    <p style="margin:0 0 24px;">Mit freundlichen Grüßen<br />${escapeHtml(brand.name)}</p>
-    <p style="margin:0;font-size:13px;line-height:1.45;color:#555555;">
-      ${[
-        brand.name,
-        brand.street,
-        [brand.postalCode, brand.city].filter(Boolean).join(" "),
-        brand.taxId ? `Steuernummer ${brand.taxId}` : "",
-      ]
-        .filter(Boolean)
-        .map((line) => escapeHtml(line))
-        .join("<br />")}
-    </p>
+    ${clubBrandEmailSignatureHtml(brand)}
   </div>
 </body>
 </html>`;

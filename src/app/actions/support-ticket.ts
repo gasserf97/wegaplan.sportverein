@@ -2,6 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import {
+  clubBrandEmailSignatureHtml,
+  clubBrandEmailSignatureLines,
+  clubBrandEmailSignatureText,
+  getClubBrand,
+} from "@/lib/club-brand";
 import { supportNotifyEmailSetting, clubDisplayName } from "@/lib/club-settings";
 import { requireCurrentClubId, platformBaseUrl } from "@/lib/tenant";
 import { getCurrentUser, requireAdmin } from "@/lib/auth";
@@ -116,6 +122,9 @@ async function notifyFirstSupportTicketOfDay(input: {
 
   const notifyTo = await supportNotifyEmailSetting();
   const club = await clubDisplayName();
+  const brand = await getClubBrand();
+  const signatureText = clubBrandEmailSignatureText(brand);
+  const signatureHtml = clubBrandEmailSignatureHtml(brand);
   if (!(await isMailConfigured()) || !notifyTo) {
     console.warn("Ticket-Benachrichtigung: E-Mail nicht konfiguriert.");
     if (markerAvailable) await releaseDailyTicketNotifySlot(dayKey);
@@ -142,7 +151,7 @@ async function notifyFirstSupportTicketOfDay(input: {
     "",
     "Weitere Tickets am selben Tag lösen keine zusätzliche E-Mail aus.",
     "",
-    club,
+    signatureText,
   ].join("\n");
   const href = ticketsUrl.replace(/&/g, "&amp;");
   const html = [
@@ -153,7 +162,7 @@ async function notifyFirstSupportTicketOfDay(input: {
     `<p>${escapeHtml(preview).replace(/\n/g, "<br/>")}</p>`,
     `<p><a href="${href}">Tickets im Admin öffnen</a></p>`,
     "<p>Weitere Tickets am selben Tag lösen keine zusätzliche E-Mail aus.</p>",
-    `<p>${club}</p>`,
+    signatureHtml,
   ].join("");
 
   const result = await sendMail({
@@ -261,6 +270,9 @@ async function notifyTicketClosed(input: {
   }
 
   const club = await clubDisplayName();
+  const brand = await getClubBrand();
+  const signatureText = clubBrandEmailSignatureText(brand);
+  const signatureHtml = clubBrandEmailSignatureHtml(brand);
   const subject = `${club} – Ihr Ticket wurde geschlossen: ${input.subject}`;
   const text = [
     `Guten Tag ${input.memberName},`,
@@ -273,8 +285,7 @@ async function notifyTicketClosed(input: {
     "",
     "Falls Sie dazu noch Fragen haben, können Sie jederzeit ein neues Ticket erstellen.",
     "",
-    "Mit freundlichen Grüßen",
-    club,
+    signatureText,
   ].join("\n");
   const html = [
     `<p>Guten Tag ${escapeHtml(input.memberName)},</p>`,
@@ -282,7 +293,7 @@ async function notifyTicketClosed(input: {
     `<p><strong>Betreff:</strong> ${escapeHtml(input.subject)}</p>`,
     `<p style="color:#666;font-size:13px;">${escapeHtml(input.message).replace(/\n/g, "<br/>")}</p>`,
     "<p>Falls Sie dazu noch Fragen haben, können Sie jederzeit ein neues Ticket erstellen.</p>",
-    `<p>Mit freundlichen Grüßen<br/>${club}</p>`,
+    signatureHtml,
   ].join("");
 
   const result = await sendMail({
@@ -557,6 +568,8 @@ export async function replySupportTicketAction(
 
   const replyBody = parsed.data.body;
   const club = await clubDisplayName();
+  const brand = await getClubBrand();
+  const addressLines = clubBrandEmailSignatureLines(brand);
   const subject = `${club} – Antwort auf Ihr Ticket: ${ticket.subject}`;
   const text = [
     `Guten Tag ${ticket.user.name},`,
@@ -568,7 +581,8 @@ export async function replySupportTicketAction(
     ticket.message,
     "",
     "Mit freundlichen Grüßen",
-    `${admin.name} – ${club}`,
+    admin.name,
+    ...addressLines,
   ].join("\n");
   const html = [
     `<p>Guten Tag ${escapeHtml(ticket.user.name)},</p>`,
@@ -576,7 +590,10 @@ export async function replySupportTicketAction(
     "<hr/>",
     `<p style="color:#666;font-size:13px;"><strong>Ihr ursprüngliches Ticket:</strong> ${escapeHtml(ticket.subject)}<br/>`,
     `${escapeHtml(ticket.message).replace(/\n/g, "<br/>")}</p>`,
-    `<p>Mit freundlichen Grüßen<br/>${escapeHtml(admin.name)} – ${escapeHtml(club)}</p>`,
+    `<p style="margin:0 0 24px;">Mit freundlichen Grüßen<br />${escapeHtml(admin.name)}</p>`,
+    `<p style="margin:0;font-size:13px;line-height:1.45;color:#555555;">${addressLines
+      .map((line) => escapeHtml(line))
+      .join("<br />")}</p>`,
   ].join("");
 
   const result = await sendMail({

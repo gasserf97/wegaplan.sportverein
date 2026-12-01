@@ -577,14 +577,29 @@ function escapeHtml(value: string) {
     .replace(/"/g, "&quot;");
 }
 
+async function clubMailSignature() {
+  const {
+    clubBrandEmailSignatureHtml,
+    clubBrandEmailSignatureText,
+    getClubBrand,
+  } = await import("@/lib/club-brand");
+  const brand = await getClubBrand();
+  return {
+    brand,
+    text: clubBrandEmailSignatureText(brand),
+    html: clubBrandEmailSignatureHtml(brand),
+  };
+}
+
 export async function sendVerificationEmail(to: string, confirmUrl: string) {
   const club = await clubMailName();
+  const signature = await clubMailSignature();
   const safeClub = escapeHtml(club);
   const subject = `Bitte bestätigen Sie Ihre E-Mail – ${club}`;
-  const text = `Guten Tag,\n\nbitte bestätigen Sie Ihre E-Mail-Adresse für ${club} und legen Sie danach Ihr Passwort fest. Kopieren Sie diese Adresse in den Browser:\n${confirmUrl}\n\nDer Link gilt 48 Stunden.\n\n${club}`;
+  const text = `Guten Tag,\n\nbitte bestätigen Sie Ihre E-Mail-Adresse für ${club} und legen Sie danach Ihr Passwort fest. Kopieren Sie diese Adresse in den Browser:\n${confirmUrl}\n\nDer Link gilt 48 Stunden.\n\n${signature.text}`;
   const href = escapeHtml(confirmUrl);
   // Kein <a href>: Brevo ersetzt den Link sonst durch sendibt3.com, die Mail landet im Spam.
-  const html = `<p>Guten Tag,</p><p>bitte bestätigen Sie Ihre E-Mail-Adresse für ${safeClub} und legen Sie danach Ihr Passwort fest. Kopieren Sie diese Adresse in den Browser:</p><p>${href}</p><p>Der Link gilt 48 Stunden.</p><p>${safeClub}</p>`;
+  const html = `<p>Guten Tag,</p><p>bitte bestätigen Sie Ihre E-Mail-Adresse für ${safeClub} und legen Sie danach Ihr Passwort fest. Kopieren Sie diese Adresse in den Browser:</p><p>${href}</p><p>Der Link gilt 48 Stunden.</p>${signature.html}`;
   return sendMail({ to, subject, text, html });
 }
 
@@ -594,20 +609,22 @@ export async function sendAccountInviteEmail(
   confirmUrl: string,
 ) {
   const club = await clubMailName();
+  const signature = await clubMailSignature();
   const subject = `Ihr Familienkonto bei ${club}`;
   const safeName = name.trim() || "Mitglied";
-  const text = `Guten Tag ${safeName},\n\nfür Sie wurde ein Zugang zum Familienkonto bei ${club} angelegt.\nBitte kopieren Sie diese Adresse in den Browser und legen Sie Ihr Passwort fest:\n${confirmUrl}\n\nDer Link gilt 48 Stunden.\n\n${club}`;
+  const text = `Guten Tag ${safeName},\n\nfür Sie wurde ein Zugang zum Familienkonto bei ${club} angelegt.\nBitte kopieren Sie diese Adresse in den Browser und legen Sie Ihr Passwort fest:\n${confirmUrl}\n\nDer Link gilt 48 Stunden.\n\n${signature.text}`;
   const href = escapeHtml(confirmUrl);
-  const html = `<p>Guten Tag ${escapeHtml(safeName)},</p><p>für Sie wurde ein Zugang zum Familienkonto bei ${escapeHtml(club)} angelegt.</p><p>Bitte kopieren Sie diese Adresse in den Browser und legen Sie Ihr Passwort fest:</p><p>${href}</p><p>Der Link gilt 48 Stunden.</p><p>${escapeHtml(club)}</p>`;
+  const html = `<p>Guten Tag ${escapeHtml(safeName)},</p><p>für Sie wurde ein Zugang zum Familienkonto bei ${escapeHtml(club)} angelegt.</p><p>Bitte kopieren Sie diese Adresse in den Browser und legen Sie Ihr Passwort fest:</p><p>${href}</p><p>Der Link gilt 48 Stunden.</p>${signature.html}`;
   return sendMail({ to, subject, text, html });
 }
 
 export async function sendPasswordResetEmail(to: string, resetUrl: string) {
   const club = await clubMailName();
+  const signature = await clubMailSignature();
   const subject = `Passwort zurücksetzen – ${club}`;
-  const text = `Guten Tag,\n\nSie haben ein neues Passwort für ${club} angefordert. Kopieren Sie diese Adresse in den Browser und legen Sie ein neues Passwort fest:\n${resetUrl}\n\nDer Link gilt ${PASSWORD_RESET_HOURS} Stunden. Wenn Sie das nicht waren, können Sie diese E-Mail ignorieren.\n\n${club}`;
+  const text = `Guten Tag,\n\nSie haben ein neues Passwort für ${club} angefordert. Kopieren Sie diese Adresse in den Browser und legen Sie ein neues Passwort fest:\n${resetUrl}\n\nDer Link gilt ${PASSWORD_RESET_HOURS} Stunden. Wenn Sie das nicht waren, können Sie diese E-Mail ignorieren.\n\n${signature.text}`;
   const href = escapeHtml(resetUrl);
-  const html = `<p>Guten Tag,</p><p>Sie haben ein neues Passwort für ${escapeHtml(club)} angefordert. Kopieren Sie diese Adresse in den Browser und legen Sie ein neues Passwort fest:</p><p>${href}</p><p>Der Link gilt ${PASSWORD_RESET_HOURS} Stunden. Wenn Sie das nicht waren, können Sie diese E-Mail ignorieren.</p><p>${escapeHtml(club)}</p>`;
+  const html = `<p>Guten Tag,</p><p>Sie haben ein neues Passwort für ${escapeHtml(club)} angefordert. Kopieren Sie diese Adresse in den Browser und legen Sie ein neues Passwort fest:</p><p>${href}</p><p>Der Link gilt ${PASSWORD_RESET_HOURS} Stunden. Wenn Sie das nicht waren, können Sie diese E-Mail ignorieren.</p>${signature.html}`;
   return sendMail({ to, subject, text, html });
 }
 

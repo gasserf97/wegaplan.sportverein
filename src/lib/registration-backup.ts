@@ -1,4 +1,9 @@
 import {
+  clubBrandEmailSignatureHtml,
+  clubBrandEmailSignatureText,
+  getClubBrand,
+} from "@/lib/club-brand";
+import {
   clubDisplayName,
   clubExportStem,
   registrationBackupEmailSetting,
@@ -290,7 +295,8 @@ function backupEmailCopy(input: {
   planCount: number;
   subscriptionCount: number;
   memberCount: number;
-  clubName: string;
+  signatureText: string;
+  signatureHtml: string;
 }) {
   const when = formatDateTime(input.createdAt);
   const subject = `Backup Abos, Kurse und Mitglieder – ${formatShortDate(input.createdAt)}`;
@@ -304,7 +310,7 @@ function backupEmailCopy(input: {
     `Dateien:\n` +
     `– ${input.registrationsFilename} (jedes Blatt = Kurs oder Abo)\n` +
     `– ${input.membersFilename} (Mitglieder + Mitgliedschaften)\n\n` +
-    `${input.clubName}`;
+    `${input.signatureText}`;
   const html =
     `<p>Guten Tag,</p>` +
     `<p>im Anhang finden Sie das Backup der Anmeldungen und der Mitgliederverwaltung.</p>` +
@@ -316,7 +322,7 @@ function backupEmailCopy(input: {
     `<li><strong>${input.registrationsFilename}</strong> – jedes Blatt ist ein Kurs oder ein Abo</li>` +
     `<li><strong>${input.membersFilename}</strong> – Mitglieder und Mitgliedschaften</li>` +
     `</ul>` +
-    `<p>${input.clubName}</p>`;
+    input.signatureHtml;
   return { subject, text, html };
 }
 
@@ -345,6 +351,7 @@ export async function sendRegistrationBackupEmail(options?: { to?: string | null
     buildRegistrationBackupWorkbook(createdAt),
     buildMembersExportWorkbook(createdAt),
   ]);
+  const brand = await getClubBrand();
   const copy = backupEmailCopy({
     registrationsFilename: workbook.filename,
     membersFilename: members.filename,
@@ -354,7 +361,8 @@ export async function sendRegistrationBackupEmail(options?: { to?: string | null
     planCount: workbook.planCount,
     subscriptionCount: workbook.subscriptionCount,
     memberCount: members.memberCount,
-    clubName: await clubDisplayName(),
+    signatureText: clubBrandEmailSignatureText(brand),
+    signatureHtml: clubBrandEmailSignatureHtml(brand),
   });
   const attachments = [
     {

@@ -1,5 +1,10 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import {
+  clubBrandEmailSignatureHtml,
+  clubBrandEmailSignatureText,
+  getClubBrand,
+} from "@/lib/club-brand";
 import { clubDisplayName } from "@/lib/club-settings";
 import { isSendableEmail, sendMail } from "@/lib/mail";
 import { formatDateTime } from "@/lib/format";
@@ -93,6 +98,9 @@ export async function sendWaitlistPromotionEmail(input: {
   }
 
   const club = await clubDisplayName();
+  const brand = await getClubBrand();
+  const signatureText = clubBrandEmailSignatureText(brand);
+  const signatureHtml = clubBrandEmailSignatureHtml(brand);
   const priceLabel = `${(input.priceCents / 100).toFixed(2).replace(".", ",")} €`;
   const expiresLabel = formatDateTime(input.expiresAt);
   const subject = `Platz frei: ${input.courseTitle} – ${club}`;
@@ -105,7 +113,7 @@ export async function sendWaitlistPromotionEmail(input: {
     "",
     "Wenn Sie nicht rechtzeitig zahlen, wird der Platz an die nächste Person auf der Warteliste vergeben.",
     "",
-    club,
+    signatureText,
   ].join("\n");
   const href = escapeHtml(input.offerUrl);
   const greetName = input.memberName ? ` ${escapeHtml(input.memberName)}` : "";
@@ -115,7 +123,7 @@ export async function sendWaitlistPromotionEmail(input: {
     `<p>Bitte sichern Sie ihn bis <strong>${escapeHtml(expiresLabel)}</strong> für <strong>${escapeHtml(priceLabel)}</strong>:</p>`,
     `<p><a href="${href}">Platz jetzt sichern</a></p>`,
     `<p>Wenn Sie nicht rechtzeitig zahlen, wird der Platz an die nächste Person auf der Warteliste vergeben.</p>`,
-    `<p>${escapeHtml(club)}</p>`,
+    signatureHtml,
   ].join("");
 
   const result = await sendMail({ to: input.to, subject, text, html });

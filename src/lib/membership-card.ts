@@ -7,7 +7,11 @@ import {
 } from "@/lib/membership-card-data";
 import { isMailConfigured, mailConfigIssue, sendMail } from "@/lib/mail";
 import { resolveConfirmationDelivery } from "@/lib/notification-email";
-import { getClubBrand } from "@/lib/club-brand";
+import {
+  clubBrandEmailSignatureHtml,
+  clubBrandEmailSignatureText,
+  getClubBrand,
+} from "@/lib/club-brand";
 import { getAppUrl, getPublicAppUrl } from "@/lib/stripe";
 import { ASC_LAJEN } from "@/lib/brand";
 
@@ -92,6 +96,7 @@ export function membershipCardEmailHtml(
     recipientName?: string;
     intro?: string;
     clubName?: string;
+    signatureHtml?: string;
     colors?: { start: string; mid: string; end: string; link: string };
   },
 ) {
@@ -125,7 +130,7 @@ export function membershipCardEmailHtml(
     Karte${plural ? "n" : ""} im Konto öffnen oder drucken:<br />
     <a href="${escapeHtml(cardUrl)}" style="color:${colors.link};">${escapeHtml(cardUrl)}</a>
   </p>
-  <p style="margin:16px 0 0;font-size:13px;color:#666;">${escapeHtml(clubName)}</p>
+  ${options?.signatureHtml ?? `<p style="margin:16px 0 0;font-size:13px;color:#666;">${escapeHtml(clubName)}</p>`}
 </body>
 </html>`;
 }
@@ -133,7 +138,11 @@ export function membershipCardEmailHtml(
 export function membershipCardEmailText(
   cards: MembershipCardData | MembershipCardData[],
   cardUrl: string,
-  options?: { recipientName?: string; clubName?: string },
+  options?: {
+    recipientName?: string;
+    clubName?: string;
+    signatureText?: string;
+  },
 ) {
   const clubName = options?.clubName?.trim() || "Sportverein";
   const list = Array.isArray(cards) ? cards : [cards];
@@ -151,7 +160,7 @@ ${list.map((data) => membershipCardBlockText(data)).join("\n\n---\n\n")}
 
 Karte${plural ? "n" : ""} öffnen: ${cardUrl}
 
-${clubName}`;
+${options?.signatureText ?? clubName}`;
 }
 
 export type MembershipCardSendResult =
@@ -260,9 +269,12 @@ async function sendMembershipCardGroup(
   const brand = await getClubBrand();
   const clubName = brand.name;
   const cardUrl = `${await getAppUrl()}/konto/mitgliedskarte`;
+  const signatureText = clubBrandEmailSignatureText(brand);
+  const signatureHtml = clubBrandEmailSignatureHtml(brand);
   const html = membershipCardEmailHtml(cards, cardUrl, {
     recipientName: primary.greetingName,
     clubName,
+    signatureHtml,
     colors: {
       start: brand.colorCardStart,
       mid: brand.colorCardMid,
@@ -273,6 +285,7 @@ async function sendMembershipCardGroup(
   const text = membershipCardEmailText(cards, cardUrl, {
     recipientName: primary.greetingName,
     clubName,
+    signatureText,
   });
   const names = [...new Set(cards.map((card) => card.name))].join(", ");
   const subject =
