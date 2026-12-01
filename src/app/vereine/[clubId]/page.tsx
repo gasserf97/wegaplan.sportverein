@@ -127,8 +127,8 @@ export default async function ClubSettingsPage({
       <section className="rounded-xl border border-destructive/30 bg-card p-5">
         <h2 className="text-2xl">Daten zurücksetzen</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Setzt Kursanmeldungen, Abos/Mitgliedschaften und die Buchhaltung dieses
-          Vereins zurück. Nur für Superadmin – ohne Simulation im Verein.
+          Setzt Kursanmeldungen, Abos/Mitgliedschaften, Platz-/Fahrzeugbuchungen und
+          die Buchhaltung dieses Vereins zurück. Nur für Superadmin – ohne Simulation.
         </p>
         <div className="mt-4">
           <PlatformResetClubBookingsButton

@@ -25,7 +25,7 @@ export function PlatformResetClubBookingsButton({
         onClick={() => {
           if (
             !window.confirm(
-              `Wirklich ALLE Kursanmeldungen, Abos und Buchhaltungseinträge von „${clubName}“ löschen? Das kann nicht rückgängig gemacht werden.`,
+              `Wirklich ALLE Kursanmeldungen, Abos, Platz-/Fahrzeugbuchungen und Buchhaltungseinträge von „${clubName}“ löschen? Das kann nicht rückgängig gemacht werden.`,
             )
           ) {
             return;
@@ -57,8 +57,8 @@ export function PlatformResetClubBookingsButton({
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {message ? <p className="text-sm text-primary">{message}</p> : null}
       <p className="text-xs text-muted-foreground">
-        Nur Superadmin. Löscht Kursanmeldungen, Abos und die zugehörige
-        Buchhaltung. Kurse, Abo-Vorlagen und Mitglieder bleiben.
+        Nur Superadmin. Löscht Kursanmeldungen, Abos, Platz-/Fahrzeugbuchungen und
+        die Buchhaltung. Kurse, Abo-Vorlagen und Mitglieder bleiben.
       </p>
     </div>
   );
