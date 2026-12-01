@@ -1251,14 +1251,16 @@ export const de = {
       "Zahlungseingang „{title}“ von {person} ({amount}) aus der Buchhaltung entfernen? Die Buchung bleibt bestehen.",
     deleteFailed: "Nur erfolgreiche Zahlungen können aus der Buchhaltung gelöscht werden.",
     deleteForbidden: "Nur Haupt-Administratoren.",
-    resetExclusions: "Gelöschte Einträge zurücksetzen ({count})",
-    resetExclusionsHint:
-      "Nur Superadmin: blendet alle aus der Buchhaltung entfernten Zahlungseingänge dieses Vereins wieder ein.",
-    resetExclusionsConfirm:
-      "{count} aus der Buchhaltung entfernte Einträge wieder einblenden?",
-    resetExclusionsDone: "{count} Einträge wiederhergestellt.",
-    resetExclusionsEmpty: "Keine entfernten Einträge vorhanden.",
-    resetExclusionsForbidden: "Nur für Superadmin (Plattform).",
+    resetBookings: "Buchhaltung & Anmeldungen zurücksetzen",
+    resetBookingsHint:
+      "Nur Superadmin: löscht Kursanmeldungen, Abos und die zugehörige Buchhaltung dieses Vereins. Kurse und Abo-Vorlagen bleiben.",
+    resetBookingsConfirm:
+      "Wirklich ALLE Kursanmeldungen, Abos und Buchhaltungseinträge dieses Vereins löschen? Das kann nicht rückgängig gemacht werden.",
+    resetBookingsConfirm2:
+      "Letzte Bestätigung: Kursanmeldungen, Mitgliedschaften/Abos und Buchhaltung jetzt unwiderruflich zurücksetzen?",
+    resetBookingsDone:
+      "Zurückgesetzt: {enrollments} Kursanmeldungen, {subscriptions} Abos.",
+    resetBookingsForbidden: "Nur für Superadmin (Plattform).",
     unconfirmedTransfer: "Überweisung ohne Bestätigung",
     clubWide: "Ganzer Verein",
     noData: "Keine Daten.",

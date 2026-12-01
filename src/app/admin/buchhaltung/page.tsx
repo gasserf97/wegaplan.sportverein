@@ -8,7 +8,6 @@ import { ResetAccountingExclusionsButton } from "@/components/reset-accounting-e
 
 import { ApproveBankTransferButton } from "@/components/approve-bank-transfer-button";
 import { ConfirmPendingRefundButton } from "@/components/confirm-pending-refund-button";
-import { listClubAccountingExclusionKeys } from "@/app/actions/accounting";
 
 import {
   Table,
@@ -28,7 +27,6 @@ import {
   getSessionPlatformImpersonatorId,
   requireCourseManager,
 } from "@/lib/auth";
-import { currentClubId } from "@/lib/tenant";
 
 import {
   ALL_SECTIONS,
@@ -96,10 +94,6 @@ export default async function AccountingPage({
       : t("accounting.filterCombined");
 
   const platformSuperadminId = await getSessionPlatformImpersonatorId();
-  const clubId = platformSuperadminId ? await currentClubId() : null;
-  const exclusionCount = clubId
-    ? (await listClubAccountingExclusionKeys(clubId)).length
-    : 0;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
@@ -116,9 +110,7 @@ export default async function AccountingPage({
         </div>
 
         <div className="flex flex-col items-stretch gap-3 sm:items-end">
-          {platformSuperadminId ? (
-            <ResetAccountingExclusionsButton exclusionCount={exclusionCount} />
-          ) : null}
+          {platformSuperadminId ? <ResetAccountingExclusionsButton /> : null}
           {report.sections.length > 0 ? (
             <AccountingFilter
               sections={report.sections}

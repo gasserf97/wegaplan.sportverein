@@ -2,15 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { resetAccountingExclusionsAction } from "@/app/actions/accounting";
+import { resetClubAccountingBookingsAction } from "@/app/actions/accounting";
 import { useI18n } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 
-export function ResetAccountingExclusionsButton({
-  exclusionCount,
-}: {
-  exclusionCount: number;
-}) {
+/** Superadmin-only: kompletter Reset von Buchhaltung, Kursanmeldungen und Abos. */
+export function ResetAccountingExclusionsButton() {
   const { t } = useI18n();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -18,54 +15,43 @@ export function ResetAccountingExclusionsButton({
   const [message, setMessage] = useState<string | null>(null);
 
   return (
-    <div className="grid gap-1">
+    <div className="grid max-w-sm gap-1">
       <Button
         type="button"
-        variant="outline"
+        variant="destructive"
         size="sm"
-        disabled={pending || exclusionCount <= 0}
-        title={
-          exclusionCount <= 0
-            ? t("accounting.resetExclusionsEmpty")
-            : undefined
-        }
+        disabled={pending}
         onClick={() => {
-          if (
-            !window.confirm(
-              t("accounting.resetExclusionsConfirm", {
-                count: String(exclusionCount),
-              }),
-            )
-          ) {
+          if (!window.confirm(t("accounting.resetBookingsConfirm"))) {
+            return;
+          }
+          if (!window.confirm(t("accounting.resetBookingsConfirm2"))) {
             return;
           }
           setError(null);
           setMessage(null);
           start(async () => {
-            const result = await resetAccountingExclusionsAction();
+            const result = await resetClubAccountingBookingsAction();
             if (result.error) {
               setError(result.error);
               return;
             }
             setMessage(
-              t("accounting.resetExclusionsDone", {
-                count: String(result.restored ?? 0),
+              t("accounting.resetBookingsDone", {
+                enrollments: String(result.enrollments ?? 0),
+                subscriptions: String(result.subscriptions ?? 0),
               }),
             );
             router.refresh();
           });
         }}
       >
-        {pending
-          ? t("common.pleaseWait")
-          : t("accounting.resetExclusions", {
-              count: String(exclusionCount),
-            })}
+        {pending ? t("common.pleaseWait") : t("accounting.resetBookings")}
       </Button>
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
       {message ? <p className="text-xs text-muted-foreground">{message}</p> : null}
       <p className="text-xs text-muted-foreground">
-        {t("accounting.resetExclusionsHint")}
+        {t("accounting.resetBookingsHint")}
       </p>
     </div>
   );

@@ -9,6 +9,7 @@ import {
 import { getServerI18n } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 import { currentClubId } from "@/lib/tenant";
+import { deleteStoredFile } from "@/lib/uploads";
 
 export async function deleteAccountingPaymentAction(
   paymentKey: string,
@@ -41,8 +42,7 @@ async function requirePlatformSuperadmin() {
   });
 }
 
-/** Ausgeschlossene Zahlungseingänge dieses Vereins (Keys). */
-export async function listClubAccountingExclusionKeys(clubId: string) {
+async function clubAccountingExclusionKeys(clubId: string) {
   const exclusions = await prisma.accountingExclusion.findMany({
     select: { paymentKey: true },
   });
@@ -117,31 +117,146 @@ export async function listClubAccountingExclusionKeys(clubId: string) {
     .filter((key) => allowed.has(key));
 }
 
-/** Entfernte Buchhaltungseinträge dieses Vereins wieder einblenden. */
-export async function resetAccountingExclusionsAction(): Promise<{
+/**
+ * Superadmin: Kurse-Anmeldungen, Abos und zugehörige Buchhaltungsdaten
+ * dieses Vereins komplett zurücksetzen (Kurse/Abo-Definitionen bleiben).
+ */
+export async function resetClubAccountingBookingsAction(): Promise<{
   error?: string;
-  restored?: number;
+  enrollments?: number;
+  subscriptions?: number;
 }> {
   const { t } = await getServerI18n();
   const superadmin = await requirePlatformSuperadmin();
   if (!superadmin) {
-    return { error: t("accounting.resetExclusionsForbidden") };
+    return { error: t("accounting.resetBookingsForbidden") };
   }
 
   const clubId = await currentClubId();
   if (!clubId) {
-    return { error: t("accounting.resetExclusionsForbidden") };
+    return { error: t("accounting.resetBookingsForbidden") };
   }
 
-  const keys = await listClubAccountingExclusionKeys(clubId);
-  if (keys.length === 0) {
-    return { restored: 0 };
+  const [enrollments, subscriptions, clubUserIds, sectionIds] =
+    await Promise.all([
+      prisma.enrollment.findMany({
+        where: { course: { clubId } },
+        select: {
+          id: true,
+          documents: { select: { storageKey: true } },
+        },
+      }),
+      prisma.subscription.findMany({
+        where: { OR: [{ user: { clubId } }, { plan: { clubId } }] },
+        select: { id: true },
+      }),
+      prisma.user.findMany({
+        where: { clubId },
+        select: { id: true },
+      }),
+      prisma.section.findMany({
+        where: { clubId },
+        select: { id: true },
+      }),
+    ]);
+
+  const enrollmentIds = enrollments.map((row) => row.id);
+  const subscriptionIds = subscriptions.map((row) => row.id);
+  const userIds = clubUserIds.map((row) => row.id);
+  const sectionIdList = sectionIds.map((row) => row.id);
+  const exclusionKeys = await clubAccountingExclusionKeys(clubId);
+
+  for (const enrollment of enrollments) {
+    for (const doc of enrollment.documents) {
+      await deleteStoredFile(doc.storageKey);
+    }
   }
 
-  await prisma.accountingExclusion.deleteMany({
-    where: { paymentKey: { in: keys } },
+  await prisma.$transaction(async (tx) => {
+    if (enrollmentIds.length > 0 || subscriptionIds.length > 0) {
+      await tx.pendingRefundTransfer.deleteMany({
+        where: {
+          OR: [
+            enrollmentIds.length
+              ? { enrollmentId: { in: enrollmentIds } }
+              : undefined,
+            subscriptionIds.length
+              ? { subscriptionId: { in: subscriptionIds } }
+              : undefined,
+          ].filter(Boolean) as Array<
+            | { enrollmentId: { in: string[] } }
+            | { subscriptionId: { in: string[] } }
+          >,
+        },
+      });
+    }
+
+    if (userIds.length > 0) {
+      await tx.creditTransaction.deleteMany({
+        where: {
+          OR: [
+            { userId: { in: userIds } },
+            enrollmentIds.length
+              ? { enrollmentId: { in: enrollmentIds } }
+              : undefined,
+            subscriptionIds.length
+              ? { subscriptionId: { in: subscriptionIds } }
+              : undefined,
+          ].filter(Boolean) as Array<
+            | { userId: { in: string[] } }
+            | { enrollmentId: { in: string[] } }
+            | { subscriptionId: { in: string[] } }
+          >,
+        },
+      });
+
+      await tx.user.updateMany({
+        where: { id: { in: userIds } },
+        data: { creditBalanceCents: 0 },
+      });
+    }
+
+    if (sectionIdList.length > 0) {
+      await tx.sectionCreditAccount.updateMany({
+        where: { sectionId: { in: sectionIdList } },
+        data: { balanceCents: 0 },
+      });
+    }
+
+    if (exclusionKeys.length > 0) {
+      await tx.accountingExclusion.deleteMany({
+        where: { paymentKey: { in: exclusionKeys } },
+      });
+    }
+
+    if (enrollmentIds.length > 0) {
+      await tx.enrollmentDocument.deleteMany({
+        where: { enrollmentId: { in: enrollmentIds } },
+      });
+      await tx.enrollment.deleteMany({
+        where: { id: { in: enrollmentIds } },
+      });
+    }
+
+    if (subscriptionIds.length > 0) {
+      await tx.subscriptionPayment.deleteMany({
+        where: { subscriptionId: { in: subscriptionIds } },
+      });
+      await tx.subscription.deleteMany({
+        where: { id: { in: subscriptionIds } },
+      });
+    }
   });
 
   revalidatePath("/admin/buchhaltung");
-  return { restored: keys.length };
+  revalidatePath("/admin/kurse");
+  revalidatePath("/admin/abos");
+  revalidatePath("/kurse");
+  revalidatePath("/abos");
+  revalidatePath("/konto", "layout");
+
+  return {
+    enrollments: enrollmentIds.length,
+    subscriptions: subscriptionIds.length,
+  };
 }

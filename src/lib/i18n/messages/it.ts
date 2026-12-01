@@ -1221,14 +1221,16 @@ export const it = {
       "Rimuovere l'entrata «{title}» di {person} ({amount}) dalla contabilità? La prenotazione resta.",
     deleteFailed: "Si possono eliminare dalla contabilità solo i pagamenti riusciti.",
     deleteForbidden: "Solo gli amministratori principali.",
-    resetExclusions: "Ripristina voci eliminate ({count})",
-    resetExclusionsHint:
-      "Solo Superadmin: ripristina tutte le entrate rimosse dalla contabilità di questo club.",
-    resetExclusionsConfirm:
-      "Ripristinare {count} voci rimosse dalla contabilità?",
-    resetExclusionsDone: "{count} voci ripristinate.",
-    resetExclusionsEmpty: "Nessuna voce rimossa.",
-    resetExclusionsForbidden: "Solo per Superadmin (piattaforma).",
+    resetBookings: "Azzera contabilità e iscrizioni",
+    resetBookingsHint:
+      "Solo Superadmin: elimina iscrizioni ai corsi, abbonamenti e la contabilità collegata di questo club. Corsi e modelli restano.",
+    resetBookingsConfirm:
+      "Eliminare DAVVERO tutte le iscrizioni ai corsi, gli abbonamenti e le voci di contabilità di questo club? L’azione non è reversibile.",
+    resetBookingsConfirm2:
+      "Ultima conferma: azzerare definitivamente iscrizioni, tesseramenti/abbonamenti e contabilità?",
+    resetBookingsDone:
+      "Azzerato: {enrollments} iscrizioni corsi, {subscriptions} abbonamenti.",
+    resetBookingsForbidden: "Solo per Superadmin (piattaforma).",
     unconfirmedTransfer: "Bonifico non confermato",
     clubWide: "Intero club",
     noData: "Nessun dato.",
