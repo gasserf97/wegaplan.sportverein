@@ -203,14 +203,94 @@ function sectionBank(config: {
   return { holder, iban, last4: iban.slice(-4) };
 }
 
+async function persistPayoutLast4(sectionId: string, last4: string) {
+  if (!last4) return "";
+  await prisma.sectionPaymentConfig.update({
+    where: { sectionId },
+    data: { stripePayoutLast4: last4 },
+  });
+  return last4;
+}
+
+function bankLast4FromList(
+  accounts: Stripe.ApiList<Stripe.BankAccount | Stripe.Card>,
+  preferredLast4?: string,
+) {
+  if (preferredLast4) {
+    const match = accounts.data.find(
+      (item) => "last4" in item && item.last4 === preferredLast4,
+    );
+    if (match && "last4" in match && match.last4) return match.last4;
+  }
+  const current =
+    accounts.data.find(
+      (item) =>
+        "last4" in item &&
+        "default_for_currency" in item &&
+        item.default_for_currency,
+    ) ?? accounts.data.find((item) => "last4" in item);
+  return current && "last4" in current ? current.last4 ?? "" : "";
+}
+
+/** Liest das Auszahlungskonto über den Secret Key der Sektion (normales Stripe-Konto). */
+async function syncPayoutLast4FromSectionKey(
+  sectionId: string,
+  secretKey: string,
+  preferredLast4: string,
+  knownAccountId?: string,
+) {
+  const stripe = getStripeWithKey(secretKey);
+  let accountId = knownAccountId?.trim() ?? "";
+  if (!accountId) {
+    // Eigenes Konto: /v1/account (Singular) liefert die acct_… der Secret-Keys.
+    const me = (await stripe.rawRequest("GET", "/v1/account")) as {
+      id?: string;
+    };
+    accountId = me.id?.trim() ?? "";
+  }
+  if (!accountId) return "";
+  const existing = await stripe.accounts.listExternalAccounts(accountId, {
+    object: "bank_account",
+    limit: 10,
+  });
+  const last4 = bankLast4FromList(existing, preferredLast4);
+  return persistPayoutLast4(sectionId, last4);
+}
+
 /** Hängt die IBAN der Sektion als Auszahlungskonto an ihr Stripe-Konto. */
 export async function syncSectionPayoutBank(sectionId: string) {
   const config = await prisma.sectionPaymentConfig.findUnique({
     where: { sectionId },
   });
-  const accountId = config?.stripeAccountId ?? "";
   const bank = sectionBank(config);
-  if (!accountId || !bank || !platformStripeSecret()) return "";
+  if (!bank) return config?.stripePayoutLast4 ?? "";
+
+  const sectionKey = cleanStripeEnv(decryptSecret(config?.stripeSecretKey ?? ""));
+  if (sectionKey && isValidStripeSecretKey(sectionKey)) {
+    try {
+      const last4 = await syncPayoutLast4FromSectionKey(
+        sectionId,
+        sectionKey,
+        bank.last4,
+        config?.stripeAccountId ?? "",
+      );
+      // Eigenes Konto: Auszahlungsende vom Sektions-Key lesen (nicht Connect-Altbestand).
+      if (last4) return last4;
+    } catch (error) {
+      console.error("Stripe Auszahlungskonto (Sektions-Key)", sectionId, error);
+    }
+    // Kein Connect-Fallback: sonst bleibt ein veraltetes Kontoende (falsche Warnung).
+    if (config?.stripePayoutLast4 && config.stripePayoutLast4 !== bank.last4) {
+      await persistPayoutLast4(sectionId, "");
+      return "";
+    }
+    return config?.stripePayoutLast4 ?? "";
+  }
+
+  const accountId = config?.stripeAccountId ?? "";
+  if (!accountId || !platformStripeSecret()) {
+    return config?.stripePayoutLast4 ?? "";
+  }
   const stripe = getPlatformStripe();
   try {
     const existing = await stripe.accounts.listExternalAccounts(accountId, {
@@ -226,11 +306,7 @@ export async function syncSectionPayoutBank(sectionId: string) {
           default_for_currency: true,
         });
       }
-      await prisma.sectionPaymentConfig.update({
-        where: { sectionId },
-        data: { stripePayoutLast4: bank.last4 },
-      });
-      return bank.last4;
+      return persistPayoutLast4(sectionId, bank.last4);
     }
     try {
       await stripe.accounts.createExternalAccount(accountId, {
@@ -244,22 +320,10 @@ export async function syncSectionPayoutBank(sectionId: string) {
         },
         default_for_currency: true,
       });
-      await prisma.sectionPaymentConfig.update({
-        where: { sectionId },
-        data: { stripePayoutLast4: bank.last4 },
-      });
-      return bank.last4;
+      return persistPayoutLast4(sectionId, bank.last4);
     } catch (error) {
-      const current = existing.data.find(
-        (item) => "last4" in item && "default_for_currency" in item && item.default_for_currency,
-      ) ?? existing.data.find((item) => "last4" in item);
-      const last4 = current && "last4" in current ? current.last4 ?? "" : "";
-      if (last4) {
-        await prisma.sectionPaymentConfig.update({
-          where: { sectionId },
-          data: { stripePayoutLast4: last4 },
-        });
-      }
+      const last4 = bankLast4FromList(existing, bank.last4);
+      if (last4) await persistPayoutLast4(sectionId, last4);
       console.error("Stripe Auszahlungskonto", sectionId, error);
       return last4;
     }
