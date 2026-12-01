@@ -4,9 +4,11 @@ import { redirect } from "next/navigation";
 
 import { AccountingFilter } from "@/components/accounting-filter";
 import { DeleteAccountingPaymentButton } from "@/components/delete-accounting-payment-button";
+import { ResetAccountingExclusionsButton } from "@/components/reset-accounting-exclusions-button";
 
 import { ApproveBankTransferButton } from "@/components/approve-bank-transfer-button";
 import { ConfirmPendingRefundButton } from "@/components/confirm-pending-refund-button";
+import { listClubAccountingExclusionKeys } from "@/app/actions/accounting";
 
 import {
   Table,
@@ -22,7 +24,11 @@ import {
 
 import { CreditAccountsSection } from "@/components/credit-balance-section";
 
-import { requireCourseManager } from "@/lib/auth";
+import {
+  getSessionPlatformImpersonatorId,
+  requireCourseManager,
+} from "@/lib/auth";
+import { currentClubId } from "@/lib/tenant";
 
 import {
   ALL_SECTIONS,
@@ -89,6 +95,12 @@ export default async function AccountingPage({
       ? report.sections[0].name
       : t("accounting.filterCombined");
 
+  const platformSuperadminId = await getSessionPlatformImpersonatorId();
+  const clubId = platformSuperadminId ? await currentClubId() : null;
+  const exclusionCount = clubId
+    ? (await listClubAccountingExclusionKeys(clubId)).length
+    : 0;
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -103,25 +115,30 @@ export default async function AccountingPage({
           </p>
         </div>
 
-        {report.sections.length > 0 ? (
-          <AccountingFilter
-            sections={report.sections}
+        <div className="flex flex-col items-stretch gap-3 sm:items-end">
+          {platformSuperadminId ? (
+            <ResetAccountingExclusionsButton exclusionCount={exclusionCount} />
+          ) : null}
+          {report.sections.length > 0 ? (
+            <AccountingFilter
+              sections={report.sections}
 
-            selectedKey={
-              report.allowCombined || report.selectedKey !== ALL_SECTIONS
-                ? report.selectedKey
-                : (report.sections[0]?.id ?? ALL_SECTIONS)
-            }
+              selectedKey={
+                report.allowCombined || report.selectedKey !== ALL_SECTIONS
+                  ? report.selectedKey
+                  : (report.sections[0]?.id ?? ALL_SECTIONS)
+              }
 
-            selectedPeriod={report.periodKey}
+              selectedPeriod={report.periodKey}
 
-            allowClubWide={report.allowClubWide}
+              allowClubWide={report.allowClubWide}
 
-            allowCombined={report.allowCombined}
+              allowCombined={report.allowCombined}
 
-            combinedLabel={combinedLabel}
-          />
-        ) : null}
+              combinedLabel={combinedLabel}
+            />
+          ) : null}
+        </div>
       </div>
 
       <p className="mt-4 text-sm text-muted-foreground">

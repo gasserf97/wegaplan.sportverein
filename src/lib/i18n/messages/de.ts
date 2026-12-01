@@ -1251,6 +1251,14 @@ export const de = {
       "Zahlungseingang „{title}“ von {person} ({amount}) aus der Buchhaltung entfernen? Die Buchung bleibt bestehen.",
     deleteFailed: "Nur erfolgreiche Zahlungen können aus der Buchhaltung gelöscht werden.",
     deleteForbidden: "Nur Haupt-Administratoren.",
+    resetExclusions: "Gelöschte Einträge zurücksetzen ({count})",
+    resetExclusionsHint:
+      "Nur Superadmin: blendet alle aus der Buchhaltung entfernten Zahlungseingänge dieses Vereins wieder ein.",
+    resetExclusionsConfirm:
+      "{count} aus der Buchhaltung entfernte Einträge wieder einblenden?",
+    resetExclusionsDone: "{count} Einträge wiederhergestellt.",
+    resetExclusionsEmpty: "Keine entfernten Einträge vorhanden.",
+    resetExclusionsForbidden: "Nur für Superadmin (Plattform).",
     unconfirmedTransfer: "Überweisung ohne Bestätigung",
     clubWide: "Ganzer Verein",
     noData: "Keine Daten.",

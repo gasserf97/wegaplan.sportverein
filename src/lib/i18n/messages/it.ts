@@ -1221,6 +1221,14 @@ export const it = {
       "Rimuovere l'entrata «{title}» di {person} ({amount}) dalla contabilità? La prenotazione resta.",
     deleteFailed: "Si possono eliminare dalla contabilità solo i pagamenti riusciti.",
     deleteForbidden: "Solo gli amministratori principali.",
+    resetExclusions: "Ripristina voci eliminate ({count})",
+    resetExclusionsHint:
+      "Solo Superadmin: ripristina tutte le entrate rimosse dalla contabilità di questo club.",
+    resetExclusionsConfirm:
+      "Ripristinare {count} voci rimosse dalla contabilità?",
+    resetExclusionsDone: "{count} voci ripristinate.",
+    resetExclusionsEmpty: "Nessuna voce rimossa.",
+    resetExclusionsForbidden: "Solo per Superadmin (piattaforma).",
     unconfirmedTransfer: "Bonifico non confermato",
     clubWide: "Intero club",
     noData: "Nessun dato.",
