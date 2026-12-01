@@ -380,18 +380,6 @@ export async function sendRegistrationBackupEmail(options?: { to?: string | null
       attachments,
     };
     const result = await sendMail(mail);
-    if (!result.sent && /bei Brevo unbekannt|Key not found/i.test(result.message)) {
-      const viaPlatform = await sendMail(mail, { platformOnly: true });
-      if (viaPlatform.sent) {
-        delivered.push(to);
-        failures.push(
-          `${to}: Der Brevo-Key des Vereins ist ungültig. Die Datei ging über die Plattform-Mail.`,
-        );
-        continue;
-      }
-      failures.push(`${to}: ${result.message}`);
-      continue;
-    }
     if (result.sent) delivered.push(to);
     else failures.push(`${to}: ${result.message}`);
   }

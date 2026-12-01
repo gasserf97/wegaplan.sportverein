@@ -266,16 +266,9 @@ export async function savePlatformMailAction(
 
   const { getPlatformSettings } = await import("@/lib/club-settings");
   const previous = await getPlatformSettings();
-  const mailProvider = String(formData.get("mailProvider") ?? "")
-    .trim()
-    .toLowerCase();
-  if (mailProvider && !["smtp", "brevo", "resend"].includes(mailProvider)) {
-    return { error: "Mail-Anbieter: smtp, brevo oder resend." };
-  }
-
   const mailFrom = String(formData.get("mailFrom") ?? "").trim();
   const smtpHost = String(formData.get("smtpHost") ?? "").trim();
-  const smtpPort = String(formData.get("smtpPort") ?? "").trim();
+  const smtpPort = String(formData.get("smtpPort") ?? "").trim() || "465";
   const smtpUser = String(formData.get("smtpUser") ?? "").trim();
   const clearSmtp = formData.get("clearSmtp") === "on";
   const smtpPass = keepSecret(
@@ -283,60 +276,57 @@ export async function savePlatformMailAction(
     previous.smtpPass,
     clearSmtp,
   );
-  if (mailProvider === "smtp") {
-    if (!smtpHost || !smtpUser || !mailFrom.includes("@")) {
-      return {
-        error:
-          "Für SMTP Absender-Adresse, SMTP-Host und SMTP-Benutzer ausfüllen.",
-      };
-    }
-    if (!smtpPass) {
-      return {
-        error:
-          "Für SMTP das Passwort eintragen. Ein leeres Feld speichert keines, wenn noch keines hinterlegt war.",
-      };
-    }
+  if (!smtpHost || !smtpUser || !mailFrom.includes("@")) {
+    return {
+      error:
+        "Absender-Adresse, SMTP-Host und SMTP-Benutzer ausfüllen.",
+    };
+  }
+  if (!smtpPass) {
+    return {
+      error:
+        "SMTP-Passwort eintragen. Ein leeres Feld speichert keines, wenn noch keines hinterlegt war.",
+    };
   }
 
-  await prisma.platformSettings.upsert({
-    where: { id: "default" },
-    create: {
-      id: "default",
-      mailProvider,
-      mailFrom,
-      brevoApiKey: keepSecret(
-        String(formData.get("brevoApiKey") ?? ""),
-        "",
-        formData.get("clearBrevo") === "on",
-      ),
-      resendApiKey: keepSecret(
-        String(formData.get("resendApiKey") ?? ""),
-        "",
-        formData.get("clearResend") === "on",
-      ),
-      smtpHost,
-      smtpPort,
-      smtpUser,
-      smtpPass,
-    },
-    update: {
-      mailProvider,
-      mailFrom,
-      brevoApiKey: keepSecret(
-        String(formData.get("brevoApiKey") ?? ""),
-        previous.brevoApiKey,
-        formData.get("clearBrevo") === "on",
-      ),
-      resendApiKey: keepSecret(
-        String(formData.get("resendApiKey") ?? ""),
-        previous.resendApiKey,
-        formData.get("clearResend") === "on",
-      ),
-      smtpHost,
-      smtpPort,
-      smtpUser,
-      smtpPass,
-    },
+  await prisma.$transaction(async (tx) => {
+    await tx.platformSettings.upsert({
+      where: { id: "default" },
+      create: {
+        id: "default",
+        mailProvider: "smtp",
+        mailFrom,
+        brevoApiKey: "",
+        resendApiKey: "",
+        smtpHost,
+        smtpPort,
+        smtpUser,
+        smtpPass,
+      },
+      update: {
+        mailProvider: "smtp",
+        mailFrom,
+        brevoApiKey: "",
+        resendApiKey: "",
+        smtpHost,
+        smtpPort,
+        smtpUser,
+        smtpPass,
+      },
+    });
+    // Vereine haben keinen eigenen Versand mehr – alte Keys leeren.
+    await tx.clubSettings.updateMany({
+      data: {
+        mailProvider: "",
+        mailFrom: "",
+        brevoApiKey: "",
+        resendApiKey: "",
+        smtpHost: "",
+        smtpPort: "",
+        smtpUser: "",
+        smtpPass: "",
+      },
+    });
   });
 
   redirect("/vereine?mail=gespeichert");
@@ -370,7 +360,6 @@ export async function saveClubSettingsAction(
     if (taken) return { error: "Diese Subdomain ist schon vergeben." };
   }
 
-  const previous = club.settings;
   const hosts = String(formData.get("hosts") ?? "")
     .split(/[\s,;]+/)
     .map((item) => item.trim().toLowerCase().replace(/:\d+$/, ""))
@@ -395,26 +384,14 @@ export async function saveClubSettingsAction(
       where: { clubId },
       data: {
         configuredAt: new Date(),
-        mailProvider: String(formData.get("mailProvider") ?? "").trim().toLowerCase(),
-        mailFrom: String(formData.get("mailFrom") ?? "").trim(),
-        brevoApiKey: keepSecret(
-          String(formData.get("brevoApiKey") ?? ""),
-          previous.brevoApiKey,
-          formData.get("clearBrevo") === "on",
-        ),
-        resendApiKey: keepSecret(
-          String(formData.get("resendApiKey") ?? ""),
-          previous.resendApiKey,
-          formData.get("clearResend") === "on",
-        ),
-        smtpHost: String(formData.get("smtpHost") ?? "").trim(),
-        smtpPort: String(formData.get("smtpPort") ?? "").trim(),
-        smtpUser: String(formData.get("smtpUser") ?? "").trim(),
-        smtpPass: keepSecret(
-          String(formData.get("smtpPass") ?? ""),
-          previous.smtpPass,
-          formData.get("clearSmtp") === "on",
-        ),
+        mailProvider: "",
+        mailFrom: "",
+        brevoApiKey: "",
+        resendApiKey: "",
+        smtpHost: "",
+        smtpPort: "",
+        smtpUser: "",
+        smtpPass: "",
         registrationBackupEmail: String(formData.get("registrationBackupEmail") ?? "").trim(),
         supportTicketNotifyEmail: String(formData.get("supportTicketNotifyEmail") ?? "").trim(),
         stripeFeePercent: String(formData.get("stripeFeePercent") ?? "").trim(),

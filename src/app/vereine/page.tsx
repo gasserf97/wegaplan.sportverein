@@ -82,8 +82,9 @@ export default async function ClubsPage({
       <section className="rounded-xl border border-border bg-card p-5">
         <h2 className="text-2xl">Zentraler E-Mail-Versand</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Alle Vereine ohne eigene Mail-Zugangsdaten versenden darüber. Im Posteingang
-          erscheint der Vereinsname als Absender, die Adresse bleibt Ihre zentrale Mail.
+          Alle Vereine versenden darüber. Im Posteingang steht der Vereinsname als
+          Anzeigename, die Absender-Adresse bleibt diese zentrale Mail. Brevo und
+          vereinseigene Mail-Schlüssel werden nicht mehr verwendet.
         </p>
         {mailSaved ? (
           <p className="mt-3 text-sm text-primary">Mail-Einstellungen gespeichert.</p>
@@ -93,55 +94,32 @@ export default async function ClubsPage({
             action={savePlatformMailAction}
             submitLabel="Mail speichern"
             checks={[
-              { name: "clearBrevo", label: "Brevo-Key löschen" },
-              { name: "clearResend", label: "Resend-Key löschen" },
               { name: "clearSmtp", label: "SMTP-Passwort löschen" },
             ]}
             fields={[
               {
-                name: "mailProvider",
-                label: "Mail-Anbieter (brevo, resend, smtp)",
-                defaultValue: platformMail.mailProvider,
-              },
-              {
                 name: "mailFrom",
                 label: "Absender-Adresse",
                 defaultValue: platformMail.mailFrom,
-                hint: "z. B. info@wegaclub.com – Vereinsname setzt die Software davor",
-              },
-              {
-                name: "brevoApiKey",
-                label: "Brevo API-Key",
-                type: "password",
-                hint: platformMail.brevoApiKey
-                  ? "Gespeichert. Leer lassen zum Behalten."
-                  : undefined,
-              },
-              {
-                name: "resendApiKey",
-                label: "Resend API-Key",
-                type: "password",
-                hint: platformMail.resendApiKey
-                  ? "Gespeichert. Leer lassen zum Behalten."
-                  : undefined,
+                hint: "z. B. info@wegaclub.com – der Vereinsname wird davor gesetzt",
               },
               {
                 name: "smtpHost",
                 label: "SMTP-Host",
                 defaultValue: platformMail.smtpHost,
-                hint: "Titan/GoDaddy: smtpout.secureserver.net · Microsoft 365: smtp.office365.com",
+                hint: "Titan/GoDaddy: smtpout.secureserver.net",
               },
               {
                 name: "smtpPort",
                 label: "SMTP-Port",
-                defaultValue: platformMail.smtpPort,
-                hint: "Titan/GoDaddy: 465 · Microsoft 365: 587",
+                defaultValue: platformMail.smtpPort || "465",
+                hint: "Titan/GoDaddy: 465",
               },
               {
                 name: "smtpUser",
                 label: "SMTP-Benutzer",
                 defaultValue: platformMail.smtpUser,
-                hint: "Volle Postfach-Adresse, z. B. info@deinedomain.com",
+                hint: "Volle Postfach-Adresse, z. B. info@wegaclub.com",
               },
               {
                 name: "smtpPass",
@@ -149,7 +127,7 @@ export default async function ClubsPage({
                 type: "password",
                 hint: platformMail.smtpPass
                   ? "Gespeichert. Leer lassen zum Behalten. Titan: Postfach-Passwort, nicht GoDaddy-Konto."
-                  : "Bei SMTP Pflicht. Titan: Postfach-Passwort, nicht das GoDaddy-Konto-Passwort.",
+                  : "Pflicht. Titan: Postfach-Passwort, nicht das GoDaddy-Konto-Passwort.",
               },
             ]}
           />

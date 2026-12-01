@@ -143,33 +143,9 @@ export async function clubSenderDisplayName() {
 }
 
 /**
- * Vereinseigene Mail, sonst zentrale Plattform-Mail, sonst Prozess-Umgebung.
- * Den Anzeigenamen setzt `mail.ts` aus dem aktuellen Verein.
+ * Nur zentraler Versand. Der Anzeigename kommt in `mail.ts` vom aktuellen Verein.
  */
 export async function mailEnvOverlay(): Promise<MailEnvOverlay | null> {
-  const club = await getCurrentClubRecord();
-  if (club && !usesLegacyEnv(club)) {
-    const settings = club.settings;
-    if (clubMailConfigured(settings)) {
-      const mailFrom = clubMailFromAddress(
-        settings?.mailFrom ?? "",
-        settings?.registrationBackupEmail ?? "",
-      );
-      if (mailFrom.includes("@")) {
-        return {
-          MAIL_PROVIDER: settings?.mailProvider ?? "",
-          MAIL_FROM: mailFrom,
-          BREVO_API_KEY: cleanApiKey(decryptSecret(settings?.brevoApiKey ?? "")),
-          RESEND_API_KEY: cleanApiKey(decryptSecret(settings?.resendApiKey ?? "")),
-          SMTP_HOST: settings?.smtpHost ?? "",
-          SMTP_PORT: settings?.smtpPort ?? "",
-          SMTP_USER: settings?.smtpUser ?? "",
-          SMTP_PASS: decryptSecret(settings?.smtpPass ?? ""),
-        };
-      }
-    }
-  }
-
   return platformMailOverlay();
 }
 

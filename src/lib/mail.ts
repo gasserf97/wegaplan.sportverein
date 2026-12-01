@@ -170,15 +170,6 @@ export async function isMailConfigured() {
 function mailConfigIssueSync(): string | null {
   if (isMailConfiguredSync()) return null;
 
-  if (env("MAIL_PROVIDER").toLowerCase() === "brevo" || env("BREVO_API_KEY")) {
-    if (!env("BREVO_API_KEY")) {
-      return "Brevo-API-Key fehlt. Unter Vereine → Zentraler E-Mail-Versand oder beim Verein hinterlegen.";
-    }
-    if (!resolveFromRaw()) {
-      return "Absender-Adresse fehlt (z. B. info@ihre-domain.com) – Absender/Domain in Brevo verifizieren.";
-    }
-  }
-
   if (env("MAIL_PROVIDER").toLowerCase() === "smtp" || smtpHostSet()) {
     const missingSmtp = [
       !env("SMTP_HOST") ? "SMTP-Host" : null,
@@ -186,15 +177,15 @@ function mailConfigIssueSync(): string | null {
       !smtpPass() ? "SMTP-Passwort" : null,
     ].filter(Boolean) as string[];
     if (missingSmtp.length > 0) {
-      return `SMTP unvollständig – es fehlt noch: ${missingSmtp.join(", ")}. Unter Vereine → Zentraler E-Mail-Versand erneut speichern. Das Passwortfeld leer lassen behält ein bereits gespeichertes Passwort nur, wenn schon eines hinterlegt war. SMTP wird auf dem Server oft blockiert; Brevo (HTTPS) ist zuverlässiger.`;
+      return `SMTP unvollständig – es fehlt noch: ${missingSmtp.join(", ")}. Unter Vereine → Zentraler E-Mail-Versand speichern.`;
     }
   }
 
-  if (env("RESEND_API_KEY") && !env("MAIL_FROM")) {
-    return "Resend-API-Key ist gesetzt, aber die Absender-Adresse fehlt (verifizierte Domain, nicht @gmail.com).";
+  if (!resolveFromRaw()) {
+    return "Absender-Adresse fehlt unter Vereine → Zentraler E-Mail-Versand.";
   }
 
-  return "E-Mail nicht konfiguriert. Unter Vereine → Zentraler E-Mail-Versand Brevo oder SMTP hinterlegen. SMTP ist auf kleinen Hosting-Plänen oft blockiert.";
+  return "E-Mail nicht konfiguriert. Unter Vereine → Zentraler E-Mail-Versand SMTP hinterlegen.";
 }
 
 export async function mailConfigIssue() {
@@ -226,7 +217,7 @@ function collectMailWarnings(provider: MailProvider | null): string[] {
 
   if (provider === "smtp") {
     warnings.push(
-      "SMTP auf Render Free ist oft blockiert. Besser BREVO_API_KEY (HTTPS) nutzen.",
+      "SMTP-Ports 587/465 sind auf diesem Hosting oft blockiert. Wenn der Versand hängt, braucht der Server einen Plan mit freiem SMTP oder einen HTTPS-Versanddienst.",
     );
   }
 
@@ -241,11 +232,6 @@ export async function getMailStatus(): Promise<MailStatus> {
   const fromAddress = mailFromEmail();
   const issue = configured ? null : mailConfigIssueSync();
   const warnings = collectMailWarnings(provider);
-  if (configured && provider === "brevo") {
-    warnings.push(
-      "Bei Zustellproblemen: Absender in Brevo prüfen und Spam-Ordner des Empfängers kontrollieren.",
-    );
-  }
   return { configured, provider, fromAddress, issue, warnings };
   });
 }
@@ -309,7 +295,7 @@ async function parseJsonError(response: Response, fallbackPrefix: string) {
 
 function friendlyProviderMessage(detail: string) {
   if (/key not found/i.test(detail)) {
-    return "Der hinterlegte Brevo-API-Key ist bei Brevo unbekannt. Unter Verein → Eigener Mail-Versand einen neuen Schlüssel eintragen (Brevo → SMTP & API → API-Schlüssel).";
+    return "Der hinterlegte Brevo-API-Key ist ungültig. Brevo wird nicht mehr verwendet – unter Vereine → Zentraler E-Mail-Versand SMTP speichern.";
   }
   if (/535|authentication unsuccessful|invalid login/i.test(detail)) {
     if (/outlook\.com|office365/i.test(detail)) {
@@ -318,7 +304,7 @@ function friendlyProviderMessage(detail: string) {
     return "SMTP-Anmeldung abgelehnt. Bei Titan/GoDaddy: Host smtpout.secureserver.net, Port 465, Benutzer und Absender = volle Postfach-Adresse, Passwort = Postfach-Passwort (nicht das GoDaddy-Konto). In Titan unter Einstellungen „Titan in anderen Apps“ aktivieren.";
   }
   if (/ETIMEDOUT|timeout|ESOCKET|ENETUNREACH|ECONNREFUSED/i.test(detail)) {
-    return "SMTP-Verbindung hängt/timeout – Render Free blockiert Ports 587/465. Bitte BREVO_API_KEY (HTTPS) nutzen oder Render auf einen bezahlten Plan upgraden.";
+    return "SMTP-Verbindung hängt/timeout – der Server blockiert die Ports 587/465. Zentraler Versand per SMTP funktioniert auf diesem Hosting oft nicht.";
   }
   if (/not verified|gmail\.com domain/i.test(detail)) {
     return "Absender-Domain nicht verifiziert. Bei Brevo Domain asclajen.com (oder Absender app@asclajen.com) freischalten; bei Resend die Domain verifizieren.";

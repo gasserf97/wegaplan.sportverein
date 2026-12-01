@@ -85,8 +85,8 @@ export default async function ClubSettingsPage({
         ) : null}
         {invite === "error" ? (
           <p className="mt-3 text-sm text-destructive">
-            Einladung konnte nicht gesendet werden. Bitte Mail-Einstellungen prüfen
-            (Brevo/Resend/SMTP) und erneut versuchen.
+            Einladung konnte nicht gesendet werden. Bitte den zentralen E-Mail-Versand
+            unter Vereine prüfen und erneut versuchen.
           </p>
         ) : null}
       </div>
@@ -110,10 +110,10 @@ export default async function ClubSettingsPage({
       ) : null}
 
       <section className="rounded-xl border border-border bg-card p-5">
-        <h2 className="text-2xl">Verein und Versand</h2>
+        <h2 className="text-2xl">Verein</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Standard ist der zentrale Versand unter Vereine. Eigene Mail-Zugangsdaten
-          nur bei Bedarf aufklappen.
+          Der Versand läuft über den zentralen E-Mail-Versand. Als Absender-Name
+          erscheint der Vereinsname bzw. der Briefname aus der Vereinsverwaltung.
         </p>
         <div className="mt-4">
           <PlatformForm
@@ -155,57 +155,6 @@ export default async function ClubSettingsPage({
               { name: "stripeFeePercent", label: "Stripe-Gebühr Prozent", defaultValue: settings.stripeFeePercent },
               { name: "stripeFeeFixedCents", label: "Stripe-Gebühr Fixbetrag in Cent", defaultValue: settings.stripeFeeFixedCents },
             ]}
-            collapsed={{
-              title: "Eigener Mail-Versand (optional)",
-              hint: "Leer lassen = zentraler Plattform-Versand. Anzeigename bleibt der Vereinsname.",
-              open: Boolean(settings.mailProvider?.trim()),
-              checks: [
-                { name: "clearBrevo", label: "Brevo-Key löschen" },
-                { name: "clearResend", label: "Resend-Key löschen" },
-                { name: "clearSmtp", label: "SMTP-Passwort löschen" },
-              ],
-              fields: [
-                {
-                  name: "mailProvider",
-                  label: "Mail-Anbieter (brevo, resend, smtp)",
-                  defaultValue: settings.mailProvider,
-                  hint: "Leer = zentraler Plattform-Versand",
-                },
-                {
-                  name: "mailFrom",
-                  label: "Absender",
-                  defaultValue: settings.mailFrom,
-                  hint: "Nur bei eigenem Versand nötig",
-                },
-                {
-                  name: "brevoApiKey",
-                  label: "Brevo API-Key",
-                  type: "password",
-                  hint: settings.brevoApiKey
-                    ? "Gespeichert. Leer lassen zum Behalten."
-                    : undefined,
-                },
-                {
-                  name: "resendApiKey",
-                  label: "Resend API-Key",
-                  type: "password",
-                  hint: settings.resendApiKey
-                    ? "Gespeichert. Leer lassen zum Behalten."
-                    : undefined,
-                },
-                { name: "smtpHost", label: "SMTP-Host", defaultValue: settings.smtpHost },
-                { name: "smtpPort", label: "SMTP-Port", defaultValue: settings.smtpPort },
-                { name: "smtpUser", label: "SMTP-Benutzer", defaultValue: settings.smtpUser },
-                {
-                  name: "smtpPass",
-                  label: "SMTP-Passwort",
-                  type: "password",
-                  hint: settings.smtpPass
-                    ? "Gespeichert. Leer lassen zum Behalten."
-                    : undefined,
-                },
-              ],
-            }}
           />
         </div>
       </section>
