@@ -4,7 +4,11 @@ import { hash } from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
-import { issueAccountInvite } from "@/lib/email-verification";
+import {
+  issueAccountInvite,
+  issueEmailVerification,
+} from "@/lib/email-verification";
+import { getCurrentClubRecord } from "@/lib/club-settings";
 import { formChecked, formText } from "@/lib/form-draft";
 import {
   familyEmailPlaceholder,
@@ -108,10 +112,54 @@ export async function setGlobalAdminAction(
     return { error: "Sie können sich nicht selbst die Admin-Rechte entziehen." };
   }
 
+  const target = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      email: true,
+      canLogin: true,
+      emailVerifiedAt: true,
+      emailVerifyToken: true,
+    },
+  });
+  if (!target) return { error: "Mitglied nicht gefunden." };
+
   await prisma.user.update({
     where: { id: userId },
-    data: { role: isAdmin ? "ADMIN" : "USER" },
+    data: {
+      role: isAdmin ? "ADMIN" : "USER",
+      ...(isAdmin && !target.canLogin
+        ? {
+            canLogin: true,
+            emailVerifiedAt: null,
+            emailVerifyToken: null,
+            emailVerifyExpiresAt: null,
+          }
+        : {}),
+    },
   });
+
+  // Neu ernannter Haupt-Admin ohne abgeschlossene Registrierung: gleicher
+  // Bestätigungslink wie bei der öffentlichen Anmeldung.
+  if (isAdmin) {
+    const needsInvite =
+      !target.canLogin ||
+      !target.emailVerifiedAt ||
+      Boolean(target.emailVerifyToken);
+    if (needsInvite) {
+      const club = await getCurrentClubRecord();
+      const issued = await issueEmailVerification(userId, "/konto/familie", {
+        clubSlug: club?.slug,
+      });
+      if (!issued.sent) {
+        return {
+          error:
+            issued.error ??
+            "Haupt-Admin gespeichert, aber die Bestätigungs-E-Mail konnte nicht gesendet werden.",
+        };
+      }
+    }
+  }
 
   revalidatePath("/admin/mitglieder");
   return { ok: true };

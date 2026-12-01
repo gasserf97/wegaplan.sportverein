@@ -124,42 +124,18 @@ export async function createClubAction(
     });
     clubId = club.id;
 
-    const inviteError = await runWithClub(club.id, async () => {
-      const username = await allocateUniqueUsername(
-        usernameCandidateFromEmail(adminEmail),
-      );
-      const placeholders = incompleteProfilePlaceholders(
-        randomBytes(8).toString("hex"),
-      );
-      const user = await prisma.user.create({
-        data: {
-          clubId: club.id,
-          username,
-          email: adminEmail,
-          ...placeholders,
-          passwordHash: await hash(randomBytes(32).toString("hex"), 10),
-          role: "ADMIN",
-          canLogin: true,
-          emailVerifiedAt: null,
-        },
-        select: { id: true },
-      });
-      const issued = await issueEmailVerification(user.id, "/konto/familie", {
-        clubSlug: slug,
-      });
-      if (!issued.sent) {
-        return (
-          issued.error ??
-          "Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte Mail am Verein prüfen und Einladung erneut senden."
-        );
-      }
-      return null;
-    });
+    const invite = await runWithClub(club.id, () =>
+      createAndInviteClubAdmin({
+        clubId: club.id,
+        slug,
+        email: adminEmail,
+      }),
+    );
 
-    if (inviteError) {
+    if ("error" in invite && invite.error) {
       clearClubHostCache();
       return {
-        error: `Verein wurde angelegt, aber die Einladung an ${adminEmail} schlug fehl: ${inviteError}`,
+        error: `Verein wurde angelegt, aber die Einladung an ${adminEmail} schlug fehl: ${invite.error}`,
       };
     }
   } catch {
@@ -178,6 +154,45 @@ export async function createClubAction(
 
   clearClubHostCache();
   redirect("/vereine");
+}
+
+/** Neuen Haupt-Admin wie bei der öffentlichen Registrierung anlegen und einladen. */
+async function createAndInviteClubAdmin(input: {
+  clubId: string;
+  slug: string;
+  email: string;
+}) {
+  const username = await allocateUniqueUsername(
+    usernameCandidateFromEmail(input.email),
+  );
+  const placeholders = incompleteProfilePlaceholders(
+    randomBytes(8).toString("hex"),
+  );
+  const user = await prisma.user.create({
+    data: {
+      clubId: input.clubId,
+      username,
+      email: input.email,
+      ...placeholders,
+      passwordHash: await hash(randomBytes(32).toString("hex"), 10),
+      role: "ADMIN",
+      canLogin: true,
+      emailVerifiedAt: null,
+    },
+    select: { id: true },
+  });
+  const issued = await issueEmailVerification(user.id, "/konto/familie", {
+    clubSlug: input.slug,
+  });
+  if (!issued.sent) {
+    return {
+      error:
+        issued.error ??
+        "Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte zentralen E-Mail-Versand prüfen und Einladung erneut senden.",
+      userId: user.id,
+    };
+  }
+  return { ok: true as const, userId: user.id, email: input.email };
 }
 
 export async function resendClubAdminInviteAction(clubId: string) {
@@ -219,6 +234,93 @@ export async function resendClubAdminInviteAction(clubId: string) {
 
   if ("error" in result) {
     redirect(`/vereine/${clubId}?invite=error`);
+  }
+  redirect(`/vereine/${clubId}?invite=sent`);
+}
+
+export async function addClubAdminAction(
+  clubId: string,
+  _prev: PlatformState,
+  formData: FormData,
+): Promise<PlatformState> {
+  const actor = await requirePlatform();
+  if (!actor) return { error: "Bitte anmelden." };
+
+  const email = String(formData.get("adminEmail") ?? "").trim().toLowerCase();
+  if (!email.includes("@") || email.length < 5) {
+    return { error: "Bitte die E-Mail des Haupt-Admins angeben." };
+  }
+
+  const club = await prisma.club.findUnique({
+    where: { id: clubId },
+    select: { id: true, slug: true },
+  });
+  if (!club) return { error: "Verein nicht gefunden." };
+
+  const result = await runWithClub(club.id, async () => {
+    const existing = await prisma.user.findFirst({
+      where: { email: { equals: email, mode: "insensitive" } },
+      select: {
+        id: true,
+        role: true,
+        canLogin: true,
+        emailVerifiedAt: true,
+        emailVerifyToken: true,
+      },
+    });
+
+    if (existing) {
+      if (existing.role === "ADMIN" && existing.canLogin) {
+        if (existing.emailVerifiedAt && !existing.emailVerifyToken) {
+          return {
+            error: "Diese E-Mail ist bereits Haupt-Admin und fertig registriert.",
+          };
+        }
+        const issued = await issueEmailVerification(existing.id, "/konto/familie", {
+          clubSlug: club.slug,
+        });
+        if (!issued.sent) {
+          return {
+            error:
+              issued.error ??
+              "Bestätigungs-E-Mail konnte nicht gesendet werden.",
+          };
+        }
+        return { ok: true as const, resent: true };
+      }
+
+      await prisma.user.update({
+        where: { id: existing.id },
+        data: {
+          role: "ADMIN",
+          canLogin: true,
+          emailVerifiedAt: null,
+          emailVerifyToken: null,
+          emailVerifyExpiresAt: null,
+        },
+      });
+      const issued = await issueEmailVerification(existing.id, "/konto/familie", {
+        clubSlug: club.slug,
+      });
+      if (!issued.sent) {
+        return {
+          error:
+            issued.error ??
+            "Haupt-Admin wurde gesetzt, aber die E-Mail konnte nicht gesendet werden.",
+        };
+      }
+      return { ok: true as const };
+    }
+
+    return createAndInviteClubAdmin({
+      clubId: club.id,
+      slug: club.slug,
+      email,
+    });
+  });
+
+  if ("error" in result && result.error) {
+    return { error: result.error };
   }
   redirect(`/vereine/${clubId}?invite=sent`);
 }

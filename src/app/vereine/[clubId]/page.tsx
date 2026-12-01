@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
+  addClubAdminAction,
   resendClubAdminInviteAction,
   saveClubSettingsAction,
   saveSectionPaymentAction,
@@ -91,23 +92,42 @@ export default async function ClubSettingsPage({
         ) : null}
       </div>
 
-      {invitePending && firstAdmin ? (
-        <section className="rounded-xl border border-border bg-card p-5">
-          <h2 className="text-2xl">Admin-Einladung</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {firstAdmin.email} hat die Registrierung noch nicht abgeschlossen. Bei Bedarf den
-            Bestätigungslink erneut senden (wie bei der normalen Registrierung).
-          </p>
-          <form action={resendClubAdminInviteAction.bind(null, club.id)} className="mt-4">
-            <button
-              type="submit"
-              className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm text-primary-foreground"
-            >
-              Einladung erneut senden
-            </button>
-          </form>
-        </section>
-      ) : null}
+      <section className="rounded-xl border border-border bg-card p-5">
+        <h2 className="text-2xl">Haupt-Admin</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Neue Haupt-Admins erhalten denselben Bestätigungslink wie bei der normalen
+          Registrierung und setzen danach selbst Passwort und Stammdaten.
+        </p>
+        {invitePending && firstAdmin ? (
+          <div className="mt-4 rounded-lg border border-border bg-background p-4">
+            <p className="text-sm text-muted-foreground">
+              {firstAdmin.email} hat die Registrierung noch nicht abgeschlossen.
+            </p>
+            <form action={resendClubAdminInviteAction.bind(null, club.id)} className="mt-3">
+              <button
+                type="submit"
+                className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm text-primary-foreground"
+              >
+                Einladung erneut senden
+              </button>
+            </form>
+          </div>
+        ) : null}
+        <div className="mt-4">
+          <PlatformForm
+            action={addClubAdminAction.bind(null, club.id)}
+            submitLabel="Haupt-Admin einladen"
+            fields={[
+              {
+                name: "adminEmail",
+                label: "E-Mail",
+                type: "email",
+                hint: "Bestätigungslink wie bei der Registrierung",
+              },
+            ]}
+          />
+        </div>
+      </section>
 
       <section className="rounded-xl border border-border bg-card p-5">
         <h2 className="text-2xl">Verein</h2>
