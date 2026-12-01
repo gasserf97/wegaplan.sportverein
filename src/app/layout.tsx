@@ -8,6 +8,7 @@ import { getServerI18n } from "@/lib/i18n";
 import { getLoggedInHomePath } from "@/lib/membership";
 import { loadCourtNavFlags } from "@/lib/court-sport";
 import { canAccessCourseAdmin, canBookFleetDevices } from "@/lib/permissions";
+import { prisma } from "@/lib/prisma";
 import {
   resolveProfileGate,
 } from "@/lib/profile-gate";
@@ -80,13 +81,15 @@ export default async function RootLayout({
     user !== null &&
     !lockNavigation &&
     (user.role === "ADMIN" || (await canAccessCourseAdmin(user)));
-  const showFleet =
-    user !== null &&
-    !lockNavigation &&
-    (await canBookFleetDevices(user));
   const courtNav = lockNavigation
     ? { showTennis: false, showVolleyball: false }
     : await loadCourtNavFlags();
+  const fleetVehicleCount = lockNavigation ? 0 : await prisma.device.count();
+  const showFleet =
+    user !== null &&
+    !lockNavigation &&
+    fleetVehicleCount > 0 &&
+    (await canBookFleetDevices(user));
 
   return (
     <html
