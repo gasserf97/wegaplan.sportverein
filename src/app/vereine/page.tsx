@@ -79,60 +79,77 @@ export default async function ClubsPage({
         </form>
       </div>
 
-      <section className="rounded-xl border border-border bg-card p-5">
-        <h2 className="text-2xl">Zentraler E-Mail-Versand</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Alle Vereine versenden darüber. Im Posteingang steht der Vereinsname als
-          Anzeigename, die Absender-Adresse bleibt diese zentrale Mail. Brevo und
-          vereinseigene Mail-Schlüssel werden nicht mehr verwendet.
-        </p>
-        {mailSaved ? (
-          <p className="mt-3 text-sm text-primary">Mail-Einstellungen gespeichert.</p>
-        ) : null}
-        <div className="mt-4">
-          <PlatformForm
-            action={savePlatformMailAction}
-            submitLabel="Mail speichern"
-            checks={[
-              { name: "clearSmtp", label: "SMTP-Passwort löschen" },
-            ]}
-            fields={[
-              {
-                name: "mailFrom",
-                label: "Absender-Adresse",
-                defaultValue: platformMail.mailFrom,
-                hint: "z. B. info@wegaclub.com – der Vereinsname wird davor gesetzt",
-              },
-              {
-                name: "smtpHost",
-                label: "SMTP-Host",
-                defaultValue: platformMail.smtpHost,
-                hint: "Titan/GoDaddy: smtpout.secureserver.net",
-              },
-              {
-                name: "smtpPort",
-                label: "SMTP-Port",
-                defaultValue: platformMail.smtpPort || "465",
-                hint: "Titan/GoDaddy: 465",
-              },
-              {
-                name: "smtpUser",
-                label: "SMTP-Benutzer",
-                defaultValue: platformMail.smtpUser,
-                hint: "Volle Postfach-Adresse, z. B. info@wegaclub.com",
-              },
-              {
-                name: "smtpPass",
-                label: "SMTP-Passwort",
-                type: "password",
-                hint: platformMail.smtpPass
-                  ? "Gespeichert. Leer lassen zum Behalten. Titan: Postfach-Passwort, nicht GoDaddy-Konto."
-                  : "Pflicht. Titan: Postfach-Passwort, nicht das GoDaddy-Konto-Passwort.",
-              },
-            ]}
-          />
+      <details
+        className="group rounded-xl border border-border bg-card"
+        open={mailSaved || undefined}
+      >
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:content-none [&::-webkit-details-marker]:hidden">
+          <div className="min-w-0">
+            <h2 className="text-2xl">Zentraler E-Mail-Versand</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Alle Vereine versenden darüber. Im Posteingang steht der Vereinsname als
+              Anzeigename, die Absender-Adresse bleibt diese zentrale Mail.
+            </p>
+          </div>
+          <span className="shrink-0 text-sm text-muted-foreground group-open:hidden">
+            Anzeigen
+          </span>
+          <span className="hidden shrink-0 text-sm text-muted-foreground group-open:inline">
+            Einklappen
+          </span>
+        </summary>
+        <div className="border-t border-border px-5 py-4">
+          <p className="text-sm text-muted-foreground">
+            Brevo und vereinseigene Mail-Schlüssel werden nicht mehr verwendet.
+          </p>
+          {mailSaved ? (
+            <p className="mt-3 text-sm text-primary">Mail-Einstellungen gespeichert.</p>
+          ) : null}
+          <div className="mt-4">
+            <PlatformForm
+              action={savePlatformMailAction}
+              submitLabel="Mail speichern"
+              checks={[
+                { name: "clearSmtp", label: "SMTP-Passwort löschen" },
+              ]}
+              fields={[
+                {
+                  name: "mailFrom",
+                  label: "Absender-Adresse",
+                  defaultValue: platformMail.mailFrom,
+                  hint: "z. B. info@wegaclub.com – der Vereinsname wird davor gesetzt",
+                },
+                {
+                  name: "smtpHost",
+                  label: "SMTP-Host",
+                  defaultValue: platformMail.smtpHost,
+                  hint: "Titan/GoDaddy: smtpout.secureserver.net",
+                },
+                {
+                  name: "smtpPort",
+                  label: "SMTP-Port",
+                  defaultValue: platformMail.smtpPort || "465",
+                  hint: "Titan/GoDaddy: 465",
+                },
+                {
+                  name: "smtpUser",
+                  label: "SMTP-Benutzer",
+                  defaultValue: platformMail.smtpUser,
+                  hint: "Volle Postfach-Adresse, z. B. info@wegaclub.com",
+                },
+                {
+                  name: "smtpPass",
+                  label: "SMTP-Passwort",
+                  type: "password",
+                  hint: platformMail.smtpPass
+                    ? "Gespeichert. Leer lassen zum Behalten. Titan: Postfach-Passwort, nicht GoDaddy-Konto."
+                    : "Pflicht. Titan: Postfach-Passwort, nicht das GoDaddy-Konto-Passwort.",
+                },
+              ]}
+            />
+          </div>
         </div>
-      </section>
+      </details>
 
       <ul className="grid gap-3">
         {clubs.map((club) => (
