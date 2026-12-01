@@ -2,14 +2,18 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
   addClubAdminAction,
-  resendClubAdminInviteAction,
   saveClubSettingsAction,
   saveSectionPaymentAction,
 } from "@/app/actions/platform";
+import {
+  PlatformClubAdmins,
+  type PlatformClubAdmin,
+} from "@/components/platform-club-admins";
 import { PlatformForm } from "@/components/platform-form";
 import { formatIban } from "@/lib/bank-transfer";
 import { decryptSecret } from "@/lib/club-secrets";
 import { getPlatformAdmin } from "@/lib/platform-auth";
+import { displayUserName } from "@/lib/profile";
 import { prisma } from "@/lib/prisma";
 import { clubPublicUrl, runWithClub } from "@/lib/tenant";
 
@@ -20,12 +24,24 @@ export default async function ClubSettingsPage({
   searchParams,
 }: {
   params: Promise<{ clubId: string }>;
-  searchParams: Promise<{ invite?: string; stripe?: string; m?: string; section?: string }>;
+  searchParams: Promise<{
+    invite?: string;
+    admin?: string;
+    stripe?: string;
+    m?: string;
+    section?: string;
+  }>;
 }) {
   const admin = await getPlatformAdmin();
   if (!admin) redirect("/vereine");
   const { clubId } = await params;
-  const { invite, stripe, m, section: stripeSectionId } = await searchParams;
+  const {
+    invite,
+    admin: adminNotice,
+    stripe,
+    m,
+    section: stripeSectionId,
+  } = await searchParams;
   const club = await prisma.club.findUnique({
     where: { id: clubId },
     include: {
@@ -40,20 +56,25 @@ export default async function ClubSettingsPage({
   if (!club || !club.settings) notFound();
   const settings = club.settings;
   const save = saveClubSettingsAction.bind(null, club.id);
-  const firstAdmin = await runWithClub(club.id, () =>
-    prisma.user.findFirst({
-      where: { role: "ADMIN", canLogin: true },
+  const clubAdmins = await runWithClub(club.id, () =>
+    prisma.user.findMany({
+      where: { role: "ADMIN" },
       orderBy: { createdAt: "asc" },
       select: {
+        id: true,
+        name: true,
         email: true,
         emailVerifiedAt: true,
         emailVerifyToken: true,
       },
     }),
   );
-  const invitePending = Boolean(
-    firstAdmin && (!firstAdmin.emailVerifiedAt || firstAdmin.emailVerifyToken),
-  );
+  const admins: PlatformClubAdmin[] = clubAdmins.map((entry) => ({
+    id: entry.id,
+    name: displayUserName(entry.name) || entry.email,
+    email: entry.email,
+    invitePending: !entry.emailVerifiedAt || Boolean(entry.emailVerifyToken),
+  }));
   const webhookUrl = `${clubPublicUrl(club.slug)}/api/stripe/webhook`;
   const stripeNotice =
     stripe === "zurueck"
@@ -80,8 +101,7 @@ export default async function ClubSettingsPage({
         </p>
         {invite === "sent" ? (
           <p className="mt-3 text-sm text-primary">
-            Einladungs-E-Mail wurde erneut gesendet
-            {firstAdmin?.email ? ` an ${firstAdmin.email}` : ""}.
+            Bestätigungs-E-Mail an den Haupt-Admin wurde gesendet.
           </p>
         ) : null}
         {invite === "error" ? (
@@ -90,42 +110,42 @@ export default async function ClubSettingsPage({
             unter Vereine prüfen und erneut versuchen.
           </p>
         ) : null}
+        {adminNotice === "saved" ? (
+          <p className="mt-3 text-sm text-primary">Haupt-Admin wurde gespeichert.</p>
+        ) : null}
+        {adminNotice === "deleted" ? (
+          <p className="mt-3 text-sm text-primary">Haupt-Admin wurde gelöscht.</p>
+        ) : null}
+        {adminNotice === "error" ? (
+          <p className="mt-3 text-sm text-destructive">
+            {m || "Haupt-Admin konnte nicht gelöscht werden."}
+          </p>
+        ) : null}
       </div>
 
       <section className="rounded-xl border border-border bg-card p-5">
-        <h2 className="text-2xl">Haupt-Admin</h2>
+        <h2 className="text-2xl">Haupt-Admins</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Neue Haupt-Admins erhalten denselben Bestätigungslink wie bei der normalen
-          Registrierung und setzen danach selbst Passwort und Stammdaten.
+          Als Superadmin können Sie Haupt-Admins bearbeiten und löschen. Neue Admins
+          erhalten denselben Bestätigungslink wie bei der normalen Registrierung.
         </p>
-        {invitePending && firstAdmin ? (
-          <div className="mt-4 rounded-lg border border-border bg-background p-4">
-            <p className="text-sm text-muted-foreground">
-              {firstAdmin.email} hat die Registrierung noch nicht abgeschlossen.
-            </p>
-            <form action={resendClubAdminInviteAction.bind(null, club.id)} className="mt-3">
-              <button
-                type="submit"
-                className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm text-primary-foreground"
-              >
-                Einladung erneut senden
-              </button>
-            </form>
+        <PlatformClubAdmins clubId={club.id} admins={admins} />
+        <div className="mt-6 border-t border-border pt-4">
+          <h3 className="text-lg">Haupt-Admin einladen</h3>
+          <div className="mt-3">
+            <PlatformForm
+              action={addClubAdminAction.bind(null, club.id)}
+              submitLabel="Haupt-Admin einladen"
+              fields={[
+                {
+                  name: "adminEmail",
+                  label: "E-Mail",
+                  type: "email",
+                  hint: "Bestätigungslink wie bei der Registrierung",
+                },
+              ]}
+            />
           </div>
-        ) : null}
-        <div className="mt-4">
-          <PlatformForm
-            action={addClubAdminAction.bind(null, club.id)}
-            submitLabel="Haupt-Admin einladen"
-            fields={[
-              {
-                name: "adminEmail",
-                label: "E-Mail",
-                type: "email",
-                hint: "Bestätigungslink wie bei der Registrierung",
-              },
-            ]}
-          />
         </div>
       </section>
 

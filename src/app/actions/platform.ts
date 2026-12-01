@@ -325,6 +325,228 @@ export async function addClubAdminAction(
   redirect(`/vereine/${clubId}?invite=sent`);
 }
 
+export async function updateClubAdminAction(
+  clubId: string,
+  userId: string,
+  _prev: PlatformState,
+  formData: FormData,
+): Promise<PlatformState> {
+  const actor = await requirePlatform();
+  if (!actor) return { error: "Bitte anmelden." };
+
+  const name = String(formData.get("name") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (name.length < 2) return { error: "Bitte einen Namen angeben." };
+  if (!email.includes("@") || email.length < 5) {
+    return { error: "Bitte eine gültige E-Mail angeben." };
+  }
+
+  const club = await prisma.club.findUnique({
+    where: { id: clubId },
+    select: { id: true, slug: true },
+  });
+  if (!club) return { error: "Verein nicht gefunden." };
+
+  const result = await runWithClub(club.id, async () => {
+    const user = await prisma.user.findFirst({
+      where: { id: userId, role: "ADMIN" },
+      select: { id: true, email: true, canLogin: true },
+    });
+    if (!user) return { error: "Haupt-Admin nicht gefunden." };
+
+    const emailChanged = user.email.trim().toLowerCase() !== email;
+    if (emailChanged) {
+      const taken = await prisma.user.findFirst({
+        where: {
+          email: { equals: email, mode: "insensitive" },
+          NOT: { id: userId },
+        },
+        select: { id: true },
+      });
+      if (taken) return { error: "Diese E-Mail ist in diesem Verein bereits vergeben." };
+    }
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        name,
+        email,
+        canLogin: true,
+        ...(emailChanged
+          ? {
+              emailVerifiedAt: null,
+              emailVerifyToken: null,
+              emailVerifyExpiresAt: null,
+            }
+          : {}),
+      },
+    });
+
+    if (emailChanged) {
+      const issued = await issueEmailVerification(userId, "/konto/familie", {
+        clubSlug: club.slug,
+      });
+      if (!issued.sent) {
+        return {
+          error:
+            issued.error ??
+            "Gespeichert, aber die Bestätigungs-E-Mail konnte nicht gesendet werden.",
+        };
+      }
+      return { ok: true as const, invited: true };
+    }
+
+    return { ok: true as const };
+  });
+
+  if ("error" in result && result.error) {
+    return { error: result.error };
+  }
+  if ("invited" in result && result.invited) {
+    redirect(`/vereine/${clubId}?invite=sent`);
+  }
+  redirect(`/vereine/${clubId}?admin=saved`);
+}
+
+export async function deleteClubAdminAction(clubId: string, userId: string) {
+  const actor = await requirePlatform();
+  if (!actor) redirect("/vereine");
+
+  const club = await prisma.club.findUnique({
+    where: { id: clubId },
+    select: { id: true },
+  });
+  if (!club) redirect("/vereine");
+
+  const result = await runWithClub(club.id, async () => {
+    const user = await prisma.user.findFirst({
+      where: { id: userId, role: "ADMIN" },
+      select: {
+        id: true,
+        _count: { select: { dependents: true } },
+      },
+    });
+    if (!user) return { error: "Haupt-Admin nicht gefunden." };
+
+    const adminCount = await prisma.user.count({ where: { role: "ADMIN" } });
+    if (adminCount <= 1) {
+      return {
+        error:
+          "Der letzte Haupt-Admin kann nicht gelöscht werden. Bitte zuerst einen weiteren einladen.",
+      };
+    }
+
+    if (user._count.dependents > 0) {
+      return {
+        error:
+          "Dieses Konto hat noch Familienmitglieder. Bitte zuerst die Angehörigen löschen.",
+      };
+    }
+
+    const pendingRefundCount = await prisma.pendingRefundTransfer.count({
+      where: { userId, status: "PENDING" },
+    });
+    if (pendingRefundCount > 0) {
+      return {
+        error:
+          "Es gibt noch offene Rücküberweisungen für diese Person.",
+      };
+    }
+
+    try {
+      const { hasStripeAccess } = await import("@/lib/stripe");
+      if (await hasStripeAccess()) {
+        const { isStripeSubscriptionGone, syncStripeRecurringToLocalAutoRenew } =
+          await import("@/lib/stripe-subscription-cancel");
+        const subscriptions = await prisma.subscription.findMany({
+          where: {
+            userId,
+            OR: [
+              { stripeSubscriptionId: { not: null } },
+              { stripeSessionId: { not: null } },
+            ],
+          },
+          select: {
+            id: true,
+            periodEnd: true,
+            stripeSubscriptionId: true,
+            stripeSessionId: true,
+          },
+        });
+        for (const subscription of subscriptions) {
+          try {
+            await syncStripeRecurringToLocalAutoRenew({
+              ...subscription,
+              autoRenew: false,
+            });
+          } catch (error) {
+            if (!isStripeSubscriptionGone(error)) throw error;
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Stripe beim Haupt-Admin-Löschen", userId, error);
+      return {
+        error:
+          "Laufende Kartenzahlungen konnten bei Stripe nicht beendet werden.",
+      };
+    }
+
+    await prisma.user.delete({ where: { id: userId } });
+    return { ok: true as const };
+  });
+
+  if ("error" in result && result.error) {
+    redirect(
+      `/vereine/${clubId}?admin=error&m=${encodeURIComponent(result.error)}`,
+    );
+  }
+  redirect(`/vereine/${clubId}?admin=deleted`);
+}
+
+export async function resendClubAdminInviteForUserAction(
+  clubId: string,
+  userId: string,
+) {
+  const actor = await requirePlatform();
+  if (!actor) redirect("/vereine");
+  const club = await prisma.club.findUnique({
+    where: { id: clubId },
+    select: { id: true, slug: true },
+  });
+  if (!club) redirect("/vereine");
+
+  const result = await runWithClub(club.id, async () => {
+    const admin = await prisma.user.findFirst({
+      where: { id: userId, role: "ADMIN", canLogin: true },
+      select: {
+        id: true,
+        emailVerifiedAt: true,
+        emailVerifyToken: true,
+      },
+    });
+    if (!admin) return { error: "Haupt-Admin nicht gefunden." };
+    if (admin.emailVerifiedAt && !admin.emailVerifyToken) {
+      return { error: "Die Registrierung ist bereits abgeschlossen." };
+    }
+    const issued = await issueEmailVerification(admin.id, "/konto/familie", {
+      clubSlug: club.slug,
+    });
+    if (!issued.sent) {
+      return {
+        error:
+          issued.error ?? "Bestätigungs-E-Mail konnte nicht gesendet werden.",
+      };
+    }
+    return { ok: true as const };
+  });
+
+  if ("error" in result) {
+    redirect(`/vereine/${clubId}?invite=error`);
+  }
+  redirect(`/vereine/${clubId}?invite=sent`);
+}
+
 export async function openClubAdminAction(clubId: string) {
   const actor = await requirePlatform();
   if (!actor) redirect("/vereine");
