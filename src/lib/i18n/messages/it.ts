@@ -1126,7 +1126,7 @@ export const it = {
       "Importi = carta + bonifico − rimborsi confermati. Il credito aperto resta nelle entrate. La somma dei tipi corrisponde alle entrate totali.",
     withoutMembershipTitle: "Senza tesseramento del club",
     withoutMembershipDesc:
-      "Dal 01.01.2027. Campi da tennis di ospiti e persone senza tesseramento valido, e corsi prenotati senza tesseramento. Questi importi sono già inclusi nelle entrate sopra.",
+      "Dal 02.12.2026. Campi da tennis di ospiti e persone senza tesseramento valido, e corsi prenotati senza tesseramento. Questi importi sono già inclusi nelle entrate sopra.",
     withoutMembershipEmpty: "Nessuna prenotazione di questo tipo nel periodo selezionato.",
     withoutMembershipHintOne: "1 prenotazione · carta e bonifico",
     withoutMembershipHintMany: "{n} prenotazioni · carta e bonifico",

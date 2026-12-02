@@ -1156,7 +1156,7 @@ export const de = {
       "Beträge = Kreditkarte + Überweisung − bestätigte Rückerstattungen. Offenes Guthaben bleibt in den Einnahmen. Summe der Arten entspricht den Einnahmen gesamt.",
     withoutMembershipTitle: "Ohne Vereinsmitgliedschaft",
     withoutMembershipDesc:
-      "Ab 01.01.2027. Tennisplätze von Gästen und Personen ohne gültige Vereinsmitgliedschaft, sowie Kurse, die ohne Mitgliedschaft gebucht wurden. Diese Beträge sind in den Einnahmen oben bereits enthalten.",
+      "Ab 02.12.2026. Tennisplätze von Gästen und Personen ohne gültige Vereinsmitgliedschaft, sowie Kurse, die ohne Mitgliedschaft gebucht wurden. Diese Beträge sind in den Einnahmen oben bereits enthalten.",
     withoutMembershipEmpty:
       "Keine solchen Buchungen im gewählten Zeitraum.",
     withoutMembershipHintOne: "1 Buchung · Karte und Überweisung",
@@ -1289,7 +1289,7 @@ export const de = {
       bannerAfter:
         "bezahlen. Ohne gültigen Mitgliedsbeitrag sind Kurse und die Tennis-Saisonkarte gesperrt.",
       completeFirst:
-        "Ohne Vereinsmitgliedschaft können Sie {nextLabel} nicht. Schließen Sie zuerst die Mitgliedschaft ab – danach ist die Buchung möglich.",
+        "Ohne Vereinsmitgliedschaft geht das noch nicht. Schließen Sie zuerst die Mitgliedschaft ab – danach können Sie {nextLabel}.",
     },
     courses: {
       titleRequired: "Bitte einen Titel angeben.",
