@@ -6,11 +6,11 @@ import {
   updateClubStampAction,
   type ClubLogoState,
 } from "@/app/actions/club-profile";
-import type { ClubBrand } from "@/lib/club-brand";
+import type { ClubBrand } from "@/lib/club-brand-shared";
 import {
   DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES,
   DEFAULT_PAYMENT_CONFIRMATION_TITLE,
-} from "@/lib/club-brand";
+} from "@/lib/club-brand-shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
