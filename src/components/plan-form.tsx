@@ -361,8 +361,8 @@ export function PlanForm({
           <p className="text-xs text-muted-foreground">
             Kalenderjahr = immer 1.1.–31.12.; „12 Monate ab Kauf“ = genau ein Jahr
             ab dem Bezahldatum (z. B. Kauf am 8.8. → gültig bis 8.8. im Folgejahr).
-            Fester Zeitraum = jedes Jahr dieselben Tage, unabhängig vom
-            Kalenderjahr (z. B. 1.7. bis 30.6.).
+            „Zeitraum auswählen“ = Beginn und Ende selbst festlegen, jedes Jahr
+            dieselben Tage (z. B. 1.7. bis 30.6.).
           </p>
           {replacedDailyInterval ? (
             <p className="text-xs text-destructive">
