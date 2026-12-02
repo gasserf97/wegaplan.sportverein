@@ -28,6 +28,7 @@ export const it = {
     adminSubscriptions: "Abbonamenti",
     adminAccounting: "Contabilità",
     adminMembers: "Membri",
+    adminClub: "Associazione",
     adminSections: "Sezioni",
     adminCourts: "Campi da tennis",
     adminFleet: "Parco veicoli",

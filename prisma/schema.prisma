@@ -697,3 +697,11 @@ model SeedMarker {
   key       String   @id
   createdAt DateTime @default(now())
 }
+
+/// Vereinsweite Angaben. Eine Zeile, id ist immer "club".
+model ClubProfile {
+  id            String   @id
+  /// Name des Präsidenten auf der Einzahlungsbestätigung.
+  presidentName String   @default("")
+  updatedAt     DateTime @updatedAt
+}

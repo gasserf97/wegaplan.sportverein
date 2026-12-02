@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import { ASC_CLUB, ASC_LAJEN } from "@/lib/brand";
+import { getPresidentName } from "@/lib/club-profile";
 import { readPublicAsset } from "@/lib/public-asset";
 
 export type CourseConfirmationLetterInput = {
@@ -130,6 +131,7 @@ export async function buildCoursePaymentConfirmationPdf(
 ) {
   const amount = formatEuroPlain(input.amountCents);
   const letterDate = formatLetterDate(input.paidAt);
+  const president = await getPresidentName();
   const recipientPostal = [input.postalCode, input.city]
     .filter(Boolean)
     .join(" ");
@@ -247,7 +249,7 @@ export async function buildCoursePaymentConfirmationPdf(
   drawCentered("EINZAHLUNGSBESTÄTIGUNG", bold, 14);
   y -= 28;
 
-  const body = `Der unterfertigte ${ASC_CLUB.president}, in seiner Eigenschaft als Präsident des ${ASC_CLUB.name}, mit Sitz in ${ASC_CLUB.postalCode} ${ASC_CLUB.city}, bestätigt dass ${input.memberName}, ${input.memberTaxId} an folgendem Programm des ${ASC_CLUB.name} teilgenommen hat:`;
+  const body = `Der unterfertigte ${president}, in seiner Eigenschaft als Präsident des ${ASC_CLUB.name}, mit Sitz in ${ASC_CLUB.postalCode} ${ASC_CLUB.city}, bestätigt dass ${input.memberName}, ${input.memberTaxId} an folgendem Programm des ${ASC_CLUB.name} teilgenommen hat:`;
   for (const line of wrapLines(body, regular, 11, CONTENT_WIDTH)) {
     page.drawText(winAnsi(line), {
       x: MARGIN,
@@ -292,6 +294,28 @@ export async function buildCoursePaymentConfirmationPdf(
     font: regular,
     color: dark,
   });
+
+  const signatureWidth = 220;
+  let signatureY = y;
+  page.drawText("Der Präsident", {
+    x: PAGE_WIDTH - MARGIN - bold.widthOfTextAtSize("Der Präsident", 11),
+    y: signatureY,
+    size: 11,
+    font: bold,
+    color: dark,
+  });
+  signatureY -= 16;
+  for (const line of wrapLines(president, bold, 12, signatureWidth)) {
+    const text = winAnsi(line);
+    page.drawText(text, {
+      x: PAGE_WIDTH - MARGIN - bold.widthOfTextAtSize(text, 12),
+      y: signatureY,
+      size: 12,
+      font: bold,
+      color: dark,
+    });
+    signatureY -= 16;
+  }
 
   if (stamp) {
     const maxWidth = 176;

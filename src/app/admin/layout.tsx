@@ -73,6 +73,9 @@ export default async function AdminLayout({
               <AdminNavLink href="/admin/tickets">
                 {t("nav.adminTickets")}
               </AdminNavLink>
+              <AdminNavLink href="/admin/verein">
+                {t("nav.adminClub")}
+              </AdminNavLink>
               <AdminNavLink href="/admin/sektionen">
                 {t("nav.adminSections")}
               </AdminNavLink>
