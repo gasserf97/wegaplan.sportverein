@@ -133,14 +133,7 @@ export async function getLoggedInHomePath(userId: string) {
   ) {
     return "/tennisplatz";
   }
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { role: true },
-  });
-  if (
-    user?.role !== "ADMIN" &&
-    !(await hasActiveClubMembershipNow(userId))
-  ) {
+  if (!(await hasActiveClubMembershipNow(userId))) {
     return "/abos";
   }
   return "/kurse";
@@ -148,7 +141,6 @@ export async function getLoggedInHomePath(userId: string) {
 
 export async function assertClubMembership(user: SessionUser) {
   if (!shouldShowMembershipNotices()) return { ok: true as const };
-  if (user.role === "ADMIN") return { ok: true as const };
   if (await hasActiveClubMembership(user.id)) return { ok: true as const };
 
   const href = await getMembershipCheckoutPath();

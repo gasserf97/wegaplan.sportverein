@@ -47,7 +47,7 @@ export async function validateCourseEnrollmentSelection(
   actorId: string,
   courseId: string,
   memberIds: string[],
-  actorIsAdmin: boolean,
+  _actorIsAdmin: boolean,
 ): Promise<
   | { error: string }
   | {
@@ -113,8 +113,7 @@ export async function validateCourseEnrollmentSelection(
     if (
       shouldShowMembershipNotices() &&
       !course.allowWithoutMembership &&
-      !(await hasActiveClubMembership(memberId)) &&
-      !actorIsAdmin
+      !(await hasActiveClubMembership(memberId))
     ) {
       return {
         error: `${person.name} braucht zuerst die Vereinsmitgliedschaft.`,
@@ -129,7 +128,7 @@ export async function validateWaitlistJoinSelection(
   actorId: string,
   courseId: string,
   memberIds: string[],
-  actorIsAdmin: boolean,
+  _actorIsAdmin: boolean,
 ): Promise<
   | { error: string }
   | {
@@ -209,8 +208,7 @@ export async function validateWaitlistJoinSelection(
     if (
       shouldShowMembershipNotices() &&
       !course.allowWithoutMembership &&
-      !(await hasActiveClubMembership(memberId)) &&
-      !actorIsAdmin
+      !(await hasActiveClubMembership(memberId))
     ) {
       return {
         error: `${person.name} braucht zuerst die Vereinsmitgliedschaft.`,

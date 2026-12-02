@@ -123,7 +123,7 @@ export default async function SubscriptionDetailPage({
         age: person.age,
         priceCents: quote.cents,
         bandLabel: "",
-        hasMembership: user?.role === "ADMIN" ? true : person.hasMembership,
+        hasMembership: person.hasMembership,
         alreadyHas: Boolean(existing),
         ineligibleReason:
           audienceMismatchReason(
@@ -165,9 +165,9 @@ export default async function SubscriptionDetailPage({
   const quote = resolvePlanPrice(plan, birthDate);
   const displayCents = user ? quote.cents : plan.priceCents;
   const membershipHref = await getMembershipCheckoutPath();
-  const selfHasMembership =
-    user?.role === "ADMIN" ||
-    (user ? await hasActiveClubMembership(user.id) : false);
+  const selfHasMembership = user
+    ? await hasActiveClubMembership(user.id)
+    : false;
   const creditBalanceCents = user
     ? await getSectionCreditBalance(user.id, plan.sectionId)
     : 0;

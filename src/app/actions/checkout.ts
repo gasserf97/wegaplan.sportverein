@@ -703,13 +703,11 @@ export async function startSubscriptionCheckoutAction(
     if (
       shouldShowMembershipNotices() &&
       plan.kind !== "MEMBERSHIP" &&
-      user.role !== "ADMIN"
+      !(await hasActiveClubMembership(memberId))
     ) {
-      if (!(await hasActiveClubMembership(memberId))) {
-        return {
-          error: `${person?.name ?? "Diese Person"} braucht zuerst die Vereinsmitgliedschaft.`,
-        };
-      }
+      return {
+        error: `${person?.name ?? "Diese Person"} braucht zuerst die Vereinsmitgliedschaft.`,
+      };
     }
 
     const result = await getOrCreateSubscription(memberId, planId, autoRenew);

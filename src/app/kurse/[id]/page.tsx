@@ -181,9 +181,7 @@ export default async function CourseDetailPage({
               : "Erwachsenenpreis"
             : t("courses.participationLabel"),
         hasMembership:
-          user?.role === "ADMIN" ||
-          course.allowWithoutMembership ||
-          person.hasMembership,
+          course.allowWithoutMembership || person.hasMembership,
         alreadyHas:
           existing?.status === "PAID" ||
           existing?.status === "WAITLISTED" ||
@@ -211,9 +209,9 @@ export default async function CourseDetailPage({
   );
   const allOwnIt = buyers.length > 0 && buyers.every((person) => person.alreadyHas);
   const membershipHref = await getMembershipCheckoutPath();
-  const userHasClubMembership =
-    user?.role === "ADMIN" ||
-    (user ? await hasActiveClubMembership(user.id) : false);
+  const userHasClubMembership = user
+    ? await hasActiveClubMembership(user.id)
+    : false;
   const membershipBlocksSelf =
     Boolean(user) && requireMembership && !userHasClubMembership;
   const creditBalanceCents = user
