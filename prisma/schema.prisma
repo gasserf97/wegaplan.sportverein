@@ -114,6 +114,7 @@ model User {
   tennisWhatsAppResponses TennisWhatsAppResponse[]
   clubEventsCreated     ClubEvent[]        @relation("ClubEventCreator")
   clubEventReads        ClubEventRead[]
+  checkedOffSubscriptions Subscription[]   @relation("SubscriptionCheckedOffBy")
 
   @@index([managedById])
   @@index([lastLoginAt])
@@ -533,10 +534,16 @@ model Subscription {
   purchasedById            String?
   membershipCardSentAt     DateTime?
   confirmationEmailSentAt  DateTime?
+  /// Admin hat das Mitglied auf der Anmeldeseite der Zusatzmitgliedschaft abgehakt.
+  checkedOffAt             DateTime?
+  checkedOffById           String?
+  /// periodEnd zum Zeitpunkt des Abhakens. Nach einer Verlängerung gilt der Haken nicht mehr.
+  checkedOffPeriodEnd      DateTime?
   createdAt                DateTime               @default(now())
   paidAt                   DateTime?
   user                     User                   @relation("SubscriptionHolder", fields: [userId], references: [id], onDelete: Cascade)
   purchasedBy              User?                  @relation("SubscriptionPayer", fields: [purchasedById], references: [id], onDelete: SetNull)
+  checkedOffBy             User?                  @relation("SubscriptionCheckedOffBy", fields: [checkedOffById], references: [id], onDelete: SetNull)
   plan                     SubscriptionPlan       @relation(fields: [planId], references: [id], onDelete: Cascade)
   payments                 SubscriptionPayment[]
 
@@ -546,6 +553,7 @@ model Subscription {
   @@index([purchasedById])
   @@index([paymentReference])
   @@index([bankTransferGroupId])
+  @@index([checkedOffById])
 }
 
 model SubscriptionPayment {

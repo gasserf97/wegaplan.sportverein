@@ -990,6 +990,9 @@ export const de = {
     planEnrollmentsPast: "Abgelaufene Anmeldungen ({n})",
     planEnrollmentsPastHint:
       "Diese Personen hatten die Mitgliedschaft, die Laufzeit ist vorbei.",
+    checkedOff: "Abgehakt",
+    checkedOffCount: "{done} von {total} abgehakt",
+    checkedOffDetail: "{date} · {name}",
     tableBookedBy: "Gebucht von",
     tableValidUntil: "Gültig bis",
     tableAutoRenew: "Verlängerung",
