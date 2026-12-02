@@ -14,7 +14,7 @@ import {
 import { shouldShowMembershipNotices } from "@/lib/membership-notices";
 import { prisma } from "@/lib/prisma";
 import { audienceMatchesAnyAge } from "@/lib/courses";
-import { intervalMeta, publiclyVisiblePlanWhere, sortPlansForCatalog } from "@/lib/subscriptions";
+import { intervalMeta, publiclyVisiblePlanWhere, seasonFromPlan, sortPlansForCatalog } from "@/lib/subscriptions";
 import {
   isAllSectionsSelected,
   matchesSectionFilter,
@@ -31,8 +31,12 @@ import { getServerI18n } from "@/lib/i18n";
 import type { TFunction } from "@/lib/i18n/types";
 import { cn } from "@/lib/utils";
 
-function intervalPerLabel(interval: SubscriptionInterval, t: TFunction): string {
-  return intervalMeta(interval, t).per;
+function intervalPerLabel(
+  interval: SubscriptionInterval,
+  t: TFunction,
+  season: Parameters<typeof seasonFromPlan>[0],
+): string {
+  return intervalMeta(interval, t, seasonFromPlan(season)).per;
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -133,7 +137,7 @@ export default async function SubscriptionsPage({
         <div className={cn("mt-10", catalogCardGridClass(plans.length))}>
           {plans.map((plan) => {
             const price = planCardDisplay(plan, birthDate);
-            const intervalHint = intervalPerLabel(plan.interval, t);
+            const intervalHint = intervalPerLabel(plan.interval, t, plan);
             const entry = planBadges.get(plan.id);
             return (
             <CourseCard

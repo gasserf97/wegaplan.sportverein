@@ -26,6 +26,7 @@ import { sectionListOrderBy } from "@/lib/section-order";
 import {
   currentAdminSubscriptionFilter,
   intervalMeta,
+  seasonFromPlan,
   sortPlansForCatalog,
 } from "@/lib/subscriptions";
 
@@ -210,7 +211,7 @@ export default async function AdminPlansPage({
                       ? t("admin.planKindMembership")
                       : t("admin.planKindAddon")}
                     {" · "}
-                    {intervalMeta(plan.interval, t).label}
+                    {intervalMeta(plan.interval, t, seasonFromPlan(plan)).label}
                     {" · "}
                     <Link
                       href={`/admin/abos/${plan.id}/anmeldungen`}

@@ -3,12 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PlanForm } from "@/components/plan-form";
 import { getManageableSectionsForCurrentUser } from "@/app/actions/courses";
-import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Neue Mitgliedschaft anlegen" };
 
 export default async function NewPlanPage() {
-  const user = await getCurrentUser();
   const sections = await getManageableSectionsForCurrentUser();
   if (sections.length === 0) {
     redirect("/admin/abos");
@@ -21,10 +19,7 @@ export default async function NewPlanPage() {
         Mitgliedschaften und Saisonkarten mit Preisplan für Erwachsene und
         Kinder. Das Alter kommt aus dem Geburtsdatum im Konto.
       </p>
-      <PlanForm
-        sections={sections}
-        allowTestIntervals={user?.role === "ADMIN"}
-      />
+      <PlanForm sections={sections} />
       <Link href="/admin/abos" className="mt-6 inline-block text-sm underline">
         Zurück zur Übersicht
       </Link>

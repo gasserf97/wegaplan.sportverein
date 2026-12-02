@@ -7,6 +7,7 @@ import { recordSubscriptionPayment } from "@/lib/subscription-payments";
 import {
   initialSubscriptionPeriod,
   isSubscriptionPeriodValid,
+  seasonFromPlan,
 } from "@/lib/subscriptions";
 
 async function ensureMembershipCardEmail(
@@ -124,7 +125,11 @@ export async function activateSubscription(
     return { ...reconciled, membershipCardSent: mail.sent };
   }
 
-  const computed = initialSubscriptionPeriod(subscription.plan.interval);
+  const computed = initialSubscriptionPeriod(
+    subscription.plan.interval,
+    new Date(),
+    seasonFromPlan(subscription.plan),
+  );
   const periodStart = extra?.periodStart ?? computed.periodStart;
   const periodEnd = extra?.periodEnd ?? computed.periodEnd;
 

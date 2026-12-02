@@ -443,6 +443,8 @@ enum SubscriptionInterval {
   YEARLY
   YEARLY_CALENDAR
   YEARLY_ROLLING
+  /// Jedes Jahr vom selben Tag/Monat bis zum selben Tag/Monat (z. B. 1.7.–30.6.).
+  YEARLY_SEASON
 }
 
 enum SubscriptionStatus {
@@ -479,6 +481,12 @@ model SubscriptionPlan {
   familyAdults     Int?
   familyChildren   Int?
   interval         SubscriptionInterval
+  /// Fester Zeitraum: Beginn, jedes Jahr (nur bei YEARLY_SEASON).
+  seasonStartMonth Int?
+  seasonStartDay   Int?
+  /// Fester Zeitraum: Ende, jedes Jahr. Liegt vor dem Beginn, gilt das Folgejahr.
+  seasonEndMonth   Int?
+  seasonEndDay     Int?
   kind             PlanKind              @default(ADDON)
   location         String                @default("ASC Lajen")
   published        Boolean               @default(true)

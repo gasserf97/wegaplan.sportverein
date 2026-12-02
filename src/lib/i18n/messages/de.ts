@@ -146,6 +146,8 @@ export const de = {
     perYear: "pro Jahr",
     perCalendarYear: "pro Kalenderjahr",
     perYearFromPurchase: "pro Jahr ab Kauf",
+    perSeason: "pro Zeitraum",
+    perSeasonRange: "pro Zeitraum ({range})",
     perDay: "pro Tag",
     perMinute: "pro Minute",
     clubName: "ASC Lajen",
@@ -462,6 +464,8 @@ export const de = {
     cancelling: "Wird beendet…",
     intervalMonthly: "monatlich",
     intervalYearlyCalendar: "jährlich (Kalenderjahr 1.1.–31.12.)",
+    intervalYearlySeason: "jährlich (fester Zeitraum)",
+    intervalYearlySeasonRange: "jährlich ({range})",
     intervalYearlyRolling: "jährlich (12 Monate ab Kauf)",
     intervalDaily: "täglich",
     intervalDailyLegacy: "täglich (veraltet)",
@@ -1012,7 +1016,7 @@ export const de = {
       "Unter diesem Alter gilt der Kinderpreis. Standard: 18 (also bis 17 Jahre). Leer lassen beim Kinderpreis, wenn es keinen eigenen Tarif geben soll.",
     subscriptionsFormInterval: "Mitgliedschaftsintervall",
     subscriptionsFormIntervalHint:
-      "Kalenderjahr = immer 1.1.–31.12.; „12 Monate ab Kauf“ = genau ein Jahr ab dem Bezahldatum (z. B. Kauf am 8.8. → gültig bis 8.8. im Folgejahr).",
+      "Kalenderjahr = immer 1.1.–31.12.; „12 Monate ab Kauf“ = genau ein Jahr ab dem Bezahldatum (z. B. Kauf am 8.8. → gültig bis 8.8. im Folgejahr). Fester Zeitraum = jedes Jahr dieselben Tage, unabhängig vom Kalenderjahr (z. B. 1.7. bis 30.6.).",
     subscriptionsFormKind: "Art",
     subscriptionsFormKindHint:
       "Vereinsmitgliedschaften schalten Kurse und Zusatzmitgliedschaften frei. Zusatzmitgliedschaften können nur mit gültiger Vereinsmitgliedschaft gekauft werden.",

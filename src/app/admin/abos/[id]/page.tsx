@@ -8,6 +8,13 @@ import { canManagePlan } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { normalizeInterval } from "@/lib/subscriptions";
 
+const FORM_INTERVALS = [
+  "MONTHLY",
+  "YEARLY_CALENDAR",
+  "YEARLY_ROLLING",
+  "YEARLY_SEASON",
+] as const;
+
 export const metadata: Metadata = { title: "Mitgliedschaft bearbeiten" };
 
 export default async function EditPlanPage({
@@ -30,6 +37,7 @@ export default async function EditPlanPage({
   if (sections.length === 0) notFound();
 
   const interval = normalizeInterval(plan.interval);
+  const formInterval = FORM_INTERVALS.find((value) => value === interval);
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6">
@@ -38,7 +46,7 @@ export default async function EditPlanPage({
       <PlanForm
         planId={plan.id}
         sections={sections}
-        allowTestIntervals={manager.role === "ADMIN"}
+        replacedDailyInterval={interval === "DAILY"}
         defaults={{
           title: plan.title,
           confirmationTitle: plan.confirmationTitle ?? "",
@@ -65,13 +73,15 @@ export default async function EditPlanPage({
               : (plan.familyPriceCents / 100).toFixed(2).replace(".", ","),
           familyAdults: plan.familyAdults ?? 2,
           familyChildren: plan.familyChildren ?? 1,
-          interval:
-            interval === "DAILY" ||
-            interval === "MONTHLY" ||
-            interval === "YEARLY_CALENDAR" ||
-            interval === "YEARLY_ROLLING"
-              ? interval
-              : "YEARLY_ROLLING",
+          interval: formInterval ?? "YEARLY_CALENDAR",
+          seasonStartDay:
+            plan.seasonStartDay != null ? String(plan.seasonStartDay) : "1",
+          seasonStartMonth:
+            plan.seasonStartMonth != null ? String(plan.seasonStartMonth) : "7",
+          seasonEndDay:
+            plan.seasonEndDay != null ? String(plan.seasonEndDay) : "30",
+          seasonEndMonth:
+            plan.seasonEndMonth != null ? String(plan.seasonEndMonth) : "6",
           kind: plan.kind,
           published: plan.published,
           autoRenewOffered: plan.autoRenewOffered,

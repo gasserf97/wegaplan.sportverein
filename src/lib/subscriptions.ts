@@ -1,6 +1,15 @@
 import type { PlanKind, Prisma, SubscriptionInterval } from "@/generated/prisma/client";
 import { formatDate, formatDateTime } from "@/lib/format";
 import type { TFunction } from "@/lib/i18n/types";
+import {
+  formatSeasonRange,
+  nextSeasonPeriod,
+  seasonPeriodFor,
+  type SeasonMonthDay,
+} from "@/lib/season-period";
+
+export type { SeasonMonthDay } from "@/lib/season-period";
+export { seasonFromPlan, formatSeasonRange } from "@/lib/season-period";
 
 /** Canonical club membership plan – always listed first in catalogs. */
 export const CLUB_MEMBERSHIP_PLAN_ID = "abo-mitgliedschaft";
@@ -27,6 +36,7 @@ const INTERVAL_STRIPE: Record<
   MONTHLY: "month",
   YEARLY_CALENDAR: null,
   YEARLY_ROLLING: "year",
+  YEARLY_SEASON: null,
   DAILY: "day",
   MINUTELY: null,
   YEARLY: "year",
@@ -37,37 +47,61 @@ export function normalizeInterval(
   interval: SubscriptionInterval,
 ): SubscriptionInterval {
   if (interval === "YEARLY") return "YEARLY_ROLLING";
-  // MINUTELY bleibt Spezialfall für lokale Test-Verlängerung; DAILY ist aktiv (Admin-Test).
+  // MINUTELY bleibt Spezialfall für lokale Test-Verlängerung. DAILY ist nur noch Altbestand.
   if (interval === "MINUTELY") return "MINUTELY";
   return interval;
 }
 
-function intervalLabel(interval: SubscriptionInterval, t: TFunction): string {
+function intervalLabel(
+  interval: SubscriptionInterval,
+  t: TFunction,
+  season?: SeasonMonthDay | null,
+): string {
   const kind = normalizeInterval(interval);
   if (kind === "DAILY") return t("subscriptions.intervalDaily");
   if (kind === "MINUTELY") return t("subscriptions.intervalMinutelyLegacy");
   if (kind === "MONTHLY") return t("subscriptions.intervalMonthly");
   if (kind === "YEARLY_CALENDAR") return t("subscriptions.intervalYearlyCalendar");
+  if (kind === "YEARLY_SEASON") {
+    return season
+      ? t("subscriptions.intervalYearlySeasonRange", {
+          range: formatSeasonRange(season),
+        })
+      : t("subscriptions.intervalYearlySeason");
+  }
   if (kind === "YEARLY_ROLLING") return t("subscriptions.intervalYearlyRolling");
   return t("subscriptions.intervalYearlyRolling");
 }
 
-function intervalPer(interval: SubscriptionInterval, t: TFunction): string {
+function intervalPer(
+  interval: SubscriptionInterval,
+  t: TFunction,
+  season?: SeasonMonthDay | null,
+): string {
   const kind = normalizeInterval(interval);
   if (kind === "DAILY") return t("common.perDay");
   if (kind === "MINUTELY") return t("common.perMinute");
   if (kind === "MONTHLY") return t("common.perMonth");
   if (kind === "YEARLY_CALENDAR") return t("common.perCalendarYear");
+  if (kind === "YEARLY_SEASON") {
+    return season
+      ? t("common.perSeasonRange", { range: formatSeasonRange(season) })
+      : t("common.perSeason");
+  }
   if (kind === "YEARLY_ROLLING") return t("common.perYearFromPurchase");
   return t("common.perYearFromPurchase");
 }
 
-export function intervalMeta(interval: SubscriptionInterval, t: TFunction) {
+export function intervalMeta(
+  interval: SubscriptionInterval,
+  t: TFunction,
+  season?: SeasonMonthDay | null,
+) {
   const normalized = normalizeInterval(interval);
   return {
     value: normalized,
-    label: intervalLabel(interval, t),
-    per: intervalPer(interval, t),
+    label: intervalLabel(interval, t, season),
+    per: intervalPer(interval, t, season),
     stripe: INTERVAL_STRIPE[interval] ?? INTERVAL_STRIPE[normalized],
   };
 }
@@ -113,32 +147,18 @@ export function publiclyVisiblePlanWhere(
   };
 }
 
-/** Öffentliche Intervalle im Abo-Formular. */
+/** Öffentliche Intervalle im Abo-Formular. DAILY ist entfernt. */
 export const SUBSCRIPTION_INTERVAL_VALUES = [
   "YEARLY_CALENDAR",
+  "YEARLY_SEASON",
   "YEARLY_ROLLING",
   "MONTHLY",
 ] as const satisfies readonly SubscriptionInterval[];
 
-/** Nur für Haupt-Admins sichtbar (Kurztests). */
-export const ADMIN_TEST_INTERVAL_VALUES = ["DAILY"] as const satisfies readonly SubscriptionInterval[];
-
-export function subscriptionIntervalOptions(
-  t: TFunction,
-  options?: { includeAdminTestIntervals?: boolean },
-) {
-  const values: SubscriptionInterval[] = [
-    ...SUBSCRIPTION_INTERVAL_VALUES,
-    ...(options?.includeAdminTestIntervals
-      ? ADMIN_TEST_INTERVAL_VALUES
-      : []),
-  ];
-  return values.map((value) => ({
+export function subscriptionIntervalOptions(t: TFunction) {
+  return SUBSCRIPTION_INTERVAL_VALUES.map((value) => ({
     value,
-    label:
-      value === "DAILY"
-        ? `${intervalMeta(value, t).label} (Test)`
-        : intervalMeta(value, t).label,
+    label: intervalMeta(value, t).label,
   }));
 }
 
@@ -158,10 +178,14 @@ export function nextCalendarYearPeriod(now = new Date()) {
 export function initialSubscriptionPeriod(
   interval: SubscriptionInterval,
   now = new Date(),
+  season?: SeasonMonthDay | null,
 ) {
   const kind = normalizeInterval(interval);
   if (kind === "YEARLY_CALENDAR") {
     return calendarYearBounds(now.getFullYear());
+  }
+  if (kind === "YEARLY_SEASON" && season) {
+    return seasonPeriodFor(now, season);
   }
 
   const periodStart = new Date(now);
@@ -176,12 +200,18 @@ export function renewSubscriptionPeriod(
   interval: SubscriptionInterval,
   currentPeriodEnd: Date | null | undefined,
   now = new Date(),
+  season?: SeasonMonthDay | null,
 ) {
   const kind = normalizeInterval(interval);
 
   if (kind === "YEARLY_CALENDAR") {
     const year = (currentPeriodEnd ?? now).getFullYear() + 1;
     return calendarYearBounds(year);
+  }
+
+  if (kind === "YEARLY_SEASON" && season) {
+    if (currentPeriodEnd) return nextSeasonPeriod(currentPeriodEnd, season);
+    return seasonPeriodFor(now, season);
   }
 
   const periodStart = currentPeriodEnd ? new Date(currentPeriodEnd) : new Date(now);

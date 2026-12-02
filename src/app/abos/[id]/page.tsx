@@ -22,7 +22,7 @@ import {
   resolvePlanPrice,
 } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
-import { currentlyValidSubscriptionFilter, intervalMeta, isPlanPubliclyVisible } from "@/lib/subscriptions";
+import { currentlyValidSubscriptionFilter, intervalMeta, isPlanPubliclyVisible, seasonFromPlan } from "@/lib/subscriptions";
 import { processDueAutoRenewals } from "@/lib/subscription-renewal";
 import { isSectionBankConfigured, isSectionStripeConfigured } from "@/lib/section-payments";
 import { getSectionCreditBalance } from "@/lib/section-credit";
@@ -31,12 +31,20 @@ import { audienceMismatchReason, formatCourseAudience } from "@/lib/courses";
 import { getServerI18n } from "@/lib/i18n";
 import type { TFunction } from "@/lib/i18n/types";
 
-function intervalPerLabel(interval: SubscriptionInterval, t: TFunction): string {
-  return intervalMeta(interval, t).per;
+function intervalPerLabel(
+  interval: SubscriptionInterval,
+  t: TFunction,
+  season: Parameters<typeof seasonFromPlan>[0],
+): string {
+  return intervalMeta(interval, t, seasonFromPlan(season)).per;
 }
 
-function intervalLabel(interval: SubscriptionInterval, t: TFunction): string {
-  return intervalMeta(interval, t).label;
+function intervalLabel(
+  interval: SubscriptionInterval,
+  t: TFunction,
+  season: Parameters<typeof seasonFromPlan>[0],
+): string {
+  return intervalMeta(interval, t, seasonFromPlan(season)).label;
 }
 
 export async function generateMetadata({
@@ -77,8 +85,8 @@ export default async function SubscriptionDetailPage({
     plan.audienceMaxAge,
     t,
   );
-  const perLabel = intervalPerLabel(plan.interval, t);
-  const renewLabel = intervalLabel(plan.interval, t);
+  const perLabel = intervalPerLabel(plan.interval, t, plan);
+  const renewLabel = intervalLabel(plan.interval, t, plan);
   const family = user ? await listFamily(user.id) : [];
   const isFamilyBundle = isFamilyBundlePlan(plan);
   const bundleComposition = isFamilyBundle ? familyBundleComposition(plan) : null;
@@ -224,6 +232,7 @@ export default async function SubscriptionDetailPage({
                 items={activeSubscriptions}
                 interval={plan.interval}
                 planKind={plan.kind}
+                season={seasonFromPlan(plan)}
               />
               {allOwnIt ? (
                 <p className="text-xs text-muted-foreground">

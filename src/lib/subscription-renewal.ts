@@ -18,6 +18,7 @@ import {
   intervalMeta,
   nextCalendarYearPeriod,
   renewSubscriptionPeriod,
+  seasonFromPlan,
 } from "@/lib/subscriptions";
 import {
   stopEndedStripeRecurring,
@@ -236,6 +237,10 @@ async function renewOnePeriod(
       interval: import("@/generated/prisma/client").SubscriptionInterval;
       kind: import("@/generated/prisma/client").PlanKind;
       sectionId: string | null;
+      seasonStartMonth?: number | null;
+      seasonStartDay?: number | null;
+      seasonEndMonth?: number | null;
+      seasonEndDay?: number | null;
     };
   },
   now: Date,
@@ -273,6 +278,7 @@ async function renewOnePeriod(
     subscription.plan.interval,
     subscription.periodEnd,
     now,
+    seasonFromPlan(subscription.plan),
   );
 
   const updated = await prisma.subscription.update({
