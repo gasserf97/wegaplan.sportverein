@@ -10,6 +10,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TaxIdField } from "@/components/tax-id-field";
+import {
+  FAMILY_SELF_SAVE_ABOS,
+  FAMILY_SELF_SAVE_FAMILY,
+} from "@/lib/family-self-save";
 import { splitPersonName } from "@/lib/profile";
 
 export type AccountAddress = {
@@ -459,9 +463,36 @@ export function EditFamilyMemberForm({
         </>
       ) : null}
       <div className="grid gap-2 sm:col-span-2">
-        <Button type="submit" className="w-full" disabled={pending}>
-          {pending ? "…" : "Speichern"}
-        </Button>
+        {isSelf && !showPasswordChange ? (
+          <>
+            <p className="text-sm font-medium">
+              Möchten Sie weitere Familienmitglieder anlegen?
+            </p>
+            <Button
+              type="submit"
+              name="afterSave"
+              value={FAMILY_SELF_SAVE_ABOS}
+              className="h-auto min-h-9 w-full whitespace-normal py-2"
+              disabled={pending}
+            >
+              {pending ? "…" : "Speichern ohne weitere Familienmitglieder"}
+            </Button>
+            <Button
+              type="submit"
+              name="afterSave"
+              value={FAMILY_SELF_SAVE_FAMILY}
+              variant="outline"
+              className="h-auto min-h-9 w-full whitespace-normal py-2"
+              disabled={pending}
+            >
+              {pending ? "…" : "Speichern und weitere Familienmitglieder anlegen"}
+            </Button>
+          </>
+        ) : (
+          <Button type="submit" className="w-full" disabled={pending}>
+            {pending ? "…" : "Speichern"}
+          </Button>
+        )}
         {state && "error" in state ? (
           <p className="text-sm text-destructive">{state.error}</p>
         ) : null}

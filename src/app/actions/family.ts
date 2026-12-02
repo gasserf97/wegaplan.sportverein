@@ -30,6 +30,7 @@ import {
   usernameCandidateFromEmail,
 } from "@/lib/username";
 import { prisma } from "@/lib/prisma";
+import { familySelfSaveRedirectPath } from "@/lib/family-self-save";
 import { requireCurrentClubId } from "@/lib/tenant";
 
 export type FamilyDraftFields = {
@@ -474,6 +475,12 @@ export async function updateFamilyMemberAction(
   }
 
   revalidateFamily();
+  if (isSelf) {
+    const next = familySelfSaveRedirectPath(
+      String(formData.get("afterSave") ?? ""),
+    );
+    if (next) redirect(next);
+  }
   return { ok: true, inviteSent: false };
 }
 
