@@ -21,7 +21,13 @@ const hiddenPrefixes = [
   "/zahlung",
 ];
 
-export function MobileTabBar({ isLoggedIn }: { isLoggedIn?: boolean }) {
+export function MobileTabBar({
+  isLoggedIn,
+  showTennis = true,
+}: {
+  isLoggedIn?: boolean;
+  showTennis?: boolean;
+}) {
   const pathname = usePathname();
   const { t } = useI18n();
 
@@ -89,7 +95,9 @@ export function MobileTabBar({ isLoggedIn }: { isLoggedIn?: boolean }) {
     return null;
   }
 
-  const tabs = isLoggedIn ? memberTabs : guestTabs;
+  const tabs = (isLoggedIn ? memberTabs : guestTabs).filter(
+    (tab) => showTennis || tab.href !== "/tennisplatz",
+  );
 
   return (
     <nav
@@ -99,7 +107,11 @@ export function MobileTabBar({ isLoggedIn }: { isLoggedIn?: boolean }) {
       <ul
         className={cn(
           "mx-auto grid max-w-lg",
-          isLoggedIn ? "grid-cols-4" : "grid-cols-5",
+          tabs.length === 5
+            ? "grid-cols-5"
+            : tabs.length === 4
+              ? "grid-cols-4"
+              : "grid-cols-3",
         )}
       >
         {tabs.map((tab) => {

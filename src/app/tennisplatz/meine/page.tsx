@@ -5,6 +5,7 @@ import { MyReservationsList } from "@/components/court-booking";
 import { getCurrentUser } from "@/lib/auth";
 import { getServerI18n } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getServerI18n();
@@ -13,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MyReservationsPage() {
   const { t } = await getServerI18n();
+  if (!(await hasAnyTennisCourt())) redirect("/kurse");
   const user = await getCurrentUser();
   if (!user) {
     redirect("/anmelden?next=/tennisplatz/meine");

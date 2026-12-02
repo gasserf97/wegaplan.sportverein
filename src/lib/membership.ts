@@ -2,6 +2,7 @@ import type { SessionUser } from "@/lib/auth";
 import { shouldShowMembershipNotices } from "@/lib/membership-notices";
 import { prisma } from "@/lib/prisma";
 import { isUserProfileComplete } from "@/lib/profile-gate";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 import {
   CLUB_MEMBERSHIP_PLAN_ID,
   currentlyValidSubscriptionFilter,
@@ -79,7 +80,12 @@ export async function courtBookingIsFree(userId: string) {
 /** Startziel für angemeldete Nutzer: zuerst Stammdaten, sonst Tennis/Kurse. */
 export async function getLoggedInHomePath(userId: string) {
   if (!(await isUserProfileComplete(userId))) return "/konto/familie";
-  if (await hasActiveTennisSeasonCardNow(userId)) return "/tennisplatz";
+  if (
+    (await hasAnyTennisCourt()) &&
+    (await hasActiveTennisSeasonCardNow(userId))
+  ) {
+    return "/tennisplatz";
+  }
   return "/kurse";
 }
 

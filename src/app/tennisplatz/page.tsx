@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CourtBookingCalendar } from "@/components/court-booking";
 import { CourtCheckoutCleanup } from "@/components/court-checkout-cleanup";
 import { TennisWhatsAppBanner } from "@/components/tennis-whatsapp-invite";
@@ -15,6 +16,7 @@ import { hasActiveTennisSeasonCard } from "@/lib/membership";
 import { canBookLongTennisSlots } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { expireStalePendingCourtReservations } from "@/app/actions/court-checkout";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 import { tennisWhatsAppInviteDismissed } from "@/lib/tennis-whatsapp-status";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,6 +30,7 @@ export default async function TennisCourtPage({
   searchParams: Promise<{ tag?: string }>;
 }) {
   const { t } = await getServerI18n();
+  if (!(await hasAnyTennisCourt())) redirect("/kurse");
   const { tag } = await searchParams;
   const day = parseDateParam(tag);
   const dayIso = toDateParam(day);

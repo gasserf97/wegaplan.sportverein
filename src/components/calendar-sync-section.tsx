@@ -65,6 +65,7 @@ export function CalendarSyncSection({
   courses,
   childCourses,
   hasChild,
+  showTennis = true,
   httpsUrl,
   webcalUrl,
   googleUrl,
@@ -74,6 +75,7 @@ export function CalendarSyncSection({
   courses: boolean;
   childCourses: boolean;
   hasChild: boolean;
+  showTennis?: boolean;
   httpsUrl: string | null;
   webcalUrl: string | null;
   googleUrl: string | null;
@@ -233,16 +235,18 @@ export function CalendarSyncSection({
         {on ? (
           <div className="mt-4 grid gap-2">
             <p className="text-sm text-muted-foreground">{t("account.calendarChoicesHint")}</p>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="size-4 accent-primary"
-                checked={tennisOn}
-                disabled={pending}
-                onChange={(event) => toggleChoice("tennis", event.target.checked)}
-              />
-              {t("account.calendarChoiceTennis")}
-            </label>
+            {showTennis ? (
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={tennisOn}
+                  disabled={pending}
+                  onChange={(event) => toggleChoice("tennis", event.target.checked)}
+                />
+                {t("account.calendarChoiceTennis")}
+              </label>
+            ) : null}
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"

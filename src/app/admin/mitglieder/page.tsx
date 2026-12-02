@@ -17,6 +17,7 @@ import { parseClientChannel } from "@/lib/client-channel";
 import { prisma } from "@/lib/prisma";
 import { sectionListOrderBy } from "@/lib/section-order";
 import { currentlyValidSubscriptionFilter } from "@/lib/subscriptions";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 
 export const metadata: Metadata = { title: "Mitgliederverwaltung" };
 
@@ -36,7 +37,7 @@ export default async function MembersAdminPage() {
   const canEdit = await canAccessStaffAdmin(manager);
 
   const now = new Date();
-  const [users, sections] = await Promise.all([
+  const [users, sections, showTennisMembership] = await Promise.all([
     prisma.user.findMany({
       orderBy: { name: "asc" },
       include: {
@@ -56,6 +57,7 @@ export default async function MembersAdminPage() {
       },
     }),
     prisma.section.findMany({ orderBy: sectionListOrderBy }),
+    hasAnyTennisCourt(),
   ]);
 
   const members: StaffMember[] = users.map((user) => ({
@@ -106,7 +108,9 @@ export default async function MembersAdminPage() {
           <h1 className="text-4xl text-primary">Mitgliederverwaltung</h1>
           <p className="mt-2 text-muted-foreground">
             {canEdit
-              ? "Alle registrierten Personen. Haupt-Administratoren und Sektions-Admins vergeben Sie hier. Mit „Simulieren“ sehen Sie die App aus Sicht einer Person. Sportverein- und Tennismitgliedschaft kommen aus den aktiven Mitgliedschaften."
+              ? showTennisMembership
+                ? "Alle registrierten Personen. Haupt-Administratoren und Sektions-Admins vergeben Sie hier. Mit „Simulieren“ sehen Sie die App aus Sicht einer Person. Sportverein- und Tennismitgliedschaft kommen aus den aktiven Mitgliedschaften."
+                : "Alle registrierten Personen. Haupt-Administratoren und Sektions-Admins vergeben Sie hier. Mit „Simulieren“ sehen Sie die App aus Sicht einer Person. Die Sportvereinsmitgliedschaft kommt aus den aktiven Mitgliedschaften."
               : "Alle registrierten Personen (nur Ansicht). Bearbeiten, Rechte vergeben und Löschen sind dem Haupt-Admin vorbehalten."}
           </p>
         </div>
@@ -152,6 +156,7 @@ export default async function MembersAdminPage() {
             currentAdminId={manager.id}
             currentAdminAddress={adminAddress}
             readOnly={!canEdit}
+            showTennisMembership={showTennisMembership}
           />
         </>
       )}

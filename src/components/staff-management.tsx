@@ -252,6 +252,7 @@ export function StaffManagement({
   currentAdminId,
   currentAdminAddress,
   readOnly = false,
+  showTennisMembership = true,
 }: {
   members: StaffMember[];
   sections: SectionOption[];
@@ -262,6 +263,8 @@ export function StaffManagement({
     city: string;
   } | null;
   readOnly?: boolean;
+  /** Tennismitglied-Filter und Spalte, nur wenn ein Tennisplatz angelegt ist. */
+  showTennisMembership?: boolean;
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -270,7 +273,11 @@ export function StaffManagement({
   const [sortKey, setSortKey] = useState<SortKey>("name");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const showClientChannel = !readOnly;
-  const columnCount = 9 + (readOnly ? 0 : 1) + (showClientChannel ? 1 : 0);
+  const columnCount =
+    9 +
+    (readOnly ? 0 : 1) +
+    (showClientChannel ? 1 : 0) -
+    (showTennisMembership ? 0 : 1);
   const adminCount = useMemo(
     () => members.filter((member) => member.role === "ADMIN").length,
     [members],
@@ -289,7 +296,9 @@ export function StaffManagement({
     const filtered = members.filter((member) => {
       if (!memberMatchesQuery(member, query)) return false;
       if (filterClub && !member.hasClubMembership) return false;
-      if (filterTennis && !member.hasTennisMembership) return false;
+      if (showTennisMembership && filterTennis && !member.hasTennisMembership) {
+        return false;
+      }
       return true;
     });
     const sorted = [...filtered].sort((a, b) => {
@@ -297,7 +306,16 @@ export function StaffManagement({
       return sortDir === "asc" ? result : -result;
     });
     return sorted;
-  }, [members, query, filterClub, filterTennis, sortKey, sortDir, sections]);
+  }, [
+    members,
+    query,
+    filterClub,
+    filterTennis,
+    showTennisMembership,
+    sortKey,
+    sortDir,
+    sections,
+  ]);
 
   return (
     <div className="mt-6 space-y-4">
@@ -323,15 +341,17 @@ export function StaffManagement({
             />
             Sportvereinsmitglied
           </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={filterTennis}
-              onChange={(event) => setFilterTennis(event.target.checked)}
-              className="size-4 accent-primary"
-            />
-            Tennismitglied
-          </label>
+          {showTennisMembership ? (
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={filterTennis}
+                onChange={(event) => setFilterTennis(event.target.checked)}
+                className="size-4 accent-primary"
+              />
+              Tennismitglied
+            </label>
+          ) : null}
           <span className="text-muted-foreground">
             {filteredMembers.length} von {members.length} Personen
           </span>
@@ -405,14 +425,16 @@ export function StaffManagement({
                 onSort={handleSort}
                 className="text-center"
               />
-              <SortableHead
-                label="Tennis"
-                column="tennis"
-                activeKey={sortKey}
-                direction={sortDir}
-                onSort={handleSort}
-                className="text-center"
-              />
+              {showTennisMembership ? (
+                <SortableHead
+                  label="Tennis"
+                  column="tennis"
+                  activeKey={sortKey}
+                  direction={sortDir}
+                  onSort={handleSort}
+                  className="text-center"
+                />
+              ) : null}
               <SortableHead
                 label="Fuhrpark"
                 column="fleet"
@@ -506,9 +528,11 @@ export function StaffManagement({
                   <TableCell className="text-center">
                     <MembershipBadge active={member.hasClubMembership} />
                   </TableCell>
-                  <TableCell className="text-center">
-                    <MembershipBadge active={member.hasTennisMembership} />
-                  </TableCell>
+                  {showTennisMembership ? (
+                    <TableCell className="text-center">
+                      <MembershipBadge active={member.hasTennisMembership} />
+                    </TableCell>
+                  ) : null}
                   <TableCell className="text-center">
                     {readOnly ? (
                       member.canBookDevices || member.role === "ADMIN"
