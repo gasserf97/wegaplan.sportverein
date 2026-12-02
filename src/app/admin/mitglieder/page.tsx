@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AdminBulkGrantPanel } from "@/components/admin-bulk-grant";
 import {
   StaffManagement,
   type StaffMember,
@@ -38,48 +37,28 @@ export default async function MembersAdminPage() {
   const canEdit = await canAccessStaffAdmin(manager);
 
   const now = new Date();
-  const [users, sections, showTennisMembership, courses, plans] =
-    await Promise.all([
-      prisma.user.findMany({
-        orderBy: { name: "asc" },
-        include: {
-          sectionAdminOf: { select: { sectionId: true } },
-          _count: { select: { dependents: true } },
-          subscriptions: {
-            where: currentlyValidSubscriptionFilter(now),
-            select: {
-              plan: {
-                select: {
-                  kind: true,
-                  section: { select: { name: true } },
-                },
+  const [users, sections, showTennisMembership] = await Promise.all([
+    prisma.user.findMany({
+      orderBy: { name: "asc" },
+      include: {
+        sectionAdminOf: { select: { sectionId: true } },
+        _count: { select: { dependents: true } },
+        subscriptions: {
+          where: currentlyValidSubscriptionFilter(now),
+          select: {
+            plan: {
+              select: {
+                kind: true,
+                section: { select: { name: true } },
               },
             },
           },
         },
-      }),
-      prisma.section.findMany({ orderBy: sectionListOrderBy }),
-      hasAnyTennisCourt(),
-      canEdit
-        ? prisma.course.findMany({
-            where: { published: true },
-            orderBy: { title: "asc" },
-            select: { id: true, title: true, sectionId: true },
-          })
-        : Promise.resolve([]),
-      canEdit
-        ? prisma.subscriptionPlan.findMany({
-            where: { published: true },
-            orderBy: [{ kind: "asc" }, { title: "asc" }],
-            select: {
-              id: true,
-              title: true,
-              sectionId: true,
-              kind: true,
-            },
-          })
-        : Promise.resolve([]),
-    ]);
+      },
+    }),
+    prisma.section.findMany({ orderBy: sectionListOrderBy }),
+    hasAnyTennisCourt(),
+  ]);
 
   const members: StaffMember[] = users.map((user) => ({
     id: user.id,
@@ -168,43 +147,13 @@ export default async function MembersAdminPage() {
               Sektionen verwalten. Unter <strong>Fuhrpark</strong> vergeben Sie
               das Recht zur Fahrzeugreservierung. Löschen entfernt die Person
               unwiderruflich; bei einem Familienkonto zuerst die Angehörigen
-              löschen.
+              löschen. Kostenlose Kurs- und Mitgliedschaftszuweisungen liegen
+              unter{" "}
+              <Link href="/admin/kostenlos-zuweisen" className="underline">
+                Kostenlos zuweisen
+              </Link>
+              .
             </p>
-          ) : null}
-          {canEdit ? (
-            <AdminBulkGrantPanel
-              members={members.map((member) => ({
-                id: member.id,
-                name: member.name || member.username,
-              }))}
-              sections={sections.map((section) => ({
-                id: section.id,
-                name: section.name,
-              }))}
-              courses={courses.flatMap((course) =>
-                course.sectionId
-                  ? [
-                      {
-                        id: course.id,
-                        title: course.title,
-                        sectionId: course.sectionId,
-                      },
-                    ]
-                  : [],
-              )}
-              plans={plans.flatMap((plan) =>
-                plan.sectionId
-                  ? [
-                      {
-                        id: plan.id,
-                        title: plan.title,
-                        sectionId: plan.sectionId,
-                        kind: plan.kind,
-                      },
-                    ]
-                  : [],
-              )}
-            />
           ) : null}
           <StaffManagement
             members={members}

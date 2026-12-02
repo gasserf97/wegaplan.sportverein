@@ -66,6 +66,11 @@ export default async function AdminLayout({
             </AdminNavLink>
           ) : null}
           {staffAdmin ? (
+            <AdminNavLink href="/admin/kostenlos-zuweisen">
+              {t("nav.adminBulkGrant")}
+            </AdminNavLink>
+          ) : null}
+          {staffAdmin ? (
             <>
               <AdminNavLink href="/admin/events">
                 {t("nav.adminEvents")}

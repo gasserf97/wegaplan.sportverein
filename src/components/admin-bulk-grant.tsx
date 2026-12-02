@@ -100,17 +100,6 @@ export function AdminBulkGrantPanel({
       action={formAction}
       className="mt-6 space-y-4 rounded-2xl border border-border bg-card p-5"
     >
-      <div>
-        <h2 className="text-lg font-medium text-primary">
-          Kostenlos zuweisen
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Sektion wählen, Personen markieren und einen Kurs oder eine
-          Mitgliedschaft zuweisen. Die Personen werden für den aktuellen
-          Zeitraum ohne Zahlung eingetragen.
-        </p>
-      </div>
-
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="grid gap-1.5">
           <Label htmlFor="bulk-section">Sektion</Label>

@@ -189,6 +189,7 @@ export async function adminBulkFreeGrantAction(
   }
 
   revalidatePath("/admin/mitglieder");
+  revalidatePath("/admin/kostenlos-zuweisen");
   revalidatePath("/konto");
 
   if (added === 0 && errors.length > 0 && skipped === 0) {

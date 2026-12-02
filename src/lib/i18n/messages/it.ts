@@ -30,6 +30,7 @@ export const it = {
     adminSubscriptions: "Abbonamenti",
     adminAccounting: "Contabilità",
     adminMembers: "Membri",
+    adminBulkGrant: "Assegnazione gratuita",
     adminClub: "Associazione",
     adminSections: "Sezioni",
     adminCourts: "Campi da tennis",
