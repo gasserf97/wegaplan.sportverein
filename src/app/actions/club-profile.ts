@@ -144,10 +144,19 @@ const BRAND_LIMITS = {
   vatId: 20,
   legalForm: 120,
   tennisClubName: 120,
+  paymentConfirmationTitle: 120,
+  paymentConfirmationTaxNotice: 2000,
+  paymentConfirmationLegalNotes: 2000,
 } as const;
 
 function brandText(formData: FormData, name: keyof typeof BRAND_LIMITS) {
-  return String(formData.get(name) ?? "").trim().slice(0, BRAND_LIMITS[name]);
+  const raw = String(formData.get(name) ?? "");
+  const value =
+    name === "paymentConfirmationLegalNotes" ||
+    name === "paymentConfirmationTaxNotice"
+      ? raw.replace(/\r\n/g, "\n").trim()
+      : raw.trim();
+  return value.slice(0, BRAND_LIMITS[name]);
 }
 
 function brandColor(formData: FormData, name: string) {
@@ -187,6 +196,15 @@ export async function updateClubBrandAction(
     vatId: brandText(formData, "vatId"),
     legalForm: brandText(formData, "legalForm"),
     tennisClubName: brandText(formData, "tennisClubName"),
+    paymentConfirmationTitle: brandText(formData, "paymentConfirmationTitle"),
+    paymentConfirmationTaxNotice: brandText(
+      formData,
+      "paymentConfirmationTaxNotice",
+    ),
+    paymentConfirmationLegalNotes: brandText(
+      formData,
+      "paymentConfirmationLegalNotes",
+    ),
     colorPrimary,
     colorCardStart,
     colorCardMid,

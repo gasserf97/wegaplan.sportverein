@@ -20,8 +20,9 @@ export default async function ClubAdminPage() {
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
       <h1 className="text-4xl text-primary">Vereinverwaltung</h1>
       <p className="mt-2 text-muted-foreground">
-        Logo, Stempel, Adresse und Farben gelten für den ganzen Verein. Der
-        Präsidentenname erscheint auf Schreiben an Mitglieder.
+        Logo, Stempel, Adresse, Farben und Texte der Einzahlungsbestätigung
+        gelten für den ganzen Verein. Der Präsidentenname erscheint auf
+        Schreiben an Mitglieder.
       </p>
 
       <div className="mt-8 rounded-2xl bg-card p-6 ring-1 ring-foreground/10">

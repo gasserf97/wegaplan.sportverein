@@ -21,6 +21,15 @@ export type ClubBrand = {
   vatId: string;
   legalForm: string;
   tennisClubName: string;
+  /** Leer = Standardüberschrift „Einzahlungsbestätigung“. */
+  paymentConfirmationTitle: string;
+  /** Optionaler Steuerhinweis auf der Einzahlungsbestätigung. */
+  paymentConfirmationTaxNotice: string;
+  /**
+   * Fußnoten der Einzahlungsbestätigung (eine je Zeile).
+   * Leer = Standard-MwSt./Stempelsteuer-Hinweise.
+   */
+  paymentConfirmationLegalNotes: string;
   colorPrimary: string;
   colorCardStart: string;
   colorCardMid: string;
@@ -42,6 +51,9 @@ type BrandSettings = {
   vatId: string;
   legalForm: string;
   tennisClubName: string;
+  paymentConfirmationTitle: string;
+  paymentConfirmationTaxNotice: string;
+  paymentConfirmationLegalNotes: string;
   colorPrimary: string;
   colorCardStart: string;
   colorCardMid: string;
@@ -49,6 +61,14 @@ type BrandSettings = {
   logoStorageKey: string;
   stampStorageKey: string;
 };
+
+/** Standard-Fußnoten, wenn der Verein keine eigenen hinterlegt. */
+export const DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES = [
+  "Nicht Mehrwertsteuerpflichtig im Sinne des Artikel 4, DPR. Nr. 633/1972.",
+  "Nicht Stempelsteuerpflichtig gemäß Tabelle im Anhang des DPR 642/1972, Art 7 letzter A",
+] as const;
+
+export const DEFAULT_PAYMENT_CONFIRMATION_TITLE = "Einzahlungsbestätigung";
 
 function stored(value: string | null | undefined) {
   return value?.trim() ?? "";
@@ -90,6 +110,13 @@ export function resolveClubBrand(
     vatId: text(settings?.vatId, historic?.vatId ?? ""),
     legalForm: stored(settings?.legalForm),
     tennisClubName: text(settings?.tennisClubName, historic?.tennisClubName ?? name),
+    paymentConfirmationTitle: stored(settings?.paymentConfirmationTitle),
+    paymentConfirmationTaxNotice: stored(
+      settings?.paymentConfirmationTaxNotice,
+    ),
+    paymentConfirmationLegalNotes: stored(
+      settings?.paymentConfirmationLegalNotes,
+    ),
     colorPrimary: color(settings?.colorPrimary, ASC_LAJEN.red),
     colorCardStart: color(settings?.colorCardStart, ASC_LAJEN.red),
     colorCardMid: color(settings?.colorCardMid, ASC_LAJEN.navy),
@@ -97,6 +124,20 @@ export function resolveClubBrand(
     logoUrl: clubLogoUrl(settings),
     stampUrl: clubStampUrl(settings),
   };
+}
+
+export function paymentConfirmationTitle(brand: ClubBrand) {
+  return brand.paymentConfirmationTitle || DEFAULT_PAYMENT_CONFIRMATION_TITLE;
+}
+
+export function paymentConfirmationLegalNotes(brand: ClubBrand) {
+  const lines = brand.paymentConfirmationLegalNotes
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return lines.length > 0
+    ? lines
+    : [...DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES];
 }
 
 export function clubBrandAddressLine(brand: ClubBrand) {

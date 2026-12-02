@@ -4,6 +4,8 @@ import {
   clubBrandEmailSignatureHtml,
   clubBrandEmailSignatureText,
   getClubBrand,
+  paymentConfirmationLegalNotes,
+  paymentConfirmationTitle,
 } from "@/lib/club-brand";
 import { getPresidentName } from "@/lib/club-profile";
 import { readPublicAsset } from "@/lib/public-asset";
@@ -142,10 +144,11 @@ export async function buildCoursePaymentConfirmationPdf(
     .join(" ");
 
   const brand = await getClubBrand();
+  const letterTitle = paymentConfirmationTitle(brand);
   const pdf = await PDFDocument.create();
-  pdf.setTitle(`Einzahlungsbestätigung ${input.courseTitle}`);
+  pdf.setTitle(`${letterTitle} ${input.courseTitle}`);
   pdf.setAuthor(brand.name);
-  pdf.setSubject("Einzahlungsbestätigung");
+  pdf.setSubject(letterTitle);
   pdf.setCreator(brand.name);
   pdf.setProducer(brand.name);
   pdf.setLanguage("de-IT");
@@ -262,7 +265,7 @@ export async function buildCoursePaymentConfirmationPdf(
   }
 
   y -= 22;
-  drawCentered("EINZAHLUNGSBESTÄTIGUNG", bold, 14);
+  drawCentered(letterTitle.toUpperCase(), bold, 14);
   y -= 28;
 
   const seat = [brand.postalCode, brand.city].filter(Boolean).join(" ");
@@ -307,6 +310,21 @@ export async function buildCoursePaymentConfirmationPdf(
       color: dark,
     });
     y -= 16;
+  }
+
+  const taxNotice = brand.paymentConfirmationTaxNotice.trim();
+  if (taxNotice) {
+    y -= 12;
+    for (const line of wrapLines(taxNotice, regular, 10, CONTENT_WIDTH)) {
+      page.drawText(winAnsi(line), {
+        x: MARGIN,
+        y,
+        size: 10,
+        font: regular,
+        color: dark,
+      });
+      y -= 14;
+    }
   }
 
   y -= 18;
@@ -358,10 +376,7 @@ export async function buildCoursePaymentConfirmationPdf(
     });
   }
 
-  const footnotes = [
-    "Nicht Mehrwertsteuerpflichtig im Sinne des Artikel 4, DPR. Nr. 633/1972.",
-    "Nicht Stempelsteuerpflichtig gemäß Tabelle im Anhang des DPR 642/1972, Art 7 letzter A",
-  ];
+  const footnotes = paymentConfirmationLegalNotes(brand);
   let footnoteY = MARGIN + 28;
   for (const note of footnotes.reverse()) {
     for (const line of wrapLines(note, regular, 8, CONTENT_WIDTH).reverse()) {

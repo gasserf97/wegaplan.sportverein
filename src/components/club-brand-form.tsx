@@ -7,9 +7,14 @@ import {
   type ClubLogoState,
 } from "@/app/actions/club-profile";
 import type { ClubBrand } from "@/lib/club-brand";
+import {
+  DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES,
+  DEFAULT_PAYMENT_CONFIRMATION_TITLE,
+} from "@/lib/club-brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 function SavedNote({ state }: { state: ClubLogoState }) {
   if (state && "error" in state) {
@@ -168,6 +173,49 @@ export function ClubBrandForm({ brand }: { brand: ClubBrand }) {
           defaultValue={brand.tennisClubName}
         />
       </div>
+      <div className="grid gap-3">
+        <p className="text-sm font-medium">Einzahlungsbestätigung</p>
+        <p className="text-xs text-muted-foreground">
+          Layout und Betragszeilen bleiben gleich. Hier nur Überschrift,
+          optionaler Steuerhinweis und Fußnoten pro Verein.
+        </p>
+        <Field
+          name="paymentConfirmationTitle"
+          label="Überschrift"
+          defaultValue={brand.paymentConfirmationTitle}
+          placeholder={DEFAULT_PAYMENT_CONFIRMATION_TITLE}
+        />
+        <div className="grid gap-1.5">
+          <Label htmlFor="paymentConfirmationTaxNotice">
+            Steuerhinweis (optional)
+          </Label>
+          <Textarea
+            id="paymentConfirmationTaxNotice"
+            name="paymentConfirmationTaxNotice"
+            defaultValue={brand.paymentConfirmationTaxNotice}
+            rows={4}
+            placeholder="z. B. Gemäß Artikel 15, Absatz i-quinquies, DPR 917/1986 …"
+          />
+          <p className="text-xs text-muted-foreground">
+            Leer lassen, wenn kein Absetzungs-Hinweis auf dem PDF stehen soll.
+          </p>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="paymentConfirmationLegalNotes">
+            Fußnoten (eine je Zeile)
+          </Label>
+          <Textarea
+            id="paymentConfirmationLegalNotes"
+            name="paymentConfirmationLegalNotes"
+            defaultValue={brand.paymentConfirmationLegalNotes}
+            rows={4}
+            placeholder={DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES.join("\n")}
+          />
+          <p className="text-xs text-muted-foreground">
+            Leer = Standardtexte zu MwSt. und Stempelsteuer.
+          </p>
+        </div>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <ColorField name="colorPrimary" label="Primärfarbe der App" defaultValue={brand.colorPrimary} />
         <ColorField name="colorCardStart" label="Karte, Anfang" defaultValue={brand.colorCardStart} />
@@ -193,15 +241,22 @@ function Field({
   name,
   label,
   defaultValue,
+  placeholder,
 }: {
   name: string;
   label: string;
   defaultValue: string;
+  placeholder?: string;
 }) {
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} defaultValue={defaultValue} />
+      <Input
+        id={name}
+        name={name}
+        defaultValue={defaultValue}
+        placeholder={placeholder}
+      />
     </div>
   );
 }

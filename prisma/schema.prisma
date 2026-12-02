@@ -877,6 +877,12 @@ model ClubSettings {
   vatId                     String    @default("")
   legalForm                 String    @default("")
   tennisClubName            String    @default("")
+  /// Überschrift der Einzahlungsbestätigung. Leer = „Einzahlungsbestätigung“.
+  paymentConfirmationTitle  String    @default("")
+  /// Optionaler Steuerhinweis (z. B. Art. 15 DPR 917/1986). Leer = weglassen.
+  paymentConfirmationTaxNotice String @default("")
+  /// Fußnoten der Einzahlungsbestätigung, eine je Zeile. Leer = Standardtexte.
+  paymentConfirmationLegalNotes String @default("")
   /// #rrggbb. Leer = Standardfarben. Sektionsfarben bleiben davon unabhängig.
   colorPrimary              String    @default("")
   colorCardStart            String    @default("")
