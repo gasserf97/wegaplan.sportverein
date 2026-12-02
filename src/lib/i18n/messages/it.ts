@@ -962,6 +962,9 @@ export const it = {
     planEnrollmentsPast: "Iscrizioni scadute ({n})",
     planEnrollmentsPastHint:
       "Queste persone avevano l'abbonamento, il periodo è terminato.",
+    checkedOff: "Spuntato",
+    checkedOffCount: "{done} di {total} spuntati",
+    checkedOffDetail: "{date} · {name}",
     tableBookedBy: "Prenotato da",
     tableValidUntil: "Valido fino al",
     tableAutoRenew: "Rinnovo",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { RemoveSubscriptionUserButton } from "@/components/remove-subscription-user-button";
 import { ResendMembershipCardButton } from "@/components/resend-membership-card-button";
+import { SubscriptionCheckoff } from "@/components/subscription-checkoff";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -28,6 +29,7 @@ import type { Locale, TFunction } from "@/lib/i18n/types";
 import { canManagePlan } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { registrationPaymentLabel } from "@/lib/registration-payment";
+import { isSubscriptionCheckedOff } from "@/lib/subscription-checkoff";
 import {
   currentAdminSubscriptionFilter,
   isSubscriptionPeriodValid,
@@ -50,6 +52,9 @@ type EnrollmentRow = {
   user: { name: string; email: string };
   purchasedBy: { name: string } | null;
   payments: Array<{ amountCents: number; source: string }>;
+  checkedOffAt: Date | null;
+  checkedOffPeriodEnd: Date | null;
+  checkedOffBy: { name: string } | null;
 };
 
 export async function generateMetadata({
@@ -92,6 +97,7 @@ export default async function PlanEnrollmentsAdminPage({
   const include = {
     user: { select: { name: true, email: true } },
     purchasedBy: { select: { name: true } },
+    checkedOffBy: { select: { name: true } },
     payments: {
       orderBy: { paidAt: "desc" as const },
       take: 1,
@@ -135,6 +141,15 @@ export default async function PlanEnrollmentsAdminPage({
       <h1 className="mt-4 text-4xl">{t("admin.attestations")}</h1>
       <p className="mt-2 text-muted-foreground">{plan.title}</p>
 
+      {plan.kind === "ADDON" && current.length > 0 ? (
+        <p className="mt-6 text-sm text-muted-foreground">
+          {t("admin.checkedOffCount", {
+            done: current.filter(isSubscriptionCheckedOff).length,
+            total: current.length,
+          })}
+        </p>
+      ) : null}
+
       {current.length === 0 ? (
         <p className="mt-8 rounded-2xl bg-card p-8 text-muted-foreground ring-1 ring-foreground/10">
           {t("admin.planEnrollmentsEmpty")}
@@ -144,6 +159,7 @@ export default async function PlanEnrollmentsAdminPage({
           rows={current}
           planPriceCents={plan.priceCents}
           showMembershipCardActions={plan.kind === "MEMBERSHIP"}
+          showCheckoff={plan.kind === "ADDON"}
           locale={locale}
           t={t}
         />
@@ -161,6 +177,7 @@ export default async function PlanEnrollmentsAdminPage({
             rows={expired}
             planPriceCents={plan.priceCents}
             showMembershipCardActions={plan.kind === "MEMBERSHIP"}
+            showCheckoff={plan.kind === "ADDON"}
             locale={locale}
             t={t}
           />
@@ -182,12 +199,14 @@ function EnrollmentTable({
   rows,
   planPriceCents,
   showMembershipCardActions,
+  showCheckoff,
   locale,
   t,
 }: {
   rows: EnrollmentRow[];
   planPriceCents: number;
   showMembershipCardActions: boolean;
+  showCheckoff: boolean;
   locale: Locale;
   t: TFunction;
 }) {
@@ -206,6 +225,7 @@ function EnrollmentTable({
       <Table>
         <TableHeader>
           <TableRow>
+            {showCheckoff ? <TableHead>{t("admin.checkedOff")}</TableHead> : null}
             <TableHead>{t("common.member")}</TableHead>
             <TableHead className={tableCellTruncate}>
               {t("admin.tableBookedBy")}
@@ -232,8 +252,27 @@ function EnrollmentTable({
                 ? t("subscriptions.badgeScheduled")
               : t("courses.catalogBadgePaymentUnconfirmed");
             const when = item.paidAt ?? item.createdAt;
+            const checkedOff = isSubscriptionCheckedOff(item);
             return (
               <TableRow key={item.id}>
+                {showCheckoff ? (
+                  <TableCell>
+                    <SubscriptionCheckoff
+                      subscriptionId={item.id}
+                      checked={checkedOff}
+                      memberName={item.user.name}
+                      checkLabel={t("admin.checkedOff")}
+                      detail={
+                        checkedOff && item.checkedOffAt
+                          ? t("admin.checkedOffDetail", {
+                              date: formatDateTime(item.checkedOffAt, locale),
+                              name: item.checkedOffBy?.name ?? "—",
+                            })
+                          : null
+                      }
+                    />
+                  </TableCell>
+                ) : null}
                 <TableCell className="font-medium">
                   <div>{item.user.name}</div>
                   <div className="truncate text-xs text-muted-foreground">
