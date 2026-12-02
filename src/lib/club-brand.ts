@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { ASC_CLUB, ASC_LAJEN } from "@/lib/brand";
+import { ASC_LAJEN } from "@/lib/brand";
 import {
   DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES,
   DEFAULT_PAYMENT_CONFIRMATION_TITLE,
@@ -8,7 +8,6 @@ import {
 } from "@/lib/club-brand-shared";
 import { getCurrentClubRecord } from "@/lib/club-settings";
 import { clubLogoUrl, clubStampUrl } from "@/lib/club-profile";
-import { isLegacyClub } from "@/lib/tenant";
 
 export type { ClubBrand } from "@/lib/club-brand-shared";
 export {
@@ -52,26 +51,23 @@ function text(value: string | null | undefined, fallback: string) {
 export function resolveClubBrand(
   club: { name: string; slug: string; settings: BrandSettings | null } | null,
 ): ClubBrand {
-  const legacy = Boolean(club && isLegacyClub(club.slug));
   const settings = club?.settings ?? null;
   const clubName = stored(club?.name) || "Sportverein";
-  const historic = legacy ? ASC_CLUB : null;
-  const name = text(settings?.letterName, historic?.name ?? clubName);
+  const name = text(settings?.letterName, clubName);
 
   return {
-    legacy,
     name,
-    namePrimary: text(settings?.namePrimary, historic?.namePrimary ?? name),
-    nameSecondary: text(settings?.nameSecondary, historic?.nameSecondary ?? ""),
-    president: text(settings?.president, historic?.president ?? ""),
-    street: text(settings?.street, historic?.street ?? ""),
-    postalCode: text(settings?.postalCode, historic?.postalCode ?? ""),
-    city: text(settings?.city, historic?.city ?? ""),
-    province: text(settings?.province, historic?.province ?? ""),
-    taxId: text(settings?.taxId, historic?.taxId ?? ""),
-    vatId: text(settings?.vatId, historic?.vatId ?? ""),
+    namePrimary: text(settings?.namePrimary, name),
+    nameSecondary: stored(settings?.nameSecondary),
+    president: stored(settings?.president),
+    street: stored(settings?.street),
+    postalCode: stored(settings?.postalCode),
+    city: stored(settings?.city),
+    province: stored(settings?.province),
+    taxId: stored(settings?.taxId),
+    vatId: stored(settings?.vatId),
     legalForm: stored(settings?.legalForm),
-    tennisClubName: text(settings?.tennisClubName, historic?.tennisClubName ?? name),
+    tennisClubName: text(settings?.tennisClubName, name),
     paymentConfirmationTitle: stored(settings?.paymentConfirmationTitle),
     paymentConfirmationTaxNotice: stored(
       settings?.paymentConfirmationTaxNotice,

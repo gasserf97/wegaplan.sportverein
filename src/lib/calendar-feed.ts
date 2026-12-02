@@ -91,7 +91,7 @@ export function buildCalendarIcs(
   for (const event of events) {
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${event.id}@asclajen.calendar`,
+      `UID:${event.id}@club.calendar`,
       "CLASS:PUBLIC",
       `DTSTAMP:${icsUtc(now)}`,
       `DTSTART:${icsUtc(event.startsAt)}`,

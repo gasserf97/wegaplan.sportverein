@@ -1,7 +1,4 @@
-import { ASC_CLUB } from "@/lib/brand";
 import { getCurrentClubRecord } from "@/lib/club-settings";
-import { prisma } from "@/lib/prisma";
-import { isLegacyClub } from "@/lib/tenant";
 import { readStoredFile } from "@/lib/uploads";
 
 const LOGO_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -13,20 +10,10 @@ export async function getClubProfile() {
   return club?.settings ?? null;
 }
 
-/** Name des Präsidenten (Einstellungen → Legacy-ClubProfile → Standard nur Lajen). */
+/** Name des Präsidenten aus den Vereinseinstellungen. */
 export async function getPresidentName() {
   const club = await getCurrentClubRecord();
-  const fromSettings = club?.settings?.president?.trim() ?? "";
-  if (fromSettings) return fromSettings;
-
-  if (club && !isLegacyClub(club.slug)) return "";
-
-  const profile = await prisma.clubProfile.findUnique({
-    where: { id: CLUB_PROFILE_ID },
-    select: { presidentName: true },
-  });
-  const name = profile?.presidentName.trim();
-  return name || ASC_CLUB.president;
+  return club?.settings?.president?.trim() ?? "";
 }
 
 /** Öffentliche URL, nur wenn dieser Verein ein eigenes Logo hat. `v` wechselt mit der Datei. */

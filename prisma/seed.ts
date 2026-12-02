@@ -13,15 +13,15 @@ const SEED_EXAMPLES_MARKER = "examples-initialized";
 async function main() {
   const club = await prisma.club.upsert({
     where: { slug: "lajen" },
-    update: { name: "ASC Lajen Raiffeisen" },
+    update: {},
     create: {
       id: "club_lajen",
-      name: "ASC Lajen Raiffeisen",
+      name: "Demo-Verein",
       slug: "lajen",
       hosts: {
-        create: { id: "host_app_asclajen", host: "app.asclajen.com" },
+        create: { id: "host_app_asclajen", host: "localhost" },
       },
-      settings: { create: { impressumUrl: "https://asclajen.com/impressum" } },
+      settings: { create: {} },
     },
   });
   const clubId = club.id;
@@ -454,13 +454,13 @@ async function main() {
       id: "abo-mitgliedschaft",
       title: "Vereinsmitgliedschaft",
       description:
-        "Schritt 1: Mitgliedsbeitrag für den ASC Lajen Raiffeisen. Der Preis richtet sich nach dem Alter (Geburtsdatum). Ohne gültige Mitgliedschaft können Sie keine Kurse buchen und keine Tennis-Saisonkarte kaufen. Optional jährlich automatisch verlängern.",
+        "Schritt 1: Mitgliedsbeitrag für den Verein. Der Preis richtet sich nach dem Alter (Geburtsdatum). Ohne gültige Mitgliedschaft können Sie keine Kurse buchen. Optional jährlich automatisch verlängern.",
       priceCents: 1200,
       childPriceCents: 600,
       childMaxAge: 18,
       interval: "YEARLY_ROLLING" as const,
       kind: "MEMBERSHIP" as const,
-      location: "ASC Lajen",
+      location: "Verein",
       accent: "green",
       autoRenewOffered: true,
       sectionId: freizeitSection.id,
@@ -542,7 +542,7 @@ async function main() {
       audienceMaxAge: 12,
       interval: "YEARLY_ROLLING" as const,
       kind: "ADDON" as const,
-      location: "ASC Lajen",
+      location: "Verein",
       accent: "red",
       autoRenewOffered: false,
       sectionId: freizeitSection.id,

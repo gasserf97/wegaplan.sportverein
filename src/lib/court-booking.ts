@@ -104,7 +104,7 @@ export function clubCalendarDay(date: Date) {
   }).format(date);
 }
 
-/** Gast-Reservierung nur löschbar, solange in Lajen noch der Vortag oder früher ist. */
+/** Gast-Reservierung nur löschbar, solange in der Vereinszeitzone noch der Vortag oder früher ist. */
 export function canCancelGuestReservation(startsAt: Date, now = new Date()) {
   return clubCalendarDay(now) < clubCalendarDay(startsAt);
 }

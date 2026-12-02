@@ -22,7 +22,7 @@ export const it = {
     tabAutos: "Auto",
     tabAccount: "Account",
     mainNavAria: "Navigazione principale",
-    footerClub: "Amateursportclub Lajen/Raiffeisen · Dal 1969",
+    footerClub: "",
     footerServices: "Corsi · Abbonamenti · Pagamento tramite Stripe",
     privacy: "Privacy",
     impressum: "Note legali",

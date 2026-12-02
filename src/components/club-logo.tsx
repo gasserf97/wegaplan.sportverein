@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ASC_LOGOS } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 type ClubLogoProps = {
@@ -8,12 +7,8 @@ type ClubLogoProps = {
   href?: string | null;
   className?: string;
   priority?: boolean;
-  /** Accessible label; defaults to empty when decorative. */
   alt?: string;
-  /** Hinterlegtes Vereinslogo. Ohne Datei und ohne Bundled-Fallback kein Bild. */
   src?: string | null;
-  /** Nur für ASC Lajen: fest eingebaute Logos unter /public. */
-  allowBundledFallback?: boolean;
 };
 
 const SIZE = {
@@ -29,15 +24,8 @@ export function ClubLogo({
   priority = false,
   alt = "",
   src: srcOverride = null,
-  allowBundledFallback = false,
 }: ClubLogoProps) {
-  const bundled =
-    variant === "icon"
-      ? ASC_LOGOS.icon
-      : variant === "mark"
-        ? ASC_LOGOS.mark
-        : ASC_LOGOS.wordmark;
-  const src = srcOverride?.trim() || (allowBundledFallback ? bundled : "");
+  const src = srcOverride?.trim() || "";
   if (!src) return null;
 
   const size = SIZE[variant];
@@ -48,7 +36,7 @@ export function ClubLogo({
       width={size.width}
       height={size.height}
       priority={priority}
-      unoptimized={Boolean(srcOverride)}
+      unoptimized
       className={cn("object-contain", size.className, className)}
     />
   );

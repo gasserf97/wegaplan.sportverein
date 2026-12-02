@@ -367,7 +367,7 @@ export async function buildCoursePaymentConfirmationPdf(
     const scale = Math.min(maxWidth / stamp.width, maxHeight / stamp.height);
     const width = stamp.width * scale;
     const height = stamp.height * scale;
-    // Links unter „Lajen, den …“
+    // Links unter Datum
     page.drawImage(stamp, {
       x: MARGIN,
       y: Math.max(y - height - 10, MARGIN + 72),

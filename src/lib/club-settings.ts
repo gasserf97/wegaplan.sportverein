@@ -1,6 +1,6 @@
 import { decryptSecret } from "@/lib/club-secrets";
 import { prisma } from "@/lib/prisma";
-import { currentClubId, isLegacyClub } from "@/lib/tenant";
+import { currentClubId } from "@/lib/tenant";
 
 export type ClubWithSettings = NonNullable<
   Awaited<ReturnType<typeof loadClubRecord>>
@@ -17,10 +17,6 @@ export async function getCurrentClubRecord() {
   const clubId = await currentClubId();
   if (!clubId) return null;
   return loadClubRecord(clubId);
-}
-
-export function usesLegacyEnv(club: { slug: string; settings: { configuredAt: Date | null } | null }) {
-  return isLegacyClub(club.slug) && !club.settings?.configuredAt;
 }
 
 export type MailEnvOverlay = {
@@ -158,16 +154,12 @@ export async function platformMailOverlay(): Promise<MailEnvOverlay | null> {
 export async function registrationBackupEmailSetting() {
   const club = await getCurrentClubRecord();
   if (!club) return null;
-  if (usesLegacyEnv(club)) return null;
   return club.settings?.registrationBackupEmail?.trim() ?? "";
 }
 
 export async function supportNotifyEmailSetting() {
   const club = await getCurrentClubRecord();
   if (!club) return process.env.SUPPORT_TICKET_NOTIFY_EMAIL?.trim() || "";
-  if (usesLegacyEnv(club)) {
-    return process.env.SUPPORT_TICKET_NOTIFY_EMAIL?.trim() || "fabian@wegaplan.com";
-  }
   return club.settings?.supportTicketNotifyEmail?.trim() ?? "";
 }
 
@@ -176,7 +168,7 @@ export async function stripeFeeSetting(): Promise<{
   fixedCents: string | null;
 }> {
   const club = await getCurrentClubRecord();
-  if (!club || usesLegacyEnv(club)) {
+  if (!club) {
     return { percent: null, fixedCents: null };
   }
   return {
@@ -187,18 +179,14 @@ export async function stripeFeeSetting(): Promise<{
 
 export async function clubShowcaseMode(): Promise<boolean | null> {
   const club = await getCurrentClubRecord();
-  if (!club || usesLegacyEnv(club)) return null;
-  // Kein Vorführ-Modus mehr für Vereine auf der Plattform.
+  if (!club) return null;
   return false;
 }
 
 export async function clubImpressumUrl() {
   const club = await getCurrentClubRecord();
   if (!club) return "";
-  const saved = club.settings?.impressumUrl?.trim() ?? "";
-  if (saved) return saved;
-  if (isLegacyClub(club.slug)) return "https://asclajen.com/impressum";
-  return "";
+  return club.settings?.impressumUrl?.trim() ?? "";
 }
 
 export async function clubDisplayName() {

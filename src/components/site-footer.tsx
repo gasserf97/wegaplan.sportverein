@@ -8,13 +8,11 @@ export function SiteFooter({
   reserveTabBar = false,
   clubName = "Sportverein",
   impressumUrl = "",
-  showLegacyTagline = false,
   clubLogoUrl = null,
 }: {
   reserveTabBar?: boolean;
   clubName?: string;
   impressumUrl?: string;
-  showLegacyTagline?: boolean;
   clubLogoUrl?: string | null;
 }) {
   const { t } = useI18n();
@@ -23,21 +21,19 @@ export function SiteFooter({
     <footer className="border-t border-border bg-[#151515] text-[#f8f8f8]">
       <div className="mx-auto hidden w-full max-w-6xl flex-col gap-4 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 md:flex">
         <div className="flex items-center gap-3">
-          <span className="rounded-md bg-white p-1.5">
-            <ClubLogo
-              variant="icon"
-              href={null}
-              src={clubLogoUrl}
-              allowBundledFallback={showLegacyTagline}
-              className="size-10"
-              alt=""
-            />
-          </span>
+          {clubLogoUrl ? (
+            <span className="rounded-md bg-white p-1.5">
+              <ClubLogo
+                variant="icon"
+                href={null}
+                src={clubLogoUrl}
+                className="size-10"
+                alt=""
+              />
+            </span>
+          ) : null}
           <div>
             <p className="font-heading font-semibold text-white">{clubName}</p>
-            {showLegacyTagline ? (
-              <p className="text-white/70">{t("nav.footerClub")}</p>
-            ) : null}
           </div>
         </div>
         <div className="flex flex-col gap-2 sm:items-end">

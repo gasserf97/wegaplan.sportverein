@@ -128,7 +128,6 @@ export function SiteHeader({
   homeHref = "/",
   lockNavigation = false,
   clubName = "Sportverein",
-  showWordmark = false,
   clubLogoUrl = null,
   impressumUrl = "",
 }: {
@@ -140,7 +139,6 @@ export function SiteHeader({
   homeHref?: string;
   lockNavigation?: boolean;
   clubName?: string;
-  showWordmark?: boolean;
   clubLogoUrl?: string | null;
   impressumUrl?: string;
 }) {
@@ -162,23 +160,11 @@ export function SiteHeader({
             href={null}
             priority
             src={clubLogoUrl}
-            allowBundledFallback={showWordmark}
             alt=""
           />
-          {showWordmark ? (
-            <ClubLogo
-              variant="wordmark"
-              href={null}
-              priority
-              allowBundledFallback
-              className="hidden h-8 lg:block lg:h-9"
-              alt=""
-            />
-          ) : (
-            <span className="hidden font-heading text-sm font-semibold sm:inline">
-              {clubName}
-            </span>
-          )}
+          <span className="hidden font-heading text-sm font-semibold sm:inline">
+            {clubName}
+          </span>
         </Link>
 
         {!lockNavigation ? (
@@ -240,28 +226,18 @@ export function SiteHeader({
             <SheetContent side="right" className="w-72">
               <SheetHeader>
                 <SheetTitle className="sr-only">{clubName}</SheetTitle>
-                {showWordmark ? (
+                <div className="flex items-center gap-2">
                   <ClubLogo
-                    variant="wordmark"
+                    variant="icon"
                     href={null}
-                    allowBundledFallback
-                    className="h-8"
+                    src={clubLogoUrl}
+                    className="size-8"
                     alt=""
                   />
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <ClubLogo
-                      variant="icon"
-                      href={null}
-                      src={clubLogoUrl}
-                      className="size-8"
-                      alt=""
-                    />
-                    <span className="font-heading text-sm font-semibold">
-                      {clubName}
-                    </span>
-                  </div>
-                )}
+                  <span className="font-heading text-sm font-semibold">
+                    {clubName}
+                  </span>
+                </div>
               </SheetHeader>
               <div className="flex flex-col gap-4 px-4 pb-6">
                 {user ? (

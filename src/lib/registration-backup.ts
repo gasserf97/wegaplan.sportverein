@@ -16,7 +16,6 @@ import { prisma } from "@/lib/prisma";
 import { isSubscriptionPeriodValid } from "@/lib/subscriptions";
 import { buildXlsx, type XlsxCell, type XlsxSheet } from "@/lib/xlsx-workbook";
 
-export const DEFAULT_REGISTRATION_BACKUP_EMAIL = "info@asclajen.com";
 export const XLSX_CONTENT_TYPE =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
@@ -50,11 +49,7 @@ export async function registrationBackupRecipients(override?: string | null) {
       ? fromOverride
       : fromClub.length > 0
         ? fromClub
-        : fromEnv.length > 0
-          ? fromEnv
-          : clubSetting == null
-            ? [DEFAULT_REGISTRATION_BACKUP_EMAIL]
-            : [];
+        : fromEnv;
   const unique = [...new Set(candidates.map((item) => item.toLowerCase()))];
   const invalid = unique.filter((email) => !isSendableEmail(email));
   const recipients = unique.filter((email) => isSendableEmail(email));

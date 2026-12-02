@@ -1,11 +1,15 @@
-const PROMPT_KEY = "asc-lajen-pwa-prompt";
+const PROMPT_KEY = "club-pwa-prompt";
 /** Einmal pro Browser-Session: Auto-Dialog bereits angeboten. */
-const SESSION_OFFERED_KEY = "asc-lajen-pwa-session-offered";
-const SNOOZE_UNTIL_KEY = "asc-lajen-pwa-snooze-until";
+const SESSION_OFFERED_KEY = "club-pwa-session-offered";
+const SNOOZE_UNTIL_KEY = "club-pwa-snooze-until";
 /** Dauerhaft: App wurde installiert (auch im normalen Browser nicht mehr anbieten). */
-const INSTALLED_KEY = "asc-lajen-pwa-installed-v2";
-/** Alte Keys: v1 konnte fälschlich gesetzt werden (android-app:// Referrer aus Google App o.ä.). */
-const LEGACY_INSTALLED_KEYS = ["asc-lajen-pwa-installed"] as const;
+const INSTALLED_KEY = "club-pwa-installed-v2";
+/** Alte Keys inkl. früherer Lajen-Namen. */
+const LEGACY_INSTALLED_KEYS = [
+  "club-pwa-installed",
+  "asc-lajen-pwa-installed",
+  "asc-lajen-pwa-installed-v2",
+] as const;
 const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 
 export type BeforeInstallPromptEvent = Event & {
@@ -357,7 +361,7 @@ export function openCurrentPageInSafari(): boolean {
   }
 }
 
-const OPEN_PROMPT_EVENT = "asc-lajen-open-pwa-install";
+const OPEN_PROMPT_EVENT = "club-open-pwa-install";
 
 export function requestPwaInstallPrompt() {
   if (typeof window === "undefined") return;

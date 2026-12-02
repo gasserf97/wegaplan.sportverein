@@ -354,7 +354,7 @@ export function formatStripeCheckoutError(error: unknown): string {
   }
 
   if (/localhost|127\.0\.0\.1/i.test(message)) {
-    return "Stripe lehnt die Rücksprung-URL ab. NEXT_PUBLIC_APP_URL in Render auf https://app.asclajen.com setzen und neu deployen.";
+    return "Stripe lehnt die Rücksprung-URL ab. NEXT_PUBLIC_APP_URL in Render auf die öffentliche HTTPS-Adresse setzen und neu deployen.";
   }
 
   if (message) {

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Montserrat } from "next/font/google";
 import { getCurrentUser, getImpersonationContext } from "@/lib/auth";
 import { clubImpressumUrl } from "@/lib/club-settings";
-import { isLegacyClub, resolveRequestHost } from "@/lib/tenant";
+import { resolveRequestHost } from "@/lib/tenant";
 import { SESSION_REFRESH_AFTER_SECONDS } from "@/lib/session-token";
 import { getLocale } from "@/lib/i18n/locale";
 import { localeToIntlTag } from "@/lib/i18n/intl";
@@ -52,9 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const host = await resolveRequestHost();
   const name = host.kind === "club" ? host.name : "Vereine";
   const brand = host.kind === "club" ? await getClubBrand() : null;
-  const icon =
-    brand?.logoUrl ||
-    (brand?.legacy || host.kind !== "club" ? "/api/club/logo" : undefined);
+  const icon = brand?.logoUrl;
   return {
     title: {
       default: name,
@@ -156,7 +154,6 @@ export default async function RootLayout({
               homeHref={homeHref}
               lockNavigation={lockNavigation}
               clubName={host.name}
-              showWordmark={isLegacyClub(host.slug)}
               clubLogoUrl={clubLogo}
               impressumUrl={impressumUrl}
             />
@@ -174,7 +171,6 @@ export default async function RootLayout({
               reserveTabBar={!lockNavigation}
               clubName={host.name}
               impressumUrl={impressumUrl}
-              showLegacyTagline={isLegacyClub(host.slug)}
               clubLogoUrl={clubLogo}
             />
             {!lockNavigation ? (
@@ -192,7 +188,6 @@ export default async function RootLayout({
               isLoggedIn={Boolean(user)}
               clubLogoUrl={clubLogo}
               clubName={host.name}
-              allowBundledLogoFallback={isLegacyClub(host.slug)}
             />
             {user ? (
               <SessionKeepAlive

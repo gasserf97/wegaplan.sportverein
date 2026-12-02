@@ -285,7 +285,7 @@ async function sendMembershipCardGroup(
   const cardUrl = `${await getAppUrl()}/konto/mitgliedskarte`;
   const signatureText = clubBrandEmailSignatureText(brand);
   const signatureHtml = clubBrandEmailSignatureHtml(brand);
-  const logoPath = brand.logoUrl || (brand.legacy ? "/api/club/logo" : null);
+  const logoPath = brand.logoUrl;
   const html = membershipCardEmailHtml(cards, cardUrl, {
     recipientName: primary.greetingName,
     clubName,

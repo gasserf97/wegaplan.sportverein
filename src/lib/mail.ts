@@ -245,7 +245,7 @@ function validateFromForProvider(
     return {
       sent: false,
       message:
-        "MAIL_FROM fehlt oder ist ungültig (z. B. ASC Lajen <app@asclajen.com>).",
+        "MAIL_FROM fehlt oder ist ungültig (z. B. Verein <mail@example.com>).",
     };
   }
   const email = parsed.email.toLowerCase();
@@ -268,7 +268,7 @@ function getMailFrom(): MailDeliveryResult | { from: string } {
     return {
       sent: false,
       message:
-        "MAIL_FROM fehlt oder ist ungültig (z. B. ASC Lajen <app@asclajen.com>).",
+        "MAIL_FROM fehlt oder ist ungültig (z. B. Verein <mail@example.com>).",
     };
   }
   return { from: raw };
@@ -307,7 +307,7 @@ function friendlyProviderMessage(detail: string) {
     return "SMTP-Verbindung hängt/timeout – der Server blockiert die Ports 587/465. Zentraler Versand per SMTP funktioniert auf diesem Hosting oft nicht.";
   }
   if (/not verified|gmail\.com domain/i.test(detail)) {
-    return "Absender-Domain nicht verifiziert. Bei Brevo Domain asclajen.com (oder Absender app@asclajen.com) freischalten; bei Resend die Domain verifizieren.";
+    return "Absender-Domain nicht verifiziert. Bei Brevo oder Resend die Domain des Absenders freischalten.";
   }
   if (/example\.com|testing email/i.test(detail)) {
     return "Demo-Adressen (@example.com) werden abgelehnt. Bitte eine echte Empfänger-E-Mail im Profil hinterlegen.";

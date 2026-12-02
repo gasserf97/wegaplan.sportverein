@@ -73,12 +73,10 @@ export function PwaInstallPrompt({
   isLoggedIn,
   clubLogoUrl = null,
   clubName = "Sportverein",
-  allowBundledLogoFallback = false,
 }: {
   isLoggedIn: boolean;
   clubLogoUrl?: string | null;
   clubName?: string;
-  allowBundledLogoFallback?: boolean;
 }) {
   const { t } = useI18n();
   const club = { club: clubName };
@@ -213,7 +211,6 @@ export function PwaInstallPrompt({
               variant="icon"
               href={null}
               src={clubLogoUrl}
-              allowBundledFallback={allowBundledLogoFallback}
               className="size-10"
               alt=""
             />

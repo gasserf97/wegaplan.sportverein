@@ -1,4 +1,3 @@
-import { ASC_CLUB } from "@/lib/brand";
 import type { ClubBrand } from "@/lib/club-brand";
 import type { Locale } from "@/lib/i18n/types";
 
@@ -16,24 +15,19 @@ export type PrivacyContent = {
   sections: PrivacySection[];
 };
 
-const CLUB_ADDRESS = `${ASC_CLUB.street}, ${ASC_CLUB.postalCode} ${ASC_CLUB.city}`;
-
 const de: PrivacyContent = {
   title: "Datenschutz",
   updatedLabel: "Stand",
   updatedAt: "17. Oktober 2026",
   intro: [
-    `Der ${ASC_CLUB.name} (Steuernummer ${ASC_CLUB.taxId}) betreibt diese Online-Plattform zur Verwaltung von Mitgliedschaften, Kursen, Tennisplatz- und Fahrzeugreservierungen sowie zugehörigen Zahlungen.`,
+    "Der Verein betreibt diese Online-Plattform zur Verwaltung von Mitgliedschaften, Kursen, Tennisplatz- und Fahrzeugreservierungen sowie zugehörigen Zahlungen.",
     "Mit dieser Information erläutern wir, welche personenbezogenen Daten wir verarbeiten, zu welchen Zwecken und welche Rechte Ihnen nach der DSGVO (Verordnung (EU) 2016/679) und dem italienischen Datenschutzrecht zustehen.",
   ],
   sections: [
     {
       heading: "1. Verantwortlicher",
       paragraphs: [
-        `${ASC_CLUB.name}`,
-        CLUB_ADDRESS,
-        `Steuernummer: ${ASC_CLUB.taxId}`,
-        `Vertreten durch den Präsidenten: ${ASC_CLUB.president}`,
+        "Der Verein, der diese Plattform betreibt.",
         "Anfragen zum Datenschutz können Sie über das Support-Ticket in der App oder schriftlich an die Vereinsadresse richten.",
       ],
     },
@@ -143,17 +137,14 @@ const it: PrivacyContent = {
   updatedLabel: "Aggiornato al",
   updatedAt: "17 ottobre 2026",
   intro: [
-    `L’${ASC_CLUB.name} (codice fiscale ${ASC_CLUB.taxId}) gestisce questa piattaforma online per tesseramenti, corsi, prenotazioni dei campi da tennis e dei veicoli del club nonché i relativi pagamenti.`,
+    "Il club gestisce questa piattaforma online per tesseramenti, corsi, prenotazioni dei campi da tennis e dei veicoli del club nonché i relativi pagamenti.",
     "Con la presente informativa spieghiamo quali dati personali trattiamo, per quali finalità e quali diritti Le spettano ai sensi del GDPR (Regolamento UE 2016/679) e della normativa italiana sulla protezione dei dati.",
   ],
   sections: [
     {
       heading: "1. Titolare del trattamento",
       paragraphs: [
-        `${ASC_CLUB.name}`,
-        CLUB_ADDRESS,
-        `Codice fiscale: ${ASC_CLUB.taxId}`,
-        `Rappresentato dal Presidente: ${ASC_CLUB.president}`,
+        "Il club che gestisce questa piattaforma.",
         "Per richieste in materia di privacy può utilizzare il ticket di supporto nell’app oppure scrivere all’indirizzo del club.",
       ],
     },
@@ -265,8 +256,7 @@ export function getPrivacyContent(locale: Locale, brand?: ClubBrand): PrivacyCon
   const address = [brand.street, [brand.postalCode, brand.city].filter(Boolean).join(" ")]
     .filter(Boolean)
     .join(", ");
-  const president =
-    brand.president.trim() || (brand.legacy ? ASC_CLUB.president : "");
+  const president = brand.president.trim();
   const controller = content.sections[0];
   if (!controller) return content;
   if (locale === "it") {
@@ -291,15 +281,6 @@ export function getPrivacyContent(locale: Locale, brand?: ClubBrand): PrivacyCon
       president ? `Vertreten durch den Präsidenten: ${president}` : "",
       controller.paragraphs.at(-1) ?? "",
     ].filter(Boolean);
-  }
-  if (president && president !== ASC_CLUB.president) {
-    for (const section of content.sections) {
-      section.paragraphs = section.paragraphs.map((paragraph) =>
-        paragraph.includes(ASC_CLUB.president)
-          ? paragraph.replaceAll(ASC_CLUB.president, president)
-          : paragraph,
-      );
-    }
   }
   return content;
 }

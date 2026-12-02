@@ -10,7 +10,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const manifestUrl = origin
     ? `${origin}/manifest.webmanifest`
     : "/manifest.webmanifest";
-  const iconSrc = brand.logoUrl || (brand.legacy ? "/api/club/logo" : null);
+  const iconSrc = brand.logoUrl;
 
   return {
     name,

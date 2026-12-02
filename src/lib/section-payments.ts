@@ -1,6 +1,6 @@
 import { formatIban } from "@/lib/bank-transfer";
 import { decryptSecret } from "@/lib/club-secrets";
-import { usesLegacyEnv, getCurrentClubRecord } from "@/lib/club-settings";
+import { getCurrentClubRecord } from "@/lib/club-settings";
 import { prisma } from "@/lib/prisma";
 import {
   cleanStripeEnv,
@@ -92,10 +92,10 @@ async function paymentEnvKeyForSection(sectionId: string | null | undefined) {
   return section?.paymentEnvKey ?? null;
 }
 
+/** Ohne Vereinskontext (z. B. Plattform) dürfen globale Env-Keys gelten. */
 async function legacyPaymentEnv() {
   const club = await getCurrentClubRecord();
-  if (!club) return true;
-  return usesLegacyEnv(club);
+  return !club;
 }
 
 async function storedSectionPayment(sectionId: string) {

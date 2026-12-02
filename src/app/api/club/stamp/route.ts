@@ -4,9 +4,6 @@ import {
   isClubLogoMime,
   readClubStampBytes,
 } from "@/lib/club-profile";
-import { getCurrentClubRecord } from "@/lib/club-settings";
-import { readPublicAsset } from "@/lib/public-asset";
-import { isLegacyClub } from "@/lib/tenant";
 
 export const runtime = "nodejs";
 
@@ -30,23 +27,5 @@ export async function GET() {
     }
   }
 
-  const club = await getCurrentClubRecord();
-  if (club && !isLegacyClub(club.slug)) {
-    return NextResponse.json({ error: "Stempel nicht gefunden." }, { status: 404 });
-  }
-
-  const fallback = await readPublicAsset("asc-stamp-signature.jpg", {
-    bundledOnly: true,
-  });
-  if (!fallback) {
-    return NextResponse.json({ error: "Stempel nicht gefunden." }, { status: 404 });
-  }
-  return new NextResponse(new Uint8Array(fallback), {
-    headers: {
-      "Content-Type": "image/jpeg",
-      "Content-Disposition": "inline",
-      "Cache-Control": "public, max-age=300",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return NextResponse.json({ error: "Stempel nicht gefunden." }, { status: 404 });
 }

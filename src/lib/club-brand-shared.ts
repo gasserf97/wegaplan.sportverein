@@ -1,8 +1,6 @@
 /** Client-sichere Brand-Typen und Konstanten (kein Prisma/Tenant). */
 
 export type ClubBrand = {
-  /** false, wenn kein Verein im Kontext ist. */
-  legacy: boolean;
   name: string;
   namePrimary: string;
   nameSecondary: string;

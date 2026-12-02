@@ -189,7 +189,7 @@ export default async function ClubSettingsPage({
                 name: "hosts",
                 label: "Zusätzliche Hosts",
                 defaultValue: club.hosts.map((host) => host.host).join(", "),
-                hint: "Komma-getrennt, z. B. app.asclajen.com",
+                hint: "Komma-getrennt, z. B. verein.wegaclub.com",
               },
               { name: "impressumUrl", label: "Impressum-URL", defaultValue: settings.impressumUrl },
               {

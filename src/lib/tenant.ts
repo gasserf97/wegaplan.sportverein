@@ -24,7 +24,6 @@ export {
   supportsClubSubdomains,
 };
 
-const LAJEN_SLUG = "lajen";
 const hostCache = new Map<string, { at: number; clubId: string | null }>();
 const slugCache = new Map<string, { at: number; clubId: string | null }>();
 const HOST_CACHE_MS = 5_000;
@@ -207,10 +206,4 @@ export async function platformBaseUrl() {
   const localPort =
     port && port !== "10000" && normalized !== "0.0.0.0" ? port : "4521";
   return `http://127.0.0.1:${localPort}`;
-}
-
-export const LAJEN_CLUB_SLUG = LAJEN_SLUG;
-
-export function isLegacyClub(slug: string) {
-  return slug === LAJEN_SLUG;
 }
