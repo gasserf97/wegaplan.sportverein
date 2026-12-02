@@ -309,9 +309,8 @@ export function PlanForm({
             defaultValue={String(values.childMaxAge)}
           />
           <p className="text-xs text-muted-foreground">
-            Mindestens einen Preis angeben. Nur Kinderpreis = Karte zeigt nur
-            diesen. Unter dem Alter gilt der Kinderpreis (Standard: 18, also bis
-            17 Jahre).
+            Unter dem Alter gilt der Kinderpreis (Standard: 18, also bis 17
+            Jahre).
           </p>
         </div>
         <div className="grid gap-2">
