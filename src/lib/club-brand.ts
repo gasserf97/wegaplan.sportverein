@@ -1,42 +1,21 @@
 import { cache } from "react";
 import { ASC_CLUB, ASC_LAJEN } from "@/lib/brand";
+import {
+  DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES,
+  DEFAULT_PAYMENT_CONFIRMATION_TITLE,
+  isHexColorValue,
+  type ClubBrand,
+} from "@/lib/club-brand-shared";
 import { getCurrentClubRecord } from "@/lib/club-settings";
 import { clubLogoUrl, clubStampUrl } from "@/lib/club-profile";
 import { isLegacyClub } from "@/lib/tenant";
 
-const HEX = /^#[0-9a-fA-F]{6}$/;
-
-export type ClubBrand = {
-  /** false, wenn kein Verein im Kontext ist. */
-  legacy: boolean;
-  name: string;
-  namePrimary: string;
-  nameSecondary: string;
-  president: string;
-  street: string;
-  postalCode: string;
-  city: string;
-  province: string;
-  taxId: string;
-  vatId: string;
-  legalForm: string;
-  tennisClubName: string;
-  /** Leer = Standardüberschrift „Einzahlungsbestätigung“. */
-  paymentConfirmationTitle: string;
-  /** Optionaler Steuerhinweis auf der Einzahlungsbestätigung. */
-  paymentConfirmationTaxNotice: string;
-  /**
-   * Fußnoten der Einzahlungsbestätigung (eine je Zeile).
-   * Leer = Standard-MwSt./Stempelsteuer-Hinweise.
-   */
-  paymentConfirmationLegalNotes: string;
-  colorPrimary: string;
-  colorCardStart: string;
-  colorCardMid: string;
-  colorCardEnd: string;
-  logoUrl: string | null;
-  stampUrl: string | null;
-};
+export type { ClubBrand } from "@/lib/club-brand-shared";
+export {
+  DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES,
+  DEFAULT_PAYMENT_CONFIRMATION_TITLE,
+  isHexColor,
+} from "@/lib/club-brand-shared";
 
 type BrandSettings = {
   letterName: string;
@@ -62,29 +41,12 @@ type BrandSettings = {
   stampStorageKey: string;
 };
 
-/** Standard-Fußnoten, wenn der Verein keine eigenen hinterlegt. */
-export const DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES = [
-  "Nicht Mehrwertsteuerpflichtig im Sinne des Artikel 4, DPR. Nr. 633/1972.",
-  "Nicht Stempelsteuerpflichtig gemäß Tabelle im Anhang des DPR 642/1972, Art 7 letzter A",
-] as const;
-
-export const DEFAULT_PAYMENT_CONFIRMATION_TITLE = "Einzahlungsbestätigung";
-
 function stored(value: string | null | undefined) {
   return value?.trim() ?? "";
 }
 
 function text(value: string | null | undefined, fallback: string) {
   return stored(value) || fallback;
-}
-
-function color(value: string | null | undefined, fallback: string) {
-  const raw = stored(value);
-  return HEX.test(raw) ? raw.toLowerCase() : fallback;
-}
-
-export function isHexColor(value: string) {
-  return HEX.test(value.trim());
 }
 
 export function resolveClubBrand(
@@ -117,10 +79,10 @@ export function resolveClubBrand(
     paymentConfirmationLegalNotes: stored(
       settings?.paymentConfirmationLegalNotes,
     ),
-    colorPrimary: color(settings?.colorPrimary, ASC_LAJEN.red),
-    colorCardStart: color(settings?.colorCardStart, ASC_LAJEN.red),
-    colorCardMid: color(settings?.colorCardMid, ASC_LAJEN.navy),
-    colorCardEnd: color(settings?.colorCardEnd, ASC_LAJEN.green),
+    colorPrimary: isHexColorValue(settings?.colorPrimary, ASC_LAJEN.red),
+    colorCardStart: isHexColorValue(settings?.colorCardStart, ASC_LAJEN.red),
+    colorCardMid: isHexColorValue(settings?.colorCardMid, ASC_LAJEN.navy),
+    colorCardEnd: isHexColorValue(settings?.colorCardEnd, ASC_LAJEN.green),
     logoUrl: clubLogoUrl(settings),
     stampUrl: clubStampUrl(settings),
   };
