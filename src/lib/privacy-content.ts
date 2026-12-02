@@ -257,6 +257,22 @@ const it: PrivacyContent = {
   ],
 };
 
-export function getPrivacyContent(locale: Locale): PrivacyContent {
-  return locale === "it" ? it : de;
+export function getPrivacyContent(
+  locale: Locale,
+  presidentName: string = ASC_CLUB.president,
+): PrivacyContent {
+  const content = locale === "it" ? it : de;
+  const name = presidentName.trim() || ASC_CLUB.president;
+  if (name === ASC_CLUB.president) return content;
+  return {
+    ...content,
+    sections: content.sections.map((section) => ({
+      ...section,
+      paragraphs: section.paragraphs.map((paragraph) =>
+        paragraph.includes(ASC_CLUB.president)
+          ? paragraph.replaceAll(ASC_CLUB.president, name)
+          : paragraph,
+      ),
+    })),
+  };
 }
