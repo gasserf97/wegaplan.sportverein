@@ -25,6 +25,7 @@ import {
   tableHeadActions,
 } from "@/components/ui/table";
 import { formatDateTime, formatShortDate } from "@/lib/format";
+import { memberPassesMembershipFilters } from "@/lib/staff-membership-filters";
 import { cn } from "@/lib/utils";
 
 type SortKey =
@@ -269,6 +270,7 @@ export function StaffManagement({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filterClub, setFilterClub] = useState(false);
+  const [filterNonMembers, setFilterNonMembers] = useState(false);
   const [filterTennis, setFilterTennis] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey>("name");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
@@ -295,11 +297,12 @@ export function StaffManagement({
   const filteredMembers = useMemo(() => {
     const filtered = members.filter((member) => {
       if (!memberMatchesQuery(member, query)) return false;
-      if (filterClub && !member.hasClubMembership) return false;
-      if (showTennisMembership && filterTennis && !member.hasTennisMembership) {
-        return false;
-      }
-      return true;
+      return memberPassesMembershipFilters(member, {
+        filterClub,
+        filterNonMembers,
+        filterTennis,
+        showTennisMembership,
+      });
     });
     const sorted = [...filtered].sort((a, b) => {
       const result = compareMembers(a, b, sortKey, sections);
@@ -310,6 +313,7 @@ export function StaffManagement({
     members,
     query,
     filterClub,
+    filterNonMembers,
     filterTennis,
     showTennisMembership,
     sortKey,
@@ -336,10 +340,27 @@ export function StaffManagement({
             <input
               type="checkbox"
               checked={filterClub}
-              onChange={(event) => setFilterClub(event.target.checked)}
+              onChange={(event) => {
+                const checked = event.target.checked;
+                setFilterClub(checked);
+                if (checked) setFilterNonMembers(false);
+              }}
               className="size-4 accent-primary"
             />
             Sportvereinsmitglied
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={filterNonMembers}
+              onChange={(event) => {
+                const checked = event.target.checked;
+                setFilterNonMembers(checked);
+                if (checked) setFilterClub(false);
+              }}
+              className="size-4 accent-primary"
+            />
+            Nicht Mitglieder
           </label>
           {showTennisMembership ? (
             <label className="flex items-center gap-2">
