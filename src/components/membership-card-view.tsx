@@ -34,9 +34,11 @@ export function MembershipCardView({
     >
       <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.18em] uppercase opacity-90">
-            {clubName}
-          </p>
+          {(clubName !== "Sportverein" ? clubName : data.clubName) ? (
+            <p className="text-[11px] font-semibold tracking-[0.18em] uppercase opacity-90">
+              {clubName !== "Sportverein" ? clubName : data.clubName}
+            </p>
+          ) : null}
           <h2 className="mt-1 font-heading text-xl leading-tight sm:text-2xl">
             {data.cardTitle}
           </h2>

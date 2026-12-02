@@ -249,6 +249,7 @@ export function EditFamilyMemberForm({
   birthDate,
   isSelf = false,
   canLogin = true,
+  showPasswordChange = true,
   onSaved,
 }: {
   memberId: string;
@@ -262,6 +263,8 @@ export function EditFamilyMemberForm({
   birthDate: string;
   isSelf?: boolean;
   canLogin?: boolean;
+  /** Erst nach abgeschlossener Registrierung (Stammdaten vollständig). */
+  showPasswordChange?: boolean;
   onSaved?: (result?: { inviteSent?: boolean }) => void;
 }) {
   const bound = updateFamilyMemberAction.bind(null, memberId);
@@ -426,7 +429,7 @@ export function EditFamilyMemberForm({
           required
         />
       </div>
-      {isSelf && canLogin ? (
+      {isSelf && canLogin && showPasswordChange ? (
         <>
           <div className="grid gap-2">
             <Label htmlFor={`password-${memberId}`}>Neues Passwort</Label>

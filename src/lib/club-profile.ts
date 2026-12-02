@@ -1,11 +1,29 @@
+import { ASC_CLUB } from "@/lib/brand";
 import { getCurrentClubRecord } from "@/lib/club-settings";
+import { prisma } from "@/lib/prisma";
 import { readStoredFile } from "@/lib/uploads";
 
 const LOGO_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
 
+export const CLUB_PROFILE_ID = "club";
+
 export async function getClubProfile() {
   const club = await getCurrentClubRecord();
   return club?.settings ?? null;
+}
+
+/** Name des Präsidenten (Einstellungen → Legacy-ClubProfile → Standard). */
+export async function getPresidentName() {
+  const club = await getCurrentClubRecord();
+  const fromSettings = club?.settings?.president?.trim() ?? "";
+  if (fromSettings) return fromSettings;
+
+  const profile = await prisma.clubProfile.findUnique({
+    where: { id: CLUB_PROFILE_ID },
+    select: { presidentName: true },
+  });
+  const name = profile?.presidentName.trim();
+  return name || ASC_CLUB.president;
 }
 
 /** Öffentliche URL, nur wenn dieser Verein ein eigenes Logo hat. `v` wechselt mit der Datei. */

@@ -7,6 +7,7 @@ import {
 } from "@/lib/profile";
 import { prisma } from "@/lib/prisma";
 import { isSubscriptionPeriodValid } from "@/lib/subscriptions";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 import { buildXlsx, type XlsxCell, type XlsxSheet } from "@/lib/xlsx-workbook";
 
 export const XLSX_CONTENT_TYPE =
@@ -58,6 +59,7 @@ function exportFilename(now: Date, clubName: string) {
 }
 
 export async function buildMembersExportWorkbook(now = new Date()) {
+  const includeTennis = await hasAnyTennisCourt();
   const users = await prisma.user.findMany({
     orderBy: [{ name: "asc" }, { username: "asc" }],
     include: {
@@ -106,7 +108,7 @@ export async function buildMembersExportWorkbook(now = new Date()) {
     "Sektionen",
     "Sektionsadmin",
     "Sportverein-Mitgliedschaft",
-    "Tennis-Mitgliedschaft",
+    ...(includeTennis ? ["Tennis-Mitgliedschaft"] : []),
     "Fuhrpark-Recht",
     "Aktive Mitgliedschaften",
   ];
@@ -174,7 +176,7 @@ export async function buildMembersExportWorkbook(now = new Date()) {
       sections,
       sectionAdmins,
       yesNo(hasClub),
-      yesNo(hasTennis),
+      ...(includeTennis ? [yesNo(hasTennis)] : []),
       yesNo(user.role === "ADMIN" || user.canBookDevices),
       membershipsText,
     ];

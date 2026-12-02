@@ -11,6 +11,7 @@ import {
   subscriptionValidityLabels,
 } from "@/lib/subscriptions";
 import type { PlanKind, SubscriptionInterval } from "@/generated/prisma/client";
+import type { SeasonMonthDay } from "@/lib/season-period";
 
 export type ActivePlanSubscriptionItem = {
   subscriptionId: string;
@@ -28,16 +29,18 @@ export type ActivePlanSubscriptionItem = {
 export function ActivePlanSubscriptions({
   items,
   interval,
+  season,
 }: {
   items: ActivePlanSubscriptionItem[];
   interval: SubscriptionInterval;
   planKind: PlanKind;
+  season?: SeasonMonthDay | null;
 }) {
   const { locale, t } = useI18n();
 
   if (items.length === 0) return null;
 
-  const billing = intervalMeta(interval, t);
+  const billing = intervalMeta(interval, t, season ?? null);
   const stamp = (date: Date) =>
     interval === "MINUTELY" || interval === "DAILY"
       ? formatDateTime(date, locale)

@@ -9,6 +9,23 @@ import {
 } from "@/app/actions/subscriptions";
 import { COURSE_ACCENTS } from "@/lib/accents";
 import { SUBSCRIPTION_INTERVAL_VALUES, intervalMeta } from "@/lib/subscriptions";
+
+const SEASON_MONTHS = [
+  "Januar",
+  "Februar",
+  "März",
+  "April",
+  "Mai",
+  "Juni",
+  "Juli",
+  "August",
+  "September",
+  "Oktober",
+  "November",
+  "Dezember",
+] as const;
+
+type PlanInterval = "MONTHLY" | "YEARLY_CALENDAR" | "YEARLY_ROLLING" | "YEARLY_SEASON";
 import { useI18n } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,7 +49,11 @@ type PlanValues = {
   familyPriceEuro: string;
   familyAdults: number;
   familyChildren: number;
-  interval: "MONTHLY" | "YEARLY_CALENDAR" | "YEARLY_ROLLING" | "DAILY";
+  interval: PlanInterval;
+  seasonStartDay: string;
+  seasonStartMonth: string;
+  seasonEndDay: string;
+  seasonEndMonth: string;
   kind: "MEMBERSHIP" | "ADDON";
   published: boolean;
   autoRenewOffered: boolean;
@@ -47,10 +68,17 @@ function mergePlanValues(
   defaults: PlanValues | undefined,
   draft: PlanDraftFields | undefined,
 ) {
-  const interval =
-    (draft?.interval as PlanValues["interval"] | undefined) ??
+  const rawInterval =
+    (draft?.interval as PlanValues["interval"] | "DAILY" | undefined) ??
     defaults?.interval ??
     "YEARLY_CALENDAR";
+  const interval: PlanInterval =
+    rawInterval === "MONTHLY" ||
+    rawInterval === "YEARLY_CALENDAR" ||
+    rawInterval === "YEARLY_ROLLING" ||
+    rawInterval === "YEARLY_SEASON"
+      ? rawInterval
+      : "YEARLY_CALENDAR";
   const kind =
     (draft?.kind as PlanValues["kind"] | undefined) ??
     defaults?.kind ??
@@ -79,6 +107,11 @@ function mergePlanValues(
       ? Number.parseInt(draft.familyChildren, 10) || 1
       : (defaults?.familyChildren ?? 1),
     interval,
+    seasonStartDay: draft?.seasonStartDay ?? defaults?.seasonStartDay ?? "1",
+    seasonStartMonth:
+      draft?.seasonStartMonth ?? defaults?.seasonStartMonth ?? "7",
+    seasonEndDay: draft?.seasonEndDay ?? defaults?.seasonEndDay ?? "30",
+    seasonEndMonth: draft?.seasonEndMonth ?? defaults?.seasonEndMonth ?? "6",
     kind,
     published: draft?.published ?? defaults?.published ?? true,
     autoRenewOffered:
@@ -97,13 +130,13 @@ export function PlanForm({
   planId,
   defaults,
   sections,
-  allowTestIntervals = false,
+  replacedDailyInterval = false,
 }: {
   planId?: string;
   defaults?: PlanValues;
   sections: SectionOption[];
-  /** Haupt-Admin: täglich als Testintervall anbieten. */
-  allowTestIntervals?: boolean;
+  /** Bestehende Mitgliedschaft hatte das entfernte Intervall „täglich“. */
+  replacedDailyInterval?: boolean;
 }) {
   const boundUpdate = planId ? updatePlanAction.bind(null, planId) : createPlanAction;
   const [state, formAction, pending] = useActionState<PlanFormState, FormData>(
@@ -113,27 +146,21 @@ export function PlanForm({
   const draft = state?.fields;
   const values = mergePlanValues(defaults, draft);
   const [familyBundle, setFamilyBundle] = useState(values.familyBundle);
+  const [interval, setInterval] = useState<PlanInterval>(values.interval);
+  const [seenInterval, setSeenInterval] = useState(values.interval);
+  if (seenInterval !== values.interval) {
+    setSeenInterval(values.interval);
+    setInterval(values.interval);
+  }
   const formKey = draft
-    ? `plan-${draft.title}-${draft.priceEuro}-${draft.sectionId}-${draft.familyBundle}`
+    ? `plan-${draft.title}-${draft.priceEuro}-${draft.sectionId}-${draft.familyBundle}-${draft.interval}-${draft.seasonStartDay}-${draft.seasonStartMonth}-${draft.seasonEndDay}-${draft.seasonEndMonth}`
     : "plan";
 
   const { t } = useI18n();
-  const showDaily =
-    allowTestIntervals || values.interval === "DAILY";
-  const intervalOptions = [
-    ...SUBSCRIPTION_INTERVAL_VALUES.map((value) => ({
-      value,
-      label: intervalMeta(value, t).label,
-    })),
-    ...(showDaily
-      ? [
-          {
-            value: "DAILY" as const,
-            label: `${intervalMeta("DAILY", t).label} (Test)`,
-          },
-        ]
-      : []),
-  ];
+  const intervalOptions = SUBSCRIPTION_INTERVAL_VALUES.map((value) => ({
+    value,
+    label: intervalMeta(value, t).label,
+  }));
 
   return (
     <form key={formKey} action={formAction} className="grid gap-5">
@@ -314,12 +341,15 @@ export function PlanForm({
           Jahre (Höchstalter 18), Erwachsene ab 18 (Mindestalter 18). Die
           Mitgliedschaft erscheint nur, wenn jemand in der Familie dazu passt.
         </p>
-        <div className="grid gap-2">
+        <div className="grid gap-2 sm:col-span-2">
           <Label htmlFor="interval">Mitgliedschaftsintervall</Label>
           <select
             id="interval"
             name="interval"
-            defaultValue={values.interval}
+            value={interval}
+            onChange={(event) =>
+              setInterval(event.target.value as PlanInterval)
+            }
             className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
           >
             {intervalOptions.map((item) => (
@@ -331,11 +361,41 @@ export function PlanForm({
           <p className="text-xs text-muted-foreground">
             Kalenderjahr = immer 1.1.–31.12.; „12 Monate ab Kauf“ = genau ein Jahr
             ab dem Bezahldatum (z. B. Kauf am 8.8. → gültig bis 8.8. im Folgejahr).
-            {showDaily
-              ? " „Täglich (Test)“ nur für Administratoren – kurze Verlängerungszyklen."
-              : null}
+            „Zeitraum auswählen“ = Beginn und Ende selbst festlegen, jedes Jahr
+            dieselben Tage (z. B. 1.7. bis 30.6.).
           </p>
+          {replacedDailyInterval ? (
+            <p className="text-xs text-destructive">
+              Das Intervall „täglich“ gibt es nicht mehr. Bitte ein anderes
+              Intervall wählen und speichern.
+            </p>
+          ) : null}
         </div>
+        {interval === "YEARLY_SEASON" ? (
+          <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
+            <SeasonBoundFields
+              legend="Beginn"
+              dayName="seasonStartDay"
+              monthName="seasonStartMonth"
+              dayDefault={values.seasonStartDay}
+              monthDefault={values.seasonStartMonth}
+            />
+            <SeasonBoundFields
+              legend="Ende"
+              dayName="seasonEndDay"
+              monthName="seasonEndMonth"
+              dayDefault={values.seasonEndDay}
+              monthDefault={values.seasonEndMonth}
+            />
+            <p className="text-xs text-muted-foreground sm:col-span-2">
+              Die Mitgliedschaft gilt jedes Jahr von diesem Beginn bis zu diesem
+              Ende. Liegt das Ende vor dem Beginn, läuft der Zeitraum über den
+              Jahreswechsel: Beginn 1. Juli und Ende 30. Juni bedeutet gültig
+              vom 1.7. bis zum 30.6. des Folgejahres. Der 31.6. ist kein
+              gültiges Datum.
+            </p>
+          </div>
+        ) : null}
         <div className="grid gap-2 sm:col-span-2">
           <Label htmlFor="kind">Art</Label>
           <select
@@ -455,5 +515,60 @@ export function PlanForm({
             : "Mitgliedschaft anlegen"}
       </Button>
     </form>
+  );
+}
+
+function SeasonBoundFields({
+  legend,
+  dayName,
+  monthName,
+  dayDefault,
+  monthDefault,
+}: {
+  legend: string;
+  dayName: string;
+  monthName: string;
+  dayDefault: string;
+  monthDefault: string;
+}) {
+  return (
+    <fieldset className="grid gap-2">
+      <legend className="text-sm font-medium">{legend}</legend>
+      <div className="grid grid-cols-2 gap-2">
+        <div className="grid gap-1">
+          <Label htmlFor={dayName}>Tag</Label>
+          <select
+            id={dayName}
+            name={dayName}
+            defaultValue={dayDefault}
+            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+          >
+            {Array.from({ length: 31 }, (_, index) => {
+              const day = String(index + 1);
+              return (
+                <option key={day} value={day}>
+                  {day}
+                </option>
+              );
+            })}
+          </select>
+        </div>
+        <div className="grid gap-1">
+          <Label htmlFor={monthName}>Monat</Label>
+          <select
+            id={monthName}
+            name={monthName}
+            defaultValue={monthDefault}
+            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+          >
+            {SEASON_MONTHS.map((name, index) => (
+              <option key={name} value={String(index + 1)}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </fieldset>
   );
 }

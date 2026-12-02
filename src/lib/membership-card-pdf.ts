@@ -168,13 +168,16 @@ async function drawCard(
   }
 
   const headerMaxWidth = logoX - pad - 10;
-  page.drawText(winAnsi(brand.name), {
-    x: pad,
-    y: CARD_HEIGHT - 32,
-    size: 8,
-    font: fonts.bold,
-    color: white,
-  });
+  const clubNameOnCard = data.clubName.trim() || brand.name.trim();
+  if (clubNameOnCard) {
+    page.drawText(winAnsi(clubNameOnCard.toLocaleUpperCase("de-DE")), {
+      x: pad,
+      y: CARD_HEIGHT - 32,
+      size: 8,
+      font: fonts.bold,
+      color: white,
+    });
+  }
 
   const titleSize = 18;
   const titleLines = cardTitleLines(
@@ -183,7 +186,7 @@ async function drawCard(
     titleSize,
     headerMaxWidth,
   );
-  let titleY = CARD_HEIGHT - 56;
+  let titleY = clubNameOnCard ? CARD_HEIGHT - 56 : CARD_HEIGHT - 40;
   for (const line of titleLines) {
     page.drawText(line, {
       x: pad,
@@ -261,8 +264,11 @@ export async function buildMembershipCardPdf(data: MembershipCardData) {
   const brand = await getClubBrand();
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${data.cardTitle} – ${data.name}`);
-  pdf.setAuthor(brand.name);
-  pdf.setCreator(brand.name);
+  const author = data.clubName.trim() || brand.name.trim();
+  if (author) {
+    pdf.setAuthor(winAnsi(author));
+    pdf.setCreator(winAnsi(author));
+  }
   pdf.setLanguage("de-IT");
 
   const regular = await pdf.embedFont(StandardFonts.Helvetica);

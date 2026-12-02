@@ -62,6 +62,7 @@ import {
   isPendingBankTransfer,
   isSubscriptionPeriodValid,
   joinMetaParts,
+  seasonFromPlan,
   subscriptionStatusMeta,
 } from "@/lib/subscriptions";
 import { assertClubMembership } from "@/lib/membership";
@@ -75,8 +76,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("account.title") };
 }
 
-function subscriptionIntervalPer(t: TFunction, interval: SubscriptionInterval) {
-  return intervalMeta(interval, t).per;
+function subscriptionIntervalPer(
+  t: TFunction,
+  interval: SubscriptionInterval,
+  season: Parameters<typeof seasonFromPlan>[0],
+) {
+  return intervalMeta(interval, t, seasonFromPlan(season)).per;
 }
 
 function pendingPaymentLabel(t: TFunction) {
@@ -128,6 +133,8 @@ export default async function AccountPage() {
     },
   });
   if (!profile) redirect("/anmelden?next=/konto");
+  const courtNav = await loadCourtNavFlags();
+  const showTennis = courtNav.showTennis;
 
   const [enrollments, reservations, subscriptions, ledger] =
     await Promise.all([
@@ -176,7 +183,6 @@ export default async function AccountPage() {
     }),
     getAccountTransactions(user.id, profile.name),
   ]);
-  const courtNav = await loadCourtNavFlags();
   const tennisReservations = reservations.filter(
     (item) => item.court.sport === "TENNIS",
   );
@@ -223,7 +229,11 @@ export default async function AccountPage() {
       });
     }
     if (item.status === "PENDING") {
-      const { periodEnd } = initialSubscriptionPeriod(item.plan.interval);
+      const { periodEnd } = initialSubscriptionPeriod(
+        item.plan.interval,
+        new Date(),
+        seasonFromPlan(item.plan),
+      );
       return t("subscriptions.validityUntilAfterPayment", {
         date: periodStamp(periodEnd, item.plan.interval, true),
       });
@@ -350,7 +360,7 @@ export default async function AccountPage() {
             ) : null}
             <ul className="grid gap-3">
               {group.items.map((item) => {
-          const per = subscriptionIntervalPer(t, item.plan.interval);
+          const per = subscriptionIntervalPer(t, item.plan.interval, item.plan);
           const since = periodSince(item);
           const until = periodLabel(item);
           const line = joinMetaParts([
@@ -494,6 +504,7 @@ export default async function AccountPage() {
             courses={profile.calendarSyncCourses}
             childCourses={profile.calendarSyncChildCourses}
             hasChild={minorNames.length > 0}
+            showTennis={showTennis}
             httpsUrl={calendarUrls?.httpsUrl ?? null}
             webcalUrl={calendarUrls?.webcalUrl ?? null}
             googleUrl={calendarUrls?.googleUrl ?? null}

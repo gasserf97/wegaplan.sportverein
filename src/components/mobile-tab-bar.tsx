@@ -107,7 +107,9 @@ export function MobileTabBar({
     return null;
   }
 
-  const tabs = isLoggedIn ? memberTabs : guestTabs;
+  const tabs = (isLoggedIn ? memberTabs : guestTabs).filter(
+    (tab) => showTennis || tab.href !== "/tennisplatz",
+  );
 
   return (
     <nav

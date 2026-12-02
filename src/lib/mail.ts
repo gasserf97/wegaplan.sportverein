@@ -367,16 +367,23 @@ async function sendViaBrevo(options: OutgoingMail): Promise<MailDeliveryResult> 
         ? { name: sender.name, email: sender.email }
         : { email: sender.email },
       replyTo: { email: sender.email, name: sender.name ?? sender.email },
-      to: [{ email: options.to }],
+      to: [
+        {
+          email: options.to,
+          // Öffnungsbild sendibt3.com/tr/op/ abschalten. Brevo wertet das
+          // nur im Enterprise-Tarif aus, sonst bleibt das Bild drin.
+          removeTrackingPixel: true,
+          contactPixelTrackingConsent: false,
+        },
+      ],
       subject: options.subject,
       htmlContent: options.html,
       textContent: options.text,
       // Klick- und Öffnungs-Tracking hängt sendibt3.com an die Mail.
-      // Postfächer legen solche Registrierungsmails in den Spam.
       headers: {
-        "X-Mailin-Track": "false",
-        "X-Mailin-Track-Clicks": "false",
-        "X-Mailin-Track-Opens": "false",
+        "X-Mailin-Track": "0",
+        "X-Mailin-Track-Clicks": "0",
+        "X-Mailin-Track-Opens": "0",
       },
       ...(attachment ? { attachment } : {}),
     }),
@@ -648,19 +655,23 @@ export async function verificationLink(
   const { clubPublicUrl, supportsClubSubdomains } = await import("@/lib/tenant");
   const slug = clubSlug?.trim().toLowerCase() ?? "";
   const validSlug = Boolean(slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug));
+  const onClubHost = validSlug && supportsClubSubdomains();
   // Neue Vereins-Admins wie bei der normalen Registrierung auf die Club-URL lenken.
-  const appUrl =
-    validSlug && supportsClubSubdomains()
-      ? clubPublicUrl(slug)
-      : await getAppUrl();
+  const appUrl = onClubHost ? clubPublicUrl(slug) : await getAppUrl();
+  // Pfad statt Query-Token: Mail-Programme schneiden JWTs an „.“ ab und verlieren &‑Parameter.
+  const url = `${appUrl}/bestaetigen/${encodeURIComponent(token)}`;
   const params = new URLSearchParams();
-  params.set("token", token);
-  if (nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")) {
+  if (
+    nextPath &&
+    nextPath.startsWith("/") &&
+    !nextPath.startsWith("//") &&
+    nextPath !== "/konto/familie"
+  ) {
     params.set("next", nextPath);
   }
-  if (validSlug) {
+  if (validSlug && !onClubHost) {
     params.set("club", slug);
   }
-  // Query-Param: JWT enthält Punkte – im Pfad oft problematisch für Mail-Tracker.
-  return `${appUrl}/bestaetigen?${params.toString()}`;
+  const query = params.toString();
+  return query ? `${url}?${query}` : url;
 }

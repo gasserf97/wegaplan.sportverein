@@ -40,6 +40,7 @@ import {
 } from "@/lib/accounting";
 
 import { loadCreditAccountsReport } from "@/lib/credit";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 
 import { formatDateTime, formatEuro, formatShortDate } from "@/lib/format";
 
@@ -67,18 +68,22 @@ export default async function AccountingPage({
 
   const { sektion, zeitraum } = await searchParams;
 
-  const report = await loadAccountingReport(manager.id, sektion, locale, zeitraum);
+  const [report, tennisCourts] = await Promise.all([
+    loadAccountingReport(manager.id, sektion, locale, zeitraum),
+    hasAnyTennisCourt(),
+  ]);
 
   const selectedSection =
     report.selectedKey === ALL_SECTIONS
       ? null
       : report.sections.find((section) => section.id === report.selectedKey);
   const showTennisCredit =
-    (report.isGlobalAdmin && report.selectedKey === ALL_SECTIONS) ||
-    selectedSection?.name === "Tennis" ||
-    (report.selectedKey === ALL_SECTIONS &&
-      report.sections.length === 1 &&
-      report.sections[0]?.name === "Tennis");
+    tennisCourts &&
+    ((report.isGlobalAdmin && report.selectedKey === ALL_SECTIONS) ||
+      selectedSection?.name === "Tennis" ||
+      (report.selectedKey === ALL_SECTIONS &&
+        report.sections.length === 1 &&
+        report.sections[0]?.name === "Tennis"));
 
   const creditReport = showTennisCredit
     ? await loadCreditAccountsReport()
@@ -256,19 +261,19 @@ export default async function AccountingPage({
             }
           />
 
-          <Stat
-            label={t("accounting.membersTennis")}
-
-            value={String(report.memberCounts.tennisCount)}
-
-            hint={
-              report.memberCounts.tennisCount === 1
-                ? t("accounting.memberOne")
-                : t("accounting.memberMany", {
-                    n: report.memberCounts.tennisCount,
-                  })
-            }
-          />
+          {tennisCourts ? (
+            <Stat
+              label={t("accounting.membersTennis")}
+              value={String(report.memberCounts.tennisCount)}
+              hint={
+                report.memberCounts.tennisCount === 1
+                  ? t("accounting.memberOne")
+                  : t("accounting.memberMany", {
+                      n: report.memberCounts.tennisCount,
+                    })
+              }
+            />
+          ) : null}
         </div>
       </section>
 

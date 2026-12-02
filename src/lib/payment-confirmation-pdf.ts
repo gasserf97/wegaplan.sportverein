@@ -5,6 +5,7 @@ import {
   clubBrandEmailSignatureText,
   getClubBrand,
 } from "@/lib/club-brand";
+import { getPresidentName } from "@/lib/club-profile";
 import { readPublicAsset } from "@/lib/public-asset";
 
 export type CourseConfirmationLetterInput = {
@@ -135,6 +136,7 @@ export async function buildCoursePaymentConfirmationPdf(
 ) {
   const amount = formatEuroPlain(input.amountCents);
   const letterDate = formatLetterDate(input.paidAt);
+  const president = await getPresidentName();
   const recipientPostal = [input.postalCode, input.city]
     .filter(Boolean)
     .join(" ");
@@ -264,9 +266,11 @@ export async function buildCoursePaymentConfirmationPdf(
   y -= 28;
 
   const seat = [brand.postalCode, brand.city].filter(Boolean).join(" ");
-  const signer = brand.president
-    ? `Der unterfertigte ${brand.president}`
-    : "Der unterfertigte Präsident";
+  const signer = president
+    ? `Der unterfertigte ${president}`
+    : brand.president
+      ? `Der unterfertigte ${brand.president}`
+      : "Der unterfertigte Präsident";
   const seatPhrase = seat ? `mit Sitz in ${seat}, ` : "";
   const body = `${signer}, in seiner Eigenschaft als Präsident des ${brand.name}, ${seatPhrase}bestätigt dass ${input.memberName}, ${input.memberTaxId} an folgendem Programm des ${brand.name} teilgenommen hat:`;
   for (const line of wrapLines(body, regular, 11, CONTENT_WIDTH)) {
@@ -313,6 +317,31 @@ export async function buildCoursePaymentConfirmationPdf(
     font: regular,
     color: dark,
   });
+
+  const signatureWidth = 220;
+  let signatureY = y;
+  page.drawText("Der Präsident", {
+    x: PAGE_WIDTH - MARGIN - bold.widthOfTextAtSize("Der Präsident", 11),
+    y: signatureY,
+    size: 11,
+    font: bold,
+    color: dark,
+  });
+  signatureY -= 16;
+  const signatureName = president || brand.president || "";
+  if (signatureName) {
+    for (const line of wrapLines(signatureName, bold, 12, signatureWidth)) {
+      const text = winAnsi(line);
+      page.drawText(text, {
+        x: PAGE_WIDTH - MARGIN - bold.widthOfTextAtSize(text, 12),
+        y: signatureY,
+        size: 12,
+        font: bold,
+        color: dark,
+      });
+      signatureY -= 16;
+    }
+  }
 
   if (stamp) {
     const maxWidth = 176;

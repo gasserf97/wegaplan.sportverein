@@ -4,6 +4,7 @@ import type { CourtSport } from "@/generated/prisma/client";
 import { sectionNameMatchesSport } from "@/lib/court-sport";
 import { prisma } from "@/lib/prisma";
 import { isUserProfileComplete } from "@/lib/profile-gate";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 import {
   CLUB_MEMBERSHIP_PLAN_ID,
   currentlyValidSubscriptionFilter,
@@ -126,9 +127,11 @@ async function hasActiveClubMembershipNow(userId: string) {
  */
 export async function getLoggedInHomePath(userId: string) {
   if (!(await isUserProfileComplete(userId))) return "/konto/familie";
-  if (await hasActiveTennisSeasonCardNow(userId)) {
-    const tennisCourts = await prisma.court.count({ where: { sport: "TENNIS" } });
-    if (tennisCourts > 0) return "/tennisplatz";
+  if (
+    (await hasAnyTennisCourt()) &&
+    (await hasActiveTennisSeasonCardNow(userId))
+  ) {
+    return "/tennisplatz";
   }
   const user = await prisma.user.findUnique({
     where: { id: userId },

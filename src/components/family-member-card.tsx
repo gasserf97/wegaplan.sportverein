@@ -22,6 +22,7 @@ type FamilyMemberCardProps = {
   isSelf: boolean;
   canManage: boolean;
   canLogin?: boolean;
+  showPasswordChange?: boolean;
   defaultOpen?: boolean;
   className?: string;
 };
@@ -43,6 +44,7 @@ export function FamilyMemberCard({
   isSelf,
   canManage,
   canLogin = true,
+  showPasswordChange = true,
   defaultOpen = false,
   className = "",
 }: FamilyMemberCardProps) {
@@ -139,6 +141,7 @@ export function FamilyMemberCard({
                 birthDate={birthDate}
                 isSelf={isSelf}
                 canLogin={canLogin}
+                showPasswordChange={showPasswordChange}
                 onSaved={handleSaved}
               />
               {!isSelf && canManage ? (

@@ -131,7 +131,6 @@ export default async function RootLayout({
     !lockNavigation &&
     fleetVehicleCount > 0 &&
     (await canBookFleetDevices(user));
-
   return (
     <html
       lang={localeToIntlTag(locale)}

@@ -24,6 +24,7 @@ import {
   isPlanPubliclyVisible,
   isSubscriptionPeriodValid,
   renewSubscriptionPeriod,
+  seasonFromPlan,
 } from "@/lib/subscriptions";
 import {
   hasActiveClubMembership,
@@ -670,7 +671,7 @@ export async function startSubscriptionCheckoutAction(
   }
 
   const isBundle = isFamilyBundlePlan(plan);
-  const meta = intervalMeta(plan.interval, t);
+  const meta = intervalMeta(plan.interval, t, seasonFromPlan(plan));
   const wantsRenew = autoRenew && plan.autoRenewOffered && Boolean(meta.stripe);
   const sectionCredit = await getSectionCreditBalance(user.id, plan.sectionId);
   const useCredit = Boolean(_useCredit) && sectionCredit > 0;
@@ -850,7 +851,6 @@ export async function startSubscriptionCheckoutAction(
   }
 
   try {
-    const stripe = await getStripeForSection(plan.sectionId);
     const appUrl = await getAppUrl();
     const payer = await prisma.user.findUnique({
       where: { id: user.id },
@@ -860,7 +860,7 @@ export async function startSubscriptionCheckoutAction(
       return { error: "Benutzer nicht gefunden." };
     }
 
-    const meta = intervalMeta(plan.interval, t);
+    const meta = intervalMeta(plan.interval, t, seasonFromPlan(plan));
     const wantsRenew = autoRenew && plan.autoRenewOffered && Boolean(meta.stripe);
     const recurring =
       wantsRenew && meta.stripe
@@ -987,6 +987,7 @@ export async function startSubscriptionCheckoutAction(
       return showcasePlan;
     }
 
+    const stripe = await getStripeForSection(plan.sectionId);
     const savePaymentForRenewal =
       autoRenew && plan.autoRenewOffered && !wantsRenew && totalCents > 0;
 
@@ -1290,6 +1291,8 @@ export async function fulfillStripeSubscriptionInvoice(
     const { periodStart, periodEnd } = renewSubscriptionPeriod(
       subscription.plan.interval,
       subscription.periodEnd,
+      new Date(),
+      seasonFromPlan(subscription.plan),
     );
 
     const usePrepaid = subscription.prepaidRenewalCredits > 0;

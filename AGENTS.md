@@ -13,3 +13,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Screenshots und Bildschirmaufnahmen nicht von selbst anfertigen. Keinen Browser-Agenten starten, der die Seite fotografiert oder filmt.
 
 Änderungen an der Oberfläche im Code prüfen: Typecheck, Lint und gezielte Aufrufe gegen den laufenden Server. Einen Browser mit Foto oder Video nur öffnen, wenn das ausdrücklich verlangt wird.
+
+Hänge keine Screenshots und keine Videos der Tests an, weder in der Antwort noch in der Pull-Request-Beschreibung.

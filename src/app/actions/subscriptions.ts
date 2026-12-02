@@ -17,6 +17,7 @@ import {
 } from "@/lib/stripe-subscription-cancel";
 import { processDueAutoRenewals } from "@/lib/subscription-renewal";
 import { currentAdminSubscriptionFilter } from "@/lib/subscriptions";
+import { isValidSeasonMonthDay } from "@/lib/season-period";
 
 export type PlanDraftFields = {
   title: string;
@@ -34,6 +35,10 @@ export type PlanDraftFields = {
   familyAdults: string;
   familyChildren: string;
   interval: string;
+  seasonStartDay: string;
+  seasonStartMonth: string;
+  seasonEndDay: string;
+  seasonEndMonth: string;
   kind: string;
   published: boolean;
   autoRenewOffered: boolean;
@@ -63,6 +68,10 @@ function planDraftFromForm(formData: FormData): PlanDraftFields {
     familyAdults: formText(formData, "familyAdults") || "2",
     familyChildren: formText(formData, "familyChildren") || "1",
     interval: formText(formData, "interval") || "YEARLY_CALENDAR",
+    seasonStartDay: formText(formData, "seasonStartDay"),
+    seasonStartMonth: formText(formData, "seasonStartMonth"),
+    seasonEndDay: formText(formData, "seasonEndDay"),
+    seasonEndMonth: formText(formData, "seasonEndMonth"),
     kind: formText(formData, "kind") || "ADDON",
     published: formChecked(formData, "published"),
     autoRenewOffered: formChecked(formData, "autoRenewOffered"),
@@ -86,7 +95,12 @@ const planSchema = z.object({
   price: z.string().optional(),
   childPrice: z.string().optional(),
   childMaxAge: z.string().optional(),
-  interval: z.enum(["MONTHLY", "YEARLY_CALENDAR", "YEARLY_ROLLING", "DAILY"]),
+  interval: z.enum([
+    "MONTHLY",
+    "YEARLY_CALENDAR",
+    "YEARLY_ROLLING",
+    "YEARLY_SEASON",
+  ]),
   kind: z.enum(["MEMBERSHIP", "ADDON"]),
   sectionId: z.string().min(1, { error: "Bitte eine Sektion wählen." }),
 });
@@ -106,7 +120,11 @@ type PlanInput = {
   familyPriceCents: number | null;
   familyAdults: number | null;
   familyChildren: number | null;
-  interval: "MONTHLY" | "YEARLY_CALENDAR" | "YEARLY_ROLLING" | "DAILY";
+  interval: "MONTHLY" | "YEARLY_CALENDAR" | "YEARLY_ROLLING" | "YEARLY_SEASON";
+  seasonStartMonth: number | null;
+  seasonStartDay: number | null;
+  seasonEndMonth: number | null;
+  seasonEndDay: number | null;
   kind: "MEMBERSHIP" | "ADDON";
   published: boolean;
   autoRenewOffered: boolean;
@@ -143,9 +161,36 @@ function parseOptionalCount(
   return { ok: true, value: parsed };
 }
 
+function parseSeasonBound(
+  dayRaw: string,
+  monthRaw: string,
+  label: string,
+): { ok: true; day: number; month: number } | { ok: false; error: string } {
+  const day = Number.parseInt(dayRaw, 10);
+  const month = Number.parseInt(monthRaw, 10);
+  if (!isValidSeasonMonthDay(month, day)) {
+    const shownDay = Number.isFinite(day) ? String(day) : dayRaw || "?";
+    const shownMonth = Number.isFinite(month) ? String(month) : monthRaw || "?";
+    const place = label === "Beginn" ? "den Beginn" : "das Ende";
+    return {
+      ok: false,
+      error: `Der ${shownDay}.${shownMonth}. ist kein gültiges Datum für ${place}.`,
+    };
+  }
+  return { ok: true, day, month };
+}
+
 function parsePlan(
   formData: FormData,
 ): { ok: true; data: PlanInput } | { ok: false; error: string } {
+  if (String(formData.get("interval") ?? "") === "DAILY") {
+    return {
+      ok: false,
+      error:
+        "Das Intervall „täglich“ steht nicht mehr zur Verfügung. Bitte ein anderes Intervall wählen.",
+    };
+  }
+
   const parsed = planSchema.safeParse({
     title: formData.get("title"),
     description: formData.get("description"),
@@ -279,6 +324,29 @@ function parsePlan(
   const confirmationTitle =
     confirmationTitleRaw.length > 0 ? confirmationTitleRaw.slice(0, 200) : null;
 
+  let seasonStartMonth: number | null = null;
+  let seasonStartDay: number | null = null;
+  let seasonEndMonth: number | null = null;
+  let seasonEndDay: number | null = null;
+  if (parsed.data.interval === "YEARLY_SEASON") {
+    const start = parseSeasonBound(
+      formText(formData, "seasonStartDay"),
+      formText(formData, "seasonStartMonth"),
+      "Beginn",
+    );
+    if (!start.ok) return { ok: false, error: start.error };
+    const end = parseSeasonBound(
+      formText(formData, "seasonEndDay"),
+      formText(formData, "seasonEndMonth"),
+      "Ende",
+    );
+    if (!end.ok) return { ok: false, error: end.error };
+    seasonStartMonth = start.month;
+    seasonStartDay = start.day;
+    seasonEndMonth = end.month;
+    seasonEndDay = end.day;
+  }
+
   return {
     ok: true,
     data: {
@@ -297,6 +365,10 @@ function parsePlan(
       familyAdults,
       familyChildren,
       interval: parsed.data.interval,
+      seasonStartMonth,
+      seasonStartDay,
+      seasonEndMonth,
+      seasonEndDay,
       kind: parsed.data.kind,
       published: formData.get("published") === "on",
       autoRenewOffered: formData.get("autoRenewOffered") === "on",
@@ -328,13 +400,6 @@ export async function createPlanAction(
 
   const parsed = parsePlan(formData);
   if (!parsed.ok) return planError(parsed.error, formData);
-
-  if (parsed.data.interval === "DAILY" && manager.role !== "ADMIN") {
-    return planError(
-      "Tägliches Intervall ist nur für Administratoren (Test).",
-      formData,
-    );
-  }
 
   if (!(await canManageSection(manager.id, parsed.data.sectionId))) {
     return planError(
@@ -375,17 +440,6 @@ export async function updatePlanAction(
 
   const parsed = parsePlan(formData);
   if (!parsed.ok) return planError(parsed.error, formData);
-
-  if (
-    parsed.data.interval === "DAILY" &&
-    manager.role !== "ADMIN" &&
-    existing.interval !== "DAILY"
-  ) {
-    return planError(
-      "Tägliches Intervall ist nur für Administratoren (Test).",
-      formData,
-    );
-  }
 
   if (!(await canManageSection(manager.id, parsed.data.sectionId))) {
     return planError(

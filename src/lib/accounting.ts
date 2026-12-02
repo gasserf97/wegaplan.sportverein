@@ -150,7 +150,7 @@ export type AccountingReport = {
   failed: AccountingPayment[];
   bankTransfers: BankTransferRow[];
   pendingRefunds: PendingRefundAccountingRow[];
-  /** Eingegangene Tennis- und Kursbuchungen ab 01.01.2027 ohne Vereinsmitgliedschaft. */
+  /** Eingegangene Tennis- und Kursbuchungen ab 02.12.2026 ohne Vereinsmitgliedschaft. */
   withoutMembership: AccountingPayment[];
   withoutMembershipCents: number;
   withoutMembershipCount: number;
