@@ -67,6 +67,7 @@ import {
 } from "@/lib/subscriptions";
 import { assertClubMembership } from "@/lib/membership";
 import { shouldShowMembershipNotices } from "@/lib/membership-notices";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 import { expireStalePendingEnrollments, expireStalePendingSubscriptions } from "@/lib/expire-pending";
 import { processDueAutoRenewals } from "@/lib/subscription-renewal";
 import { processExpiredWaitlistOffers, waitlistOfferUrl } from "@/lib/waitlist";
@@ -189,7 +190,10 @@ export default async function AccountPage() {
   const volleyballReservations = reservations.filter(
     (item) => item.court.sport === "VOLLEYBALL",
   );
-  const membership = await assertClubMembership(user);
+  const [membership, hasTennis] = await Promise.all([
+    assertClubMembership(user),
+    hasAnyTennisCourt(),
+  ]);
   const calendarUrls =
     profile.calendarSyncEnabled && profile.calendarFeedToken
       ? calendarFeedUrls(await getAppUrl(), profile.calendarFeedToken)
@@ -466,7 +470,10 @@ export default async function AccountPage() {
       </p>
       {shouldShowMembershipNotices() && !membership.ok ? (
         <div className="mt-6">
-          <MembershipBanner href={membership.href} />
+          <MembershipBanner
+            href={membership.href}
+            includeTennisSeasonCard={hasTennis}
+          />
         </div>
       ) : null}
 

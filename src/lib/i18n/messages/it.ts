@@ -253,6 +253,8 @@ export const it = {
     descMember:
       "Prenota corsi, gestisci abbonamenti e usa le offerte del club.",
     descGuest:
+      "Ogni membro paga prima la quota associativa. Poi potete prenotare corsi.",
+    descGuestWithTennis:
       "Ogni membro paga prima la quota associativa. Poi potete prenotare corsi e acquistare la tessera stagionale tennis.",
     ctaCourses: "Vedi corsi",
     ctaMembership: "Completa il tesseramento",
@@ -277,10 +279,13 @@ export const it = {
       "Obbligatoria per tutti: {title} ({price} {interval}).",
     step2DescGuestPlanOnly:
       "Obbligatoria per tutti: {title}. Senza questa quota non si può procedere.",
-    step3TitleGuest: "Corsi e tessera stagionale",
+    step3TitleGuest: "Prenotare corsi",
+    step3TitleGuestWithTennis: "Corsi e tessera stagionale",
     step3DescGuestWithAddon:
       "Dopo il tesseramento: prenotate corsi e {title} ({price} {interval}).",
     step3DescGuest:
+      "Dopo il tesseramento potete prenotare corsi.",
+    step3DescGuestWithTennis:
       "Dopo il tesseramento potete prenotare corsi e acquistare la tessera stagionale tennis.",
     currentCourses: "Corsi attuali",
     coursesHint: "Iscrizioni aperte – prenota subito il tuo posto.",
@@ -468,6 +473,8 @@ export const it = {
     membershipHintMembershipFamily:
       "Scegliete per chi in famiglia acquistare.",
     membershipHintGuestMembership:
+      "Il tesseramento è necessario per i corsi. Potete acquistarlo per voi o per i familiari.",
+    membershipHintGuestMembershipWithTennis:
       "Il tesseramento è necessario per corsi e tessera stagionale tennis. Potete acquistarlo per voi o per i familiari.",
     membershipHintGuestAddon:
       "Solo con tesseramento club valido della persona interessata. Scegliete per chi in famiglia acquistare.",
@@ -1289,7 +1296,13 @@ export const it = {
       notFound: "Tesseramento non trovato.",
       bannerBefore: "Completate prima il",
       bannerAfter:
+        ". Senza tesseramento valido i corsi sono bloccati.",
+      bannerAfterWithTennis:
         ". Senza tesseramento valido corsi e tessera stagionale tennis sono bloccati.",
+      requiredExtended:
+        "Completate prima il tesseramento al club. Senza quota valida non potete prenotare corsi.",
+      requiredExtendedWithTennis:
+        "Completate prima il tesseramento al club. Senza quota valida non potete prenotare corsi né acquistare la tessera stagionale tennis.",
       completeFirst:
         "Senza tesseramento club non potete {nextLabel}. Completate prima il tesseramento – poi l'iscrizione sarà possibile.",
     },

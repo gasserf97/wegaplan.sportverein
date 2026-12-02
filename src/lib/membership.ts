@@ -2,6 +2,7 @@ import type { SessionUser } from "@/lib/auth";
 import { shouldShowMembershipNotices } from "@/lib/membership-notices";
 import type { CourtSport } from "@/generated/prisma/client";
 import { sectionNameMatchesSport } from "@/lib/court-sport";
+import { getServerI18n } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 import { isUserProfileComplete } from "@/lib/profile-gate";
 import { hasAnyTennisCourt } from "@/lib/tennis-availability";
@@ -143,11 +144,16 @@ export async function assertClubMembership(user: SessionUser) {
   if (!shouldShowMembershipNotices()) return { ok: true as const };
   if (await hasActiveClubMembership(user.id)) return { ok: true as const };
 
-  const href = await getMembershipCheckoutPath();
+  const [{ t }, href, hasTennis] = await Promise.all([
+    getServerI18n(),
+    getMembershipCheckoutPath(),
+    hasAnyTennisCourt(),
+  ]);
   return {
     ok: false as const,
     href,
-    error:
-      "Bitte zuerst die Vereinsmitgliedschaft abschließen. Ohne gültigen Mitgliedsbeitrag können Sie keine Kurse buchen und keine Tennis-Saisonkarte kaufen.",
+    error: hasTennis
+      ? t("errors.membership.requiredExtendedWithTennis")
+      : t("errors.membership.requiredExtended"),
   };
 }

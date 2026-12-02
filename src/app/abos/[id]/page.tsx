@@ -30,6 +30,7 @@ import { SubscriptionCheckoutCleanup } from "@/components/court-checkout-cleanup
 import { audienceMismatchReason, formatCourseAudience } from "@/lib/courses";
 import { getServerI18n } from "@/lib/i18n";
 import type { TFunction } from "@/lib/i18n/types";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 
 function intervalPerLabel(
   interval: SubscriptionInterval,
@@ -67,9 +68,10 @@ export default async function SubscriptionDetailPage({
   const { id } = await params;
   await processDueAutoRenewals();
   await expireStalePendingSubscriptions();
-  const [plan, user] = await Promise.all([
+  const [plan, user, hasTennis] = await Promise.all([
     prisma.subscriptionPlan.findUnique({ where: { id } }),
     getCurrentUser(),
+    hasAnyTennisCourt(),
   ]);
 
   if (!plan) {
@@ -179,7 +181,9 @@ export default async function SubscriptionDetailPage({
         ? t("subscriptions.membershipHintMembershipSelf")
         : t("subscriptions.membershipHintMembershipFamily")
       : plan.kind === "MEMBERSHIP"
-        ? t("subscriptions.membershipHintGuestMembership")
+        ? hasTennis
+          ? t("subscriptions.membershipHintGuestMembershipWithTennis")
+          : t("subscriptions.membershipHintGuestMembership")
         : t("subscriptions.membershipHintGuestAddon");
 
   const submitLabel = anyExpired

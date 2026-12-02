@@ -263,6 +263,8 @@ export const de = {
     descMember:
       "Buchen Sie Kurse, verwalten Sie Mitgliedschaften und nutzen Sie die Angebote des Vereins.",
     descGuest:
+      "Jedes Mitglied zahlt zuerst den Vereinsbeitrag. Danach können Sie Kurse buchen.",
+    descGuestWithTennis:
       "Jedes Mitglied zahlt zuerst den Vereinsbeitrag. Danach können Sie Kurse buchen und die Tennis-Saisonkarte kaufen.",
     ctaCourses: "Kurse ansehen",
     ctaMembership: "Mitgliedschaft abschließen",
@@ -287,8 +289,11 @@ export const de = {
     step3TitleMember: "Tennis & mehr",
     step3DescMember:
       "Reservieren Sie Plätze und nutzen Sie weitere Vereinsangebote.",
-    step3TitleGuest: "Kurse und Saisonkarte",
+    step3TitleGuest: "Kurse buchen",
+    step3TitleGuestWithTennis: "Kurse und Saisonkarte",
     step3DescGuest:
+      "Erst als Mitglied können Sie Kurse buchen.",
+    step3DescGuestWithTennis:
       "Erst als Mitglied können Sie Kurse buchen und die Tennis-Saisonkarte kaufen.",
     step3DescGuestWithAddon:
       "Erst als Mitglied: Kurse buchen und {title} ({price} {interval}).",
@@ -431,6 +436,8 @@ export const de = {
     membershipHintMembershipFamily:
       "Wählen Sie, für wen in der Familie gekauft wird.",
     membershipHintGuestMembership:
+      "Die Mitgliedschaft ist Voraussetzung für Kurse. Sie können sie für sich oder für Familienmitglieder kaufen.",
+    membershipHintGuestMembershipWithTennis:
       "Die Mitgliedschaft ist Voraussetzung für Kurse und die Tennis-Saisonkarte. Sie können sie für sich oder für Familienmitglieder kaufen.",
     membershipHintGuestAddon:
       "Nur mit gültiger Vereinsmitgliedschaft der jeweiligen Person. Sie wählen, für wen in der Familie gekauft wird.",
@@ -1015,7 +1022,7 @@ export const de = {
     tableAutoRenew: "Verlängerung",
     planPricePerPerson: "Betrag pro Person: {price}",
     approveKindMembership: "Vereinsmitgliedschaft (Schritt 1, Pflicht)",
-    approveKindAddon: "Zusatzmitgliedschaft (z. B. Tennis-Saisonkarte)",
+    approveKindAddon: "Zusatzmitgliedschaft (z. B. Saisonkarte)",
     subscriptionsFormSection: "Sektion",
     subscriptionsFormSectionHint:
       "Die Sektion ordnet die Mitgliedschaft in der Buchhaltung zu.",
@@ -1043,7 +1050,7 @@ export const de = {
       "Vereinsmitgliedschaften schalten Kurse und Zusatzmitgliedschaften frei. Zusatzmitgliedschaften können nur mit gültiger Vereinsmitgliedschaft gekauft werden.",
     subscriptionsFormKindMembership: "Vereinsmitgliedschaft (Schritt 1, Pflicht)",
     subscriptionsFormKindAddon:
-      "Zusatzmitgliedschaft (z. B. Tennis-Saisonkarte)",
+      "Zusatzmitgliedschaft (z. B. Saisonkarte)",
     subscriptionsFormLocation: "Ort (optional)",
     subscriptionsFormAccent: "Farbe der Karte",
     subscriptionsFormPublish: "Mitgliedschaft veröffentlichen",
@@ -1328,6 +1335,8 @@ export const de = {
       required:
         "Bitte zuerst die Vereinsmitgliedschaft abschließen.",
       requiredExtended:
+        "Bitte zuerst die Vereinsmitgliedschaft abschließen. Ohne gültigen Mitgliedsbeitrag können Sie keine Kurse buchen.",
+      requiredExtendedWithTennis:
         "Bitte zuerst die Vereinsmitgliedschaft abschließen. Ohne gültigen Mitgliedsbeitrag können Sie keine Kurse buchen und keine Tennis-Saisonkarte kaufen.",
       requiredTitle: "Vereinsmitgliedschaft erforderlich",
       personNeeds:
@@ -1336,6 +1345,8 @@ export const de = {
       activeNotFound: "Aktive Vereinsmitgliedschaft nicht gefunden.",
       bannerBefore: "Bitte zuerst die",
       bannerAfter:
+        "bezahlen. Ohne gültigen Mitgliedsbeitrag sind Kurse gesperrt.",
+      bannerAfterWithTennis:
         "bezahlen. Ohne gültigen Mitgliedsbeitrag sind Kurse und die Tennis-Saisonkarte gesperrt.",
       completeFirst:
         "Ohne Vereinsmitgliedschaft geht das noch nicht. Schließen Sie zuerst die Mitgliedschaft ab – danach können Sie {nextLabel}.",

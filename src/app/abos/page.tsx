@@ -29,6 +29,7 @@ import { subscriptionCatalogBadgesForUser } from "@/lib/subscription-catalog";
 import { planCardDisplay } from "@/lib/pricing";
 import { getServerI18n } from "@/lib/i18n";
 import type { TFunction } from "@/lib/i18n/types";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 import { cn } from "@/lib/utils";
 
 function intervalPerLabel(
@@ -52,7 +53,7 @@ export default async function SubscriptionsPage({
   const { t } = await getServerI18n();
   await expireStalePendingSubscriptions();
 
-  const [{ sektion }, rawPlans, user, sections] = await Promise.all([
+  const [{ sektion }, rawPlans, user, sections, hasTennis] = await Promise.all([
     searchParams,
     prisma.subscriptionPlan.findMany({
       where: publiclyVisiblePlanWhere(),
@@ -62,6 +63,7 @@ export default async function SubscriptionsPage({
       orderBy: sectionListOrderBy,
       select: { id: true, name: true },
     }),
+    hasAnyTennisCourt(),
   ]);
   let householdAges: number[] = [];
   if (user) {
@@ -123,7 +125,10 @@ export default async function SubscriptionsPage({
       membership &&
       !membership.ok ? (
         <div className="mt-6">
-          <MembershipBanner href={membershipHref} />
+          <MembershipBanner
+            href={membershipHref}
+            includeTennisSeasonCard={hasTennis}
+          />
         </div>
       ) : null}
       <SectionFilter sections={sections} selectedIds={selectedIds} />

@@ -405,7 +405,7 @@ export function PlanForm({
           >
             <option value="MEMBERSHIP">Vereinsmitgliedschaft (Schritt 1, Pflicht)</option>
             <option value="ADDON">
-              Zusatzmitgliedschaft (z. B. Tennis-Saisonkarte)
+              Zusatzmitgliedschaft (z. B. Saisonkarte)
             </option>
           </select>
           <p className="text-xs text-muted-foreground">

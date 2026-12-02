@@ -23,6 +23,7 @@ import { CourseCheckoutCleanup } from "@/components/court-checkout-cleanup";
 import { clubDisplayName } from "@/lib/club-settings";
 import { getServerI18n } from "@/lib/i18n";
 import type { TFunction } from "@/lib/i18n/types";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 import { cn } from "@/lib/utils";
 
 function intervalPerLabel(interval: SubscriptionInterval, t: TFunction): string {
@@ -39,12 +40,13 @@ export default async function HomePage() {
 
   await expireStalePendingEnrollments();
 
-  const [courses, rawPlans, membershipPlan] = await Promise.all([
+  const [courses, rawPlans, membershipPlan, hasTennis] = await Promise.all([
     loadBookableCoursesWithSpotsLeft(),
     prisma.subscriptionPlan.findMany({
       where: publiclyVisiblePlanWhere(),
     }),
     getPublishedMembershipPlan(),
+    hasAnyTennisCourt(),
   ]);
   const plans = sortPlansForCatalog(rawPlans);
   const membershipHref = await getMembershipCheckoutPath();
@@ -66,8 +68,12 @@ export default async function HomePage() {
     },
     {
       step: "03",
-      title: t("home.step3TitleGuest"),
-      text: t("home.step3DescGuest"),
+      title: hasTennis
+        ? t("home.step3TitleGuestWithTennis")
+        : t("home.step3TitleGuest"),
+      text: hasTennis
+        ? t("home.step3DescGuestWithTennis")
+        : t("home.step3DescGuest"),
     },
   ];
 

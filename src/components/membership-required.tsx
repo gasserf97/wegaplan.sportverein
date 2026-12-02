@@ -6,7 +6,14 @@ import { useI18n } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 import { shouldShowMembershipNotices } from "@/lib/membership-notices";
 
-export function MembershipBanner({ href }: { href: string }) {
+export function MembershipBanner({
+  href,
+  includeTennisSeasonCard = false,
+}: {
+  href: string;
+  /** Nur wenn der Verein Tennisplätze hat. */
+  includeTennisSeasonCard?: boolean;
+}) {
   const { t } = useI18n();
   if (!shouldShowMembershipNotices()) return null;
 
@@ -26,7 +33,9 @@ export function MembershipBanner({ href }: { href: string }) {
           >
             {t("common.membership")}
           </Link>{" "}
-          {t("errors.membership.bannerAfter")}
+          {includeTennisSeasonCard
+            ? t("errors.membership.bannerAfterWithTennis")
+            : t("errors.membership.bannerAfter")}
         </p>
       </div>
     </div>
