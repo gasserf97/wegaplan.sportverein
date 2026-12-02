@@ -16,7 +16,7 @@ import {
 import {
   membershipCardEmailHtml,
   membershipCardEmailText,
-} from "@/lib/membership-card";
+} from "@/lib/membership-card-email";
 import { isMailConfigured, mailConfigIssue, sendMail } from "@/lib/mail";
 import {
   buildCourseConfirmationMailCopy,

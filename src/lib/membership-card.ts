@@ -1,10 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { formatBirthDate } from "@/lib/format";
-import {
-  buildMembershipCardData,
-  validityLabel,
-  type MembershipCardData,
-} from "@/lib/membership-card-data";
+import { buildMembershipCardData } from "@/lib/membership-card-data";
 import { isMailConfigured, mailConfigIssue, sendMail } from "@/lib/mail";
 import { resolveConfirmationDelivery } from "@/lib/notification-email";
 import {
@@ -13,169 +8,15 @@ import {
   getClubBrand,
 } from "@/lib/club-brand";
 import { getAppUrl, getPublicAppUrl } from "@/lib/stripe";
-import { ASC_LAJEN } from "@/lib/brand";
+import {
+  membershipCardEmailHtml,
+  membershipCardEmailText,
+} from "@/lib/membership-card-email";
 
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function membershipCardTableHtml(
-  data: MembershipCardData,
-  clubName: string,
-  colors: { start: string; mid: string; end: string },
-  logoUrl: string | null,
-) {
-  const name = escapeHtml(data.name);
-  const memberNo = escapeHtml(data.memberNo);
-  const plan = escapeHtml(data.planTitle);
-  const valid = escapeHtml(
-    validityLabel(data.periodStart, data.periodEnd, data.interval).replace(
-      /^gültig/,
-      "Gültig",
-    ),
-  );
-  const born = escapeHtml(formatBirthDate(data.birthDate));
-  const logoCell = logoUrl
-    ? `<td style="width:42px;vertical-align:top;">
-              <div style="width:42px;height:42px;background:#ffffff;border-radius:6px;padding:4px;box-sizing:border-box;">
-                <img src="${escapeHtml(logoUrl)}" width="34" height="34" alt="" style="display:block;width:34px;height:34px;border:0;" />
-              </div>
-            </td>`
-    : "";
-
-  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:380px;margin:0 0 16px;border-collapse:separate;border-spacing:0;border-radius:16px;overflow:hidden;background:linear-gradient(160deg, ${colors.start} 0%, ${colors.mid} 55%, ${colors.end} 100%);">
-    <tr>
-      <td style="padding:20px 20px 12px 20px;">
-        <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-          <tr>
-            <td style="vertical-align:top;padding-right:12px;">
-              ${
-                data.clubName.trim()
-                  ? `<p style="margin:0;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#ffffff;opacity:0.9;font-weight:bold;">${escapeHtml(data.clubName)}</p>`
-                  : clubName.trim()
-                    ? `<p style="margin:0;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#ffffff;opacity:0.9;font-weight:bold;">${escapeHtml(clubName)}</p>`
-                    : ""
-              }
-              <p style="margin:${data.clubName.trim() || clubName.trim() ? "6px" : "0"} 0 0;font-size:20px;font-weight:bold;line-height:1.25;color:#ffffff;">${escapeHtml(data.cardTitle)}</p>
-            </td>
-            ${logoCell}
-          </tr>
-        </table>
-      </td>
-    </tr>
-    <tr>
-      <td style="padding:0 12px 12px 12px;">
-        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:12px;">
-          <tr>
-            <td style="padding:16px 20px;">
-              <p style="margin:0;font-size:20px;font-weight:bold;color:${colors.mid};">${name}</p>
-              <p style="margin:8px 0 0;font-size:13px;color:#666666;">Nr. ${memberNo} · geb. ${born}</p>
-              <p style="margin:16px 0 0;font-size:14px;font-weight:bold;color:${colors.end};">${plan}</p>
-              <p style="margin:6px 0 0;font-size:13px;font-weight:bold;color:${ASC_LAJEN.dark};">${valid}</p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>`;
-}
-
-function membershipCardBlockText(data: MembershipCardData) {
-  return [
-    data.clubName.trim(),
-    data.cardTitle,
-    data.name,
-    `Nr. ${data.memberNo}`,
-    `geboren ${formatBirthDate(data.birthDate)}`,
-    data.planTitle,
-    validityLabel(data.periodStart, data.periodEnd, data.interval).replace(
-      /^gültig/,
-      "Gültig",
-    ),
-  ]
-    .filter((line) => line.trim().length > 0)
-    .join("\n");
-}
-
-export function membershipCardEmailHtml(
-  cards: MembershipCardData | MembershipCardData[],
-  cardUrl: string,
-  options?: {
-    recipientName?: string;
-    intro?: string;
-    clubName?: string;
-    logoUrl?: string | null;
-    signatureHtml?: string;
-    colors?: { start: string; mid: string; end: string; link: string };
-  },
-) {
-  const clubName = options?.clubName?.trim() || "Sportverein";
-  const colors = options?.colors ?? {
-    start: ASC_LAJEN.red,
-    mid: ASC_LAJEN.navy,
-    end: ASC_LAJEN.green,
-    link: ASC_LAJEN.teal,
-  };
-  const logoUrl = options?.logoUrl?.trim() || null;
-  const list = Array.isArray(cards) ? cards : [cards];
-  const greetingName = escapeHtml(
-    options?.recipientName?.trim() || list[0]?.name || "",
-  );
-  const plural = list.length > 1;
-  const introText =
-    options?.intro ??
-    (plural
-      ? "die Vereinsmitgliedschaften sind bezahlt. Hier sind die digitalen Mitgliedskarten:"
-      : "die Vereinsmitgliedschaft ist bezahlt. Hier ist Ihre digitale Mitgliedskarte:");
-
-  return `<!DOCTYPE html>
-<html lang="de">
-<body style="margin:0;padding:24px;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;color:#151515;">
-  <p style="margin:0 0 16px;font-size:16px;">Guten Tag ${greetingName},</p>
-  <p style="margin:0 0 20px;font-size:15px;line-height:1.5;">
-    ${escapeHtml(introText)}
-  </p>
-  ${list.map((data) => membershipCardTableHtml(data, clubName, colors, logoUrl)).join("\n")}
-  <p style="margin:20px 0 0;font-size:14px;">
-    Karte${plural ? "n" : ""} im Konto öffnen oder drucken:<br />
-    <a href="${escapeHtml(cardUrl)}" style="color:${colors.link};">${escapeHtml(cardUrl)}</a>
-  </p>
-  ${options?.signatureHtml ?? (clubName.trim() ? `<p style="margin:16px 0 0;font-size:13px;color:#666;">${escapeHtml(clubName)}</p>` : "")}
-</body>
-</html>`;
-}
-
-export function membershipCardEmailText(
-  cards: MembershipCardData | MembershipCardData[],
-  cardUrl: string,
-  options?: {
-    recipientName?: string;
-    clubName?: string;
-    signatureText?: string;
-  },
-) {
-  const clubName = options?.clubName?.trim() || "Sportverein";
-  const list = Array.isArray(cards) ? cards : [cards];
-  const greetingName = options?.recipientName?.trim() || list[0]?.name || "";
-  const plural = list.length > 1;
-  const intro = plural
-    ? "die Vereinsmitgliedschaften sind bezahlt. Ihre Mitgliedskarten:"
-    : "die Vereinsmitgliedschaft ist bezahlt. Ihre Mitgliedskarte:";
-
-  return `Guten Tag ${greetingName},
-
-${intro}
-
-${list.map((data) => membershipCardBlockText(data)).join("\n\n---\n\n")}
-
-Karte${plural ? "n" : ""} öffnen: ${cardUrl}
-
-${options?.signatureText ?? clubName}`;
-}
+export {
+  membershipCardEmailHtml,
+  membershipCardEmailText,
+} from "@/lib/membership-card-email";
 
 export type MembershipCardSendResult =
   | { sent: true; alreadySent?: boolean }
