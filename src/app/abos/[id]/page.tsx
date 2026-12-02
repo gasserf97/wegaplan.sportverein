@@ -220,9 +220,11 @@ export default async function SubscriptionDetailPage({
             : formatEuro(displayCents, locale)}
         </p>
         <p className="mt-1 text-sm text-muted-foreground">{perLabel}</p>
-        <p className="mt-4 text-sm leading-6 text-muted-foreground">
-          {membershipHint}
-        </p>
+        {membershipHint ? (
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">
+            {membershipHint}
+          </p>
+        ) : null}
         <p className="mt-2 text-xs">
           <Link href="/konto/familie" className="underline">
             {t("common.familyManage")}

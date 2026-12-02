@@ -476,8 +476,7 @@ export const it = {
       "Il tesseramento è necessario per i corsi. Potete acquistarlo per voi o per i familiari.",
     membershipHintGuestMembershipWithTennis:
       "Il tesseramento è necessario per corsi e tessera stagionale tennis. Potete acquistarlo per voi o per i familiari.",
-    membershipHintGuestAddon:
-      "Solo con tesseramento club valido della persona interessata. Scegliete per chi in famiglia acquistare.",
+    membershipHintGuestAddon: "",
     accountDetails: "Altri dettagli nel mio account.",
     membershipHint: {
       required: "Prima completate il tesseramento al club.",

@@ -439,8 +439,7 @@ export const de = {
       "Die Mitgliedschaft ist Voraussetzung für Kurse. Sie können sie für sich oder für Familienmitglieder kaufen.",
     membershipHintGuestMembershipWithTennis:
       "Die Mitgliedschaft ist Voraussetzung für Kurse und die Tennis-Saisonkarte. Sie können sie für sich oder für Familienmitglieder kaufen.",
-    membershipHintGuestAddon:
-      "Nur mit gültiger Vereinsmitgliedschaft der jeweiligen Person. Sie wählen, für wen in der Familie gekauft wird.",
+    membershipHintGuestAddon: "",
     activeAbo: "Ihre aktive Mitgliedschaft",
     allHaveAbo:
       "Alle ausgewählten Familienmitglieder haben diese Mitgliedschaft bereits. Details unter Mein Konto.",
