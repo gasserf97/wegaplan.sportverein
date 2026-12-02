@@ -10,6 +10,7 @@ import {
   type PlatformClubAdmin,
 } from "@/components/platform-club-admins";
 import { PlatformForm } from "@/components/platform-form";
+import { PlatformClubSampleMails } from "@/components/platform-club-sample-mails";
 import { PlatformResetClubBookingsButton } from "@/components/platform-reset-club-bookings-button";
 import { formatIban } from "@/lib/bank-transfer";
 import { decryptSecret } from "@/lib/club-secrets";
@@ -123,6 +124,17 @@ export default async function ClubSettingsPage({
           </p>
         ) : null}
       </div>
+
+      <section className="rounded-xl border border-border bg-card p-5">
+        <h2 className="text-2xl">test</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Beispiel-Mitgliedskarte und Beispiel-Einzahlungsbestätigung an
+          fabian@wegaplan.com, mit dem Erscheinungsbild dieses Vereins.
+        </p>
+        <div className="mt-4">
+          <PlatformClubSampleMails clubId={club.id} clubName={club.name} />
+        </div>
+      </section>
 
       <section className="rounded-xl border border-destructive/30 bg-card p-5">
         <h2 className="text-2xl">Daten zurücksetzen</h2>

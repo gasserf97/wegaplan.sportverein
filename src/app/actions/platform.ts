@@ -22,6 +22,8 @@ import {
   requestHostHeader,
   runWithClub,
 } from "@/lib/tenant";
+import { sendClubSampleMails } from "@/lib/club-sample-mails";
+import { CLUB_SAMPLE_MAIL_TO } from "@/lib/club-sample-mails-shared";
 import {
   allocateUniqueUsername,
   usernameCandidateFromEmail,
@@ -855,4 +857,33 @@ export async function refreshSectionStripeStatusAction(sectionId: string) {
     );
   }
   redirect(stripeReturnPath(clubId, sectionId, "zurueck"));
+}
+
+export async function sendClubSampleMailsAction(clubId: string): Promise<{
+  error?: string;
+  message?: string;
+}> {
+  const actor = await requirePlatform();
+  if (!actor) return { error: "Bitte anmelden." };
+
+  const club = await prisma.club.findUnique({
+    where: { id: clubId },
+    select: { id: true, slug: true },
+  });
+  if (!club) return { error: "Verein nicht gefunden." };
+
+  const result = await runWithClub(club.id, () => sendClubSampleMails(club.slug));
+
+  if (result.card.sent && result.confirmation.sent) {
+    return {
+      message: `Beispiel-Mitgliedskarte und Beispiel-Einzahlungsbestätigung an ${CLUB_SAMPLE_MAIL_TO} gesendet.`,
+    };
+  }
+  const cardMsg = result.card.sent
+    ? "Mitgliedskarte gesendet"
+    : `Mitgliedskarte: ${result.card.message}`;
+  const confirmationMsg = result.confirmation.sent
+    ? "Einzahlungsbestätigung gesendet"
+    : `Einzahlungsbestätigung: ${result.confirmation.message}`;
+  return { error: `${cardMsg}. ${confirmationMsg}.` };
 }
