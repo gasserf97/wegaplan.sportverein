@@ -4,7 +4,9 @@ import {
   isClubLogoMime,
   readClubLogoBytes,
 } from "@/lib/club-profile";
+import { getCurrentClubRecord } from "@/lib/club-settings";
 import { readPublicAsset } from "@/lib/public-asset";
+import { isLegacyClub } from "@/lib/tenant";
 
 export const runtime = "nodejs";
 
@@ -26,6 +28,11 @@ export async function GET() {
         },
       });
     }
+  }
+
+  const club = await getCurrentClubRecord();
+  if (club && !isLegacyClub(club.slug)) {
+    return new NextResponse(null, { status: 404 });
   }
 
   const fallback = await readPublicAsset("asc-logo-icon.png", {

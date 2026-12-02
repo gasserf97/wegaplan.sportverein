@@ -52,19 +52,23 @@ export async function generateMetadata(): Promise<Metadata> {
   const host = await resolveRequestHost();
   const name = host.kind === "club" ? host.name : "Vereine";
   const brand = host.kind === "club" ? await getClubBrand() : null;
-  const icon = brand?.logoUrl || "/api/club/logo";
+  const icon =
+    brand?.logoUrl ||
+    (brand?.legacy || host.kind !== "club" ? "/api/club/logo" : undefined);
   return {
     title: {
       default: name,
       template: `%s · ${name}`,
     },
-    description: t("home.metaDescription"),
+    description: t("home.metaDescription", { club: name }),
     applicationName: name,
-    icons: {
-      icon: [{ url: icon }],
-      shortcut: [{ url: icon }],
-      apple: [{ url: icon }],
-    },
+    icons: icon
+      ? {
+          icon: [{ url: icon }],
+          shortcut: [{ url: icon }],
+          apple: [{ url: icon }],
+        }
+      : undefined,
     appleWebApp: {
       capable: true,
       title: name,
@@ -122,6 +126,7 @@ export default async function RootLayout({
     (user.role === "ADMIN" || (await canAccessCourseAdmin(user)));
   const brand = await getClubBrand();
   const clubLogo = brand.logoUrl;
+  const impressumUrl = await clubImpressumUrl();
   const courtNav = lockNavigation
     ? { showTennis: false, showVolleyball: false }
     : await loadCourtNavFlags();
@@ -153,6 +158,7 @@ export default async function RootLayout({
               clubName={host.name}
               showWordmark={isLegacyClub(host.slug)}
               clubLogoUrl={clubLogo}
+              impressumUrl={impressumUrl}
             />
             {impersonation ? (
               <ImpersonationBanner
@@ -167,7 +173,7 @@ export default async function RootLayout({
             <SiteFooter
               reserveTabBar={!lockNavigation}
               clubName={host.name}
-              impressumUrl={await clubImpressumUrl()}
+              impressumUrl={impressumUrl}
               showLegacyTagline={isLegacyClub(host.slug)}
               clubLogoUrl={clubLogo}
             />
@@ -182,7 +188,12 @@ export default async function RootLayout({
               <SupportTicketButton isLoggedIn={Boolean(user)} />
             ) : null}
             <ClientChannelCookie />
-            <PwaInstallPrompt isLoggedIn={Boolean(user)} clubLogoUrl={clubLogo} />
+            <PwaInstallPrompt
+              isLoggedIn={Boolean(user)}
+              clubLogoUrl={clubLogo}
+              clubName={host.name}
+              allowBundledLogoFallback={isLegacyClub(host.slug)}
+            />
             {user ? (
               <SessionKeepAlive
                 refreshAfterMs={SESSION_REFRESH_AFTER_SECONDS * 1000}

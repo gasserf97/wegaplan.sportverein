@@ -512,6 +512,7 @@ export default async function AccountPage() {
             childCourses={profile.calendarSyncChildCourses}
             hasChild={minorNames.length > 0}
             showTennis={showTennis}
+            clubName={brand.name}
             httpsUrl={calendarUrls?.httpsUrl ?? null}
             webcalUrl={calendarUrls?.webcalUrl ?? null}
             googleUrl={calendarUrls?.googleUrl ?? null}

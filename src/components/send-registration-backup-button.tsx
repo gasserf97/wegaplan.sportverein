@@ -8,7 +8,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/components/locale-provider";
 
-export function SendRegistrationBackupButton() {
+export function SendRegistrationBackupButton({
+  email = null,
+}: {
+  email?: string | null;
+}) {
   const { t } = useI18n();
   const [state, formAction, pending] = useActionState<
     SendRegistrationBackupState,
@@ -20,7 +24,9 @@ export function SendRegistrationBackupButton() {
       <Button type="submit" variant="outline" disabled={pending}>
         {pending
           ? t("admin.registrationBackupPending")
-          : t("admin.registrationBackupSend")}
+          : email
+            ? t("admin.registrationBackupSendTo", { email })
+            : t("admin.registrationBackupSend")}
       </Button>
       {state && "ok" in state && state.ok ? (
         <p className="text-xs text-emerald-700">{state.message}</p>

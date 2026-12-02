@@ -66,6 +66,7 @@ export function CalendarSyncSection({
   childCourses,
   hasChild,
   showTennis = true,
+  clubName = "Sportverein",
   httpsUrl,
   webcalUrl,
   googleUrl,
@@ -76,11 +77,13 @@ export function CalendarSyncSection({
   childCourses: boolean;
   hasChild: boolean;
   showTennis?: boolean;
+  clubName?: string;
   httpsUrl: string | null;
   webcalUrl: string | null;
   googleUrl: string | null;
 }) {
   const { t } = useI18n();
+  const club = { club: clubName };
   const router = useRouter();
   const [pending, start] = useTransition();
   const [on, setOn] = useState(enabled);
@@ -276,7 +279,7 @@ export function CalendarSyncSection({
           <div className="mt-4 grid gap-3">
             <p className="text-sm text-muted-foreground">
               {isAndroid
-                ? t("account.calendarGoogleAndroidHint")
+                ? t("account.calendarGoogleAndroidHint", club)
                 : t("account.calendarSubscribeHint")}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -333,7 +336,7 @@ export function CalendarSyncSection({
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                   {index + 1}
                 </span>
-                <span className="pt-1 text-foreground">{t(key)}</span>
+                <span className="pt-1 text-foreground">{t(key, club)}</span>
               </li>
             ))}
           </ol>

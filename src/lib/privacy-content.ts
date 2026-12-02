@@ -266,7 +266,7 @@ export function getPrivacyContent(locale: Locale, brand?: ClubBrand): PrivacyCon
     .filter(Boolean)
     .join(", ");
   const president =
-    brand.president.trim() || ASC_CLUB.president;
+    brand.president.trim() || (brand.legacy ? ASC_CLUB.president : "");
   const controller = content.sections[0];
   if (!controller) return content;
   if (locale === "it") {
@@ -277,7 +277,7 @@ export function getPrivacyContent(locale: Locale, brand?: ClubBrand): PrivacyCon
       brand.name,
       address,
       brand.taxId ? `Codice fiscale: ${brand.taxId}` : "",
-      `Rappresentato dal Presidente: ${president}`,
+      president ? `Rappresentato dal Presidente: ${president}` : "",
       controller.paragraphs.at(-1) ?? "",
     ].filter(Boolean);
   } else {
@@ -288,11 +288,11 @@ export function getPrivacyContent(locale: Locale, brand?: ClubBrand): PrivacyCon
       brand.name,
       address,
       brand.taxId ? `Steuernummer: ${brand.taxId}` : "",
-      `Vertreten durch den Präsidenten: ${president}`,
+      president ? `Vertreten durch den Präsidenten: ${president}` : "",
       controller.paragraphs.at(-1) ?? "",
     ].filter(Boolean);
   }
-  if (president !== ASC_CLUB.president) {
+  if (president && president !== ASC_CLUB.president) {
     for (const section of content.sections) {
       section.paragraphs = section.paragraphs.map((paragraph) =>
         paragraph.includes(ASC_CLUB.president)

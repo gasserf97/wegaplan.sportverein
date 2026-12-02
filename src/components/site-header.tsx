@@ -130,6 +130,7 @@ export function SiteHeader({
   clubName = "Sportverein",
   showWordmark = false,
   clubLogoUrl = null,
+  impressumUrl = "",
 }: {
   user: SessionUser | null;
   showAdmin?: boolean;
@@ -141,6 +142,7 @@ export function SiteHeader({
   clubName?: string;
   showWordmark?: boolean;
   clubLogoUrl?: string | null;
+  impressumUrl?: string;
 }) {
   const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -155,13 +157,22 @@ export function SiteHeader({
           className="flex shrink-0 items-center gap-2 sm:gap-3"
           aria-label={clubName}
         >
-          <ClubLogo variant="icon" href={null} priority src={clubLogoUrl} />
+          <ClubLogo
+            variant="icon"
+            href={null}
+            priority
+            src={clubLogoUrl}
+            allowBundledFallback={showWordmark}
+            alt=""
+          />
           {showWordmark ? (
             <ClubLogo
               variant="wordmark"
               href={null}
               priority
+              allowBundledFallback
               className="hidden h-8 lg:block lg:h-9"
+              alt=""
             />
           ) : (
             <span className="hidden font-heading text-sm font-semibold sm:inline">
@@ -229,7 +240,28 @@ export function SiteHeader({
             <SheetContent side="right" className="w-72">
               <SheetHeader>
                 <SheetTitle className="sr-only">{clubName}</SheetTitle>
-                <ClubLogo variant="wordmark" href={null} className="h-8" />
+                {showWordmark ? (
+                  <ClubLogo
+                    variant="wordmark"
+                    href={null}
+                    allowBundledFallback
+                    className="h-8"
+                    alt=""
+                  />
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <ClubLogo
+                      variant="icon"
+                      href={null}
+                      src={clubLogoUrl}
+                      className="size-8"
+                      alt=""
+                    />
+                    <span className="font-heading text-sm font-semibold">
+                      {clubName}
+                    </span>
+                  </div>
+                )}
               </SheetHeader>
               <div className="flex flex-col gap-4 px-4 pb-6">
                 {user ? (
@@ -257,13 +289,15 @@ export function SiteHeader({
                     <MobileNavLink href="/datenschutz" className={linkClass}>
                       {t("nav.privacy")}
                     </MobileNavLink>
-                    <MobileNavLink
-                      href="https://asclajen.com/impressum"
-                      className={linkClass}
-                      external
-                    >
-                      {t("nav.impressum")}
-                    </MobileNavLink>
+                    {impressumUrl ? (
+                      <MobileNavLink
+                        href={impressumUrl}
+                        className={linkClass}
+                        external
+                      >
+                        {t("nav.impressum")}
+                      </MobileNavLink>
+                    ) : null}
                   </nav>
                 )}
                 {user ? (

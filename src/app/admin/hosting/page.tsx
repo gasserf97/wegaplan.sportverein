@@ -4,10 +4,12 @@ import { redirect } from "next/navigation";
 import { HostingMetricCards } from "@/components/hosting-metrics";
 import { SendRegistrationBackupButton } from "@/components/send-registration-backup-button";
 import { getCurrentUser } from "@/lib/auth";
+import { registrationBackupEmailSetting } from "@/lib/club-settings";
 import { formatDateTime } from "@/lib/format";
 import { getClubUsage } from "@/lib/hosting-health";
 import { getServerI18n } from "@/lib/i18n";
 import { canAccessStaffAdmin } from "@/lib/permissions";
+import { registrationBackupRecipients } from "@/lib/registration-backup";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getServerI18n();
@@ -21,6 +23,9 @@ export default async function AdminHostingPage() {
   if (!(await canAccessStaffAdmin(user))) redirect("/admin");
 
   const report = await getClubUsage();
+  const configuredEmail = (await registrationBackupEmailSetting())?.trim() ?? "";
+  const { recipients } = await registrationBackupRecipients();
+  const backupEmail = configuredEmail || recipients[0] || "";
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
@@ -41,10 +46,12 @@ export default async function AdminHostingPage() {
           {t("admin.registrationBackupTitle")}
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          {t("admin.registrationBackupHint")}
+          {backupEmail
+            ? t("admin.registrationBackupHintTo", { email: backupEmail })
+            : t("admin.registrationBackupHint")}
         </p>
         <div className="mt-4">
-          <SendRegistrationBackupButton />
+          <SendRegistrationBackupButton email={backupEmail || null} />
         </div>
       </section>
 

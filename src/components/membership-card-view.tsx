@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ASC_LAJEN, ASC_LOGOS } from "@/lib/brand";
+import { ASC_LAJEN } from "@/lib/brand";
 import { formatBirthDate } from "@/lib/format";
 import {
   buildMembershipCardData,
@@ -21,7 +21,7 @@ export function MembershipCardView({
   const start = colors?.start ?? ASC_LAJEN.red;
   const mid = colors?.mid ?? ASC_LAJEN.navy;
   const end = colors?.end ?? ASC_LAJEN.green;
-  const mark = logoUrl || ASC_LOGOS.icon;
+  const mark = logoUrl?.trim() || "";
   return (
     <article
       className="membership-card overflow-hidden rounded-2xl text-white shadow-lg print:max-w-[380px] print:shadow-none"
@@ -43,23 +43,25 @@ export function MembershipCardView({
             {data.cardTitle}
           </h2>
         </div>
-        <span
-          className="rounded-md p-1"
-          style={{
-            backgroundColor: "#ffffff",
-            printColorAdjust: "exact",
-            WebkitPrintColorAdjust: "exact",
-          }}
-        >
-          <Image
-            src={mark}
-            alt=""
-            width={40}
-            height={40}
-            unoptimized={Boolean(logoUrl)}
-            className="size-10 object-contain"
-          />
-        </span>
+        {mark ? (
+          <span
+            className="rounded-md p-1"
+            style={{
+              backgroundColor: "#ffffff",
+              printColorAdjust: "exact",
+              WebkitPrintColorAdjust: "exact",
+            }}
+          >
+            <Image
+              src={mark}
+              alt=""
+              width={40}
+              height={40}
+              unoptimized
+              className="size-10 object-contain"
+            />
+          </span>
+        ) : null}
       </div>
       <div
         className="mx-3 mb-3 rounded-xl px-5 py-4"

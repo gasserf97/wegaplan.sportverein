@@ -27,6 +27,7 @@ function membershipCardTableHtml(
   data: MembershipCardData,
   clubName: string,
   colors: { start: string; mid: string; end: string },
+  logoUrl: string | null,
 ) {
   const name = escapeHtml(data.name);
   const memberNo = escapeHtml(data.memberNo);
@@ -38,7 +39,13 @@ function membershipCardTableHtml(
     ),
   );
   const born = escapeHtml(formatBirthDate(data.birthDate));
-  const logoUrl = `${getPublicAppUrl()}/api/club/logo`;
+  const logoCell = logoUrl
+    ? `<td style="width:42px;vertical-align:top;">
+              <div style="width:42px;height:42px;background:#ffffff;border-radius:6px;padding:4px;box-sizing:border-box;">
+                <img src="${escapeHtml(logoUrl)}" width="34" height="34" alt="" style="display:block;width:34px;height:34px;border:0;" />
+              </div>
+            </td>`
+    : "";
 
   return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:380px;margin:0 0 16px;border-collapse:separate;border-spacing:0;border-radius:16px;overflow:hidden;background:linear-gradient(160deg, ${colors.start} 0%, ${colors.mid} 55%, ${colors.end} 100%);">
     <tr>
@@ -55,11 +62,7 @@ function membershipCardTableHtml(
               }
               <p style="margin:${data.clubName.trim() || clubName.trim() ? "6px" : "0"} 0 0;font-size:20px;font-weight:bold;line-height:1.25;color:#ffffff;">${escapeHtml(data.cardTitle)}</p>
             </td>
-            <td style="width:42px;vertical-align:top;">
-              <div style="width:42px;height:42px;background:#ffffff;border-radius:6px;padding:4px;box-sizing:border-box;">
-                <img src="${escapeHtml(logoUrl)}" width="34" height="34" alt="" style="display:block;width:34px;height:34px;border:0;" />
-              </div>
-            </td>
+            ${logoCell}
           </tr>
         </table>
       </td>
@@ -105,6 +108,7 @@ export function membershipCardEmailHtml(
     recipientName?: string;
     intro?: string;
     clubName?: string;
+    logoUrl?: string | null;
     signatureHtml?: string;
     colors?: { start: string; mid: string; end: string; link: string };
   },
@@ -116,6 +120,7 @@ export function membershipCardEmailHtml(
     end: ASC_LAJEN.green,
     link: ASC_LAJEN.teal,
   };
+  const logoUrl = options?.logoUrl?.trim() || null;
   const list = Array.isArray(cards) ? cards : [cards];
   const greetingName = escapeHtml(
     options?.recipientName?.trim() || list[0]?.name || "",
@@ -134,7 +139,7 @@ export function membershipCardEmailHtml(
   <p style="margin:0 0 20px;font-size:15px;line-height:1.5;">
     ${escapeHtml(introText)}
   </p>
-  ${list.map((data) => membershipCardTableHtml(data, clubName, colors)).join("\n")}
+  ${list.map((data) => membershipCardTableHtml(data, clubName, colors, logoUrl)).join("\n")}
   <p style="margin:20px 0 0;font-size:14px;">
     Karte${plural ? "n" : ""} im Konto öffnen oder drucken:<br />
     <a href="${escapeHtml(cardUrl)}" style="color:${colors.link};">${escapeHtml(cardUrl)}</a>
@@ -280,9 +285,11 @@ async function sendMembershipCardGroup(
   const cardUrl = `${await getAppUrl()}/konto/mitgliedskarte`;
   const signatureText = clubBrandEmailSignatureText(brand);
   const signatureHtml = clubBrandEmailSignatureHtml(brand);
+  const logoPath = brand.logoUrl || (brand.legacy ? "/api/club/logo" : null);
   const html = membershipCardEmailHtml(cards, cardUrl, {
     recipientName: primary.greetingName,
     clubName,
+    logoUrl: logoPath ? `${getPublicAppUrl()}${logoPath}` : null,
     signatureHtml,
     colors: {
       start: brand.colorCardStart,

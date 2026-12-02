@@ -151,9 +151,9 @@ export function ClubBrandForm({ brand }: { brand: ClubBrand }) {
       <p className="text-xs text-muted-foreground">
         Diese Angaben stehen auf der Mitgliedskarte, in der
         Einzahlungsbestätigung, auf der Tennis-Quittung und im Datenschutz.
-        Der Text der Schreiben bleibt, nur die Werte werden eingesetzt. Leere
-        Felder behalten beim Verein Lajen die bisherigen Angaben. Die
-        Sektionsfarben bleiben eigene Farben.
+        Der Aufbau der Schreiben bleibt, nur die Werte werden eingesetzt. Leere
+        Felder nutzen den Vereinsnamen bzw. keine Angabe. Die Sektionsfarben
+        bleiben eigene Farben.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field name="letterName" label="Name auf Belegen" defaultValue={brand.name} />

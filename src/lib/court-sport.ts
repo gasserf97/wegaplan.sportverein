@@ -38,7 +38,7 @@ export function courtPlaceCopy(sport: CourtSport, locale: Locale = "de") {
         place: "campo da pallavolo",
         placeTitle: "Campo da pallavolo",
         section: "Pallavolo",
-        clubLine: "PALLAVOLO ASC LAJEN",
+        clubLine: "PALLAVOLO",
         seasonCard: "tessera stagionale di pallavolo",
         adminDurationHint:
           "Come admin o admin della sezione pallavolo potete prenotare più di 2 ore.",
@@ -48,7 +48,7 @@ export function courtPlaceCopy(sport: CourtSport, locale: Locale = "de") {
       place: "Volleyballplatz",
       placeTitle: "Volleyballplatz",
       section: "Volleyball",
-      clubLine: "VOLLEYBALL ASC LAJEN",
+      clubLine: "VOLLEYBALL",
       seasonCard: "Volleyball-Saisonkarte",
       adminDurationHint:
         "Als Admin oder Volleyball-Sektions-Admin können Sie länger als 2 Stunden buchen.",
@@ -60,7 +60,7 @@ export function courtPlaceCopy(sport: CourtSport, locale: Locale = "de") {
       place: "campo da tennis",
       placeTitle: "Campo da tennis",
       section: "Tennis",
-      clubLine: "TENNIS CLUB ASC LAJEN",
+      clubLine: "TENNIS CLUB",
       seasonCard: "tessera stagionale di tennis",
       adminDurationHint:
         "Come admin o admin della sezione tennis potete prenotare più di 2 ore.",
@@ -70,7 +70,7 @@ export function courtPlaceCopy(sport: CourtSport, locale: Locale = "de") {
     place: "Tennisplatz",
     placeTitle: "Tennisplatz",
     section: "Tennis",
-    clubLine: "TENNIS CLUB ASC LAJEN",
+    clubLine: "TENNIS CLUB",
     seasonCard: "Tennis-Saisonkarte",
     adminDurationHint:
       "Als Admin oder Tennis-Sektions-Admin können Sie länger als 2 Stunden buchen.",

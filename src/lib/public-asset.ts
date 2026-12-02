@@ -11,7 +11,8 @@ import { isLegacyClub } from "@/lib/tenant";
 /**
  * Feste Pfade, damit Next.js beim Build nur diese Dateien traced
  * (kein dynamisches path.join(cwd, filename)).
- * Das Vereinszeichen nutzt ein hinterlegtes PNG oder JPG, sonst die Datei in public.
+ * Das Vereinszeichen nutzt ein hinterlegtes PNG oder JPG, sonst nur
+ * beim Legacy-Verein ASC Lajen die Datei in public.
  */
 export async function readPublicAsset(
   filename: "asc-logo-icon.png" | "asc-stamp-signature.jpg",
@@ -29,6 +30,11 @@ export async function readPublicAsset(
             const custom = await readClubLogoBytes();
             if (custom) return custom;
           }
+          const club = await getCurrentClubRecord();
+          if (club && !isLegacyClub(club.slug)) return null;
+        } else {
+          const club = await getCurrentClubRecord();
+          if (club && !isLegacyClub(club.slug)) return null;
         }
         return await fs.readFile(
           path.join(process.cwd(), "public/asc-logo-icon.png"),
@@ -44,6 +50,9 @@ export async function readPublicAsset(
             const custom = await readClubStampBytes();
             if (custom) return custom;
           }
+          const club = await getCurrentClubRecord();
+          if (club && !isLegacyClub(club.slug)) return null;
+        } else {
           const club = await getCurrentClubRecord();
           if (club && !isLegacyClub(club.slug)) return null;
         }

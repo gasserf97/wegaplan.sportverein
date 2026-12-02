@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { CLUB_PROFILE_ID } from "@/lib/club-profile";
 import { getCurrentClubRecord } from "@/lib/club-settings";
 import { prisma } from "@/lib/prisma";
 import { isHexColor } from "@/lib/club-brand";
+import { isLegacyClub } from "@/lib/tenant";
 import { deleteStoredFile, saveClubLogo, saveClubStamp } from "@/lib/uploads";
 
 export type ClubLogoState = { error: string } | { ok: true } | null;
@@ -216,6 +218,16 @@ export async function updateClubBrandAction(
     create: { clubId: club.id, ...data },
     update: data,
   });
+
+  // Legacy-Einzahlungsbestätigung liest zusätzlich ClubProfile.presidentName.
+  if (isLegacyClub(club.slug) && data.president) {
+    await prisma.clubProfile.upsert({
+      where: { id: CLUB_PROFILE_ID },
+      create: { id: CLUB_PROFILE_ID, presidentName: data.president },
+      update: { presidentName: data.president },
+    });
+  }
+
   revalidateClubLogo();
   revalidatePath("/datenschutz");
   revalidatePath("/konto");

@@ -28,11 +28,18 @@ import {
   snoozePwaInstallPrompt,
 } from "@/lib/pwa-install";
 
-function IosInstallSteps({ t }: { t: (key: string) => string }) {
+function IosInstallSteps({
+  t,
+  clubName,
+}: {
+  t: (key: string, params?: Record<string, string | number>) => string;
+  clubName: string;
+}) {
+  const club = { club: clubName };
   const steps = [
-    t("pwa.iosStep1"),
-    t("pwa.iosStep2"),
-    t("pwa.iosStep3"),
+    t("pwa.iosStep1", club),
+    t("pwa.iosStep2", club),
+    t("pwa.iosStep3", club),
   ] as const;
 
   return (
@@ -65,11 +72,16 @@ function consumeInstallAppQuery() {
 export function PwaInstallPrompt({
   isLoggedIn,
   clubLogoUrl = null,
+  clubName = "Sportverein",
+  allowBundledLogoFallback = false,
 }: {
   isLoggedIn: boolean;
   clubLogoUrl?: string | null;
+  clubName?: string;
+  allowBundledLogoFallback?: boolean;
 }) {
   const { t } = useI18n();
+  const club = { club: clubName };
   const [open, setOpen] = useState(false);
   const [installing, setInstalling] = useState(false);
   const [iosMode, setIosMode] = useState(false);
@@ -151,7 +163,7 @@ export function PwaInstallPrompt({
     if (iosMode && needsSafari) {
       const ok = openCurrentPageInSafari();
       if (!ok) {
-        setShareNote(t("pwa.iosSafariOnly"));
+        setShareNote(t("pwa.iosSafariOnly", club));
       }
       return;
     }
@@ -197,13 +209,22 @@ export function PwaInstallPrompt({
       <DialogContent className="sm:max-w-md" showCloseButton>
         <DialogHeader>
           <div className="mb-1">
-            <ClubLogo variant="icon" href={null} src={clubLogoUrl} className="size-10" />
+            <ClubLogo
+              variant="icon"
+              href={null}
+              src={clubLogoUrl}
+              allowBundledFallback={allowBundledLogoFallback}
+              className="size-10"
+              alt=""
+            />
           </div>
           <DialogTitle>{t("pwa.title")}</DialogTitle>
-          <DialogDescription>{t("pwa.description")}</DialogDescription>
+          <DialogDescription>{t("pwa.description", club)}</DialogDescription>
         </DialogHeader>
 
-        {manualHint && iosSafariGuide ? <IosInstallSteps t={t} /> : null}
+        {manualHint && iosSafariGuide ? (
+          <IosInstallSteps t={t} clubName={clubName} />
+        ) : null}
 
         {shareNote ? (
           <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
@@ -212,7 +233,9 @@ export function PwaInstallPrompt({
         ) : null}
 
         {manualHint && !iosMode ? (
-          <p className="text-sm text-muted-foreground">{t("pwa.manualHint")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("pwa.manualHint", club)}
+          </p>
         ) : null}
 
         <DialogFooter>

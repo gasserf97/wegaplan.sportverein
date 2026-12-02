@@ -154,8 +154,8 @@ export const it = {
     perSeasonRange: "per periodo ({range})",
     perDay: "al giorno",
     perMinute: "al minuto",
-    clubName: "ASC Lajen",
-    clubSubtitle: "Raiffeisen",
+    clubName: "Sportverein",
+    clubSubtitle: "",
   },
   auth: {
     loginTitle: "Accedi",
@@ -247,8 +247,8 @@ export const it = {
   },
   home: {
     metaDescription:
-      "Corsi, abbonamenti, prenotazione campi da tennis e veicoli – ASC Lajen Raiffeisen.",
-    eyebrow: "ASC Lajen Raiffeisen",
+      "Corsi, abbonamenti e iscrizioni per i membri di {club} – prenota e paga online.",
+    eyebrow: "{club}",
     headingMember: "Prenota corsi e partecipa.",
     headingGuest: "Prima diventa membro, poi partecipa.",
     descMember:
@@ -698,19 +698,19 @@ export const it = {
     calendarGoogleAndroidStep7:
       "Scorrete in basso, toccate «Impostazioni», poi «Altri calendari».",
     calendarGoogleAndroidStep8:
-      "Toccate «ASC Lajen» e attivate «Sincronizza». Poi compaiono gli appuntamenti.",
+      "Toccate «{club}» e attivate «Sincronizza». Poi compaiono gli appuntamenti.",
     calendarGoogleIosStep1:
       "In basso toccate «Apri Google» e aggiungete il calendario.",
     calendarGoogleIosStep2: "Aprite l’app «Google Calendar».",
     calendarGoogleIosStep3: "A sinistra toccate «Menu».",
-    calendarGoogleIosStep4: "Attivate l’interruttore di «ASC Lajen».",
+    calendarGoogleIosStep4: "Attivate l’interruttore di «{club}».",
     calendarGoogleDesktopStep1: "In basso cliccate «Apri Google».",
     calendarGoogleDesktopStep2:
       "Cliccate «Aggiungi». Il messaggio «Richiedi accesso» potete chiuderlo.",
     calendarGoogleDesktopStep3:
-      "A sinistra, sotto «Altri calendari», selezionate «ASC Lajen».",
+      "A sinistra, sotto «Altri calendari», selezionate «{club}».",
     calendarGoogleAndroidHint:
-      "Toccate «A Google Calendar» – compare una breve guida. Il link viene copiato; in Chrome incollarlo, aggiungere, poi nell’app Calendar attivare «Sincronizza» per ASC Lajen.",
+      "Toccate «A Google Calendar» – compare una breve guida. Il link viene copiato; in Chrome incollarlo, aggiungere, poi nell’app Calendar attivare «Sincronizza» per {club}.",
     calendarGoogleAndroidAlt: "In alternativa: copia link + Da URL",
     calendarGoogleAndroidFallback:
       "Se manca nell’app: Menu → Impostazioni → toccate il calendario → attivate Sincronizza.",
@@ -915,8 +915,11 @@ export const it = {
     hostingPeak: "Massimo: {value} · {time}",
     registrationBackupTitle: "Backup abbonamenti, corsi e soci",
     registrationBackupHint:
-      "Lunedì e giovedì vengono inviati due file Excel a info@asclajen.com: iscrizioni (abbonamenti/corsi) e l’anagrafica soci (dati, telefono, e-mail, codice fiscale, abbonamenti).",
-    registrationBackupSend: "Invia ora a info@asclajen.com",
+      "Lunedì e giovedì vengono inviati due file Excel all’indirizzo di backup configurato: iscrizioni (abbonamenti/corsi) e l’anagrafica soci (dati, telefono, e-mail, codice fiscale, abbonamenti).",
+    registrationBackupHintTo:
+      "Lunedì e giovedì vengono inviati due file Excel a {email}: iscrizioni (abbonamenti/corsi) e l’anagrafica soci (dati, telefono, e-mail, codice fiscale, abbonamenti).",
+    registrationBackupSend: "Invia ora il backup",
+    registrationBackupSendTo: "Invia ora a {email}",
     registrationBackupPending: "Invio in corso…",
     coursesTitle: "Gestione corsi",
     coursesDescGlobal: "Tutti i corsi del club – come admin principale.",
@@ -1077,7 +1080,7 @@ export const it = {
   pwa: {
     title: "Installare come app?",
     description:
-      "Salva ASC Lajen sul desktop o sulla schermata Home – così apri l’app del club più velocemente, come un’app normale.",
+      "Salva {club} sul desktop o sulla schermata Home – così apri l’app del club più velocemente, come un’app normale.",
     install: "Installa come app",
     later: "Ricordamelo più tardi",
     iosHint:
@@ -1088,15 +1091,15 @@ export const it = {
       "Tocca in basso nella barra di Safari Condividi (quadrato con freccia verso l’alto).",
     iosStep2:
       "Scorri l’elenco e scegli «Aggiungi alla schermata Home».",
-    iosStep3: "Conferma con «Aggiungi» – l’app si chiama «ASC Lajen».",
+    iosStep3: "Conferma con «Aggiungi» – l’app si chiama «{club}».",
     iosOpenSafari: "Apri in Safari",
     iosSafariOnly:
       "Apri questa pagina in Safari. Gli altri browser e l’app Google su iPhone non possono salvare l’app.",
     iosSafariRedirect:
-      "Apriamo Safari – lì potete aggiungere ASC Lajen alla schermata Home.",
+      "Apriamo Safari – lì potete aggiungere {club} alla schermata Home.",
     navInstall: "Installa come app",
     manualHint:
-      "Nel menu del browser scegli «Installa app» o «Aggiungi al Dock». Il collegamento si chiama «ASC Lajen».",
+      "Nel menu del browser scegli «Installa app» o «Aggiungi al Dock». Il collegamento si chiama «{club}».",
     installing: "Installazione…",
   },
 

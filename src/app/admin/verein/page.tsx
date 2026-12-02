@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ClubBrandForm, ClubStampForm } from "@/components/club-brand-form";
 import { ClubLogoForm } from "@/components/club-logo-form";
-import { ClubPresidentForm } from "@/components/club-president-form";
 import { SectionSettingsGroup } from "@/components/section-admin";
 import { ASC_LOGOS } from "@/lib/brand";
 import { getClubBrand } from "@/lib/club-brand";
@@ -37,9 +36,6 @@ export default async function ClubAdminPage() {
         </SectionSettingsGroup>
         <SectionSettingsGroup title="Angaben und Farben">
           <ClubBrandForm brand={brand} />
-        </SectionSettingsGroup>
-        <SectionSettingsGroup title="Präsident">
-          <ClubPresidentForm presidentName={brand.president} />
         </SectionSettingsGroup>
       </div>
     </div>
