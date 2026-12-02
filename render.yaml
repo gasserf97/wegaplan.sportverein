@@ -1,7 +1,7 @@
 # Neues Multi-Verein-Blueprint – eigene Resource-Namen.
 # Legt eine zweite Render-Instanz an und lässt die bestehende
 # ASC-Lajen-Instanz (asclajen / asclajen-db) unberührt.
-# Deploy: Render → New → Blueprint → Branch cursor/multi-club-subdomains-1718
+# Deploy: Render → New → Blueprint → Branch main
 
 services:
   - type: web
@@ -10,7 +10,7 @@ services:
     region: frankfurt
     plan: starter
     repo: https://github.com/gasserf97/wegaplan.sportverein.git
-    branch: cursor/multi-club-subdomains-1718
+    branch: main
     # Build hat kein privates Netz: die interne DB-URL (dpg-…-a) ist dort nicht erreichbar.
     buildCommand: npm ci && npx prisma generate && npm run build
     # Nur Migrationen – kein Seed (keine Demo-Zugänge/Passwörter in Produktion).
@@ -86,7 +86,7 @@ services:
     region: frankfurt
     plan: starter
     repo: https://github.com/gasserf97/wegaplan.sportverein.git
-    branch: cursor/multi-club-subdomains-1718
+    branch: main
     schedule: "15 * * * *"
     buildCommand: "true"
     startCommand: node scripts/trigger-renewals-cron.mjs
@@ -105,7 +105,7 @@ services:
     region: frankfurt
     plan: starter
     repo: https://github.com/gasserf97/wegaplan.sportverein.git
-    branch: cursor/multi-club-subdomains-1718
+    branch: main
     schedule: "0 6 * * 1,4"
     buildCommand: "true"
     startCommand: node scripts/trigger-registration-backup-cron.mjs
