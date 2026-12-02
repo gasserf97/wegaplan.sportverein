@@ -164,13 +164,16 @@ async function drawCard(
   }
 
   const headerMaxWidth = logoX - pad - 10;
-  page.drawText(winAnsi("ASC LAJEN RAIFFEISEN"), {
-    x: pad,
-    y: CARD_HEIGHT - 32,
-    size: 8,
-    font: fonts.bold,
-    color: white,
-  });
+  const clubName = data.clubName.trim();
+  if (clubName) {
+    page.drawText(winAnsi(clubName.toLocaleUpperCase("de-DE")), {
+      x: pad,
+      y: CARD_HEIGHT - 32,
+      size: 8,
+      font: fonts.bold,
+      color: white,
+    });
+  }
 
   const titleSize = 18;
   const titleLines = cardTitleLines(
@@ -179,7 +182,7 @@ async function drawCard(
     titleSize,
     headerMaxWidth,
   );
-  let titleY = CARD_HEIGHT - 56;
+  let titleY = clubName ? CARD_HEIGHT - 56 : CARD_HEIGHT - 40;
   for (const line of titleLines) {
     page.drawText(line, {
       x: pad,
@@ -248,8 +251,11 @@ async function drawCard(
 export async function buildMembershipCardPdf(data: MembershipCardData) {
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${data.cardTitle} – ${data.name}`);
-  pdf.setAuthor("ASC Lajen Raiffeisen");
-  pdf.setCreator("ASC Lajen Raiffeisen");
+  const clubName = data.clubName.trim();
+  if (clubName) {
+    pdf.setAuthor(winAnsi(clubName));
+    pdf.setCreator(winAnsi(clubName));
+  }
   pdf.setLanguage("de-IT");
 
   const regular = await pdf.embedFont(StandardFonts.Helvetica);

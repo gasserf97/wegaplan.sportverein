@@ -37,8 +37,12 @@ function membershipCardTableHtml(data: MembershipCardData) {
         <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
           <tr>
             <td style="vertical-align:top;padding-right:12px;">
-              <p style="margin:0;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#ffffff;opacity:0.9;font-weight:bold;">ASC Lajen Raiffeisen</p>
-              <p style="margin:6px 0 0;font-size:20px;font-weight:bold;line-height:1.25;color:#ffffff;">${escapeHtml(data.cardTitle)}</p>
+              ${
+                data.clubName.trim()
+                  ? `<p style="margin:0;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#ffffff;opacity:0.9;font-weight:bold;">${escapeHtml(data.clubName)}</p>`
+                  : ""
+              }
+              <p style="margin:${data.clubName.trim() ? "6px" : "0"} 0 0;font-size:20px;font-weight:bold;line-height:1.25;color:#ffffff;">${escapeHtml(data.cardTitle)}</p>
             </td>
             <td style="width:42px;vertical-align:top;">
               <div style="width:42px;height:42px;background:#ffffff;border-radius:6px;padding:4px;box-sizing:border-box;">
@@ -68,6 +72,7 @@ function membershipCardTableHtml(data: MembershipCardData) {
 
 function membershipCardBlockText(data: MembershipCardData) {
   return [
+    data.clubName.trim(),
     data.cardTitle,
     data.name,
     `Nr. ${data.memberNo}`,
@@ -77,7 +82,9 @@ function membershipCardBlockText(data: MembershipCardData) {
       /^gültig/,
       "Gültig",
     ),
-  ].join("\n");
+  ]
+    .filter((line) => line.trim().length > 0)
+    .join("\n");
 }
 
 export function membershipCardEmailHtml(
@@ -108,7 +115,11 @@ export function membershipCardEmailHtml(
     Karte${plural ? "n" : ""} im Konto öffnen oder drucken:<br />
     <a href="${escapeHtml(cardUrl)}" style="color:${ASC_LAJEN.teal};">${escapeHtml(cardUrl)}</a>
   </p>
-  <p style="margin:16px 0 0;font-size:13px;color:#666;">ASC Lajen Raiffeisen</p>
+  ${
+    list[0]?.clubName.trim()
+      ? `<p style="margin:16px 0 0;font-size:13px;color:#666;">${escapeHtml(list[0].clubName)}</p>`
+      : ""
+  }
 </body>
 </html>`;
 }
@@ -131,9 +142,9 @@ ${intro}
 
 ${list.map((data) => membershipCardBlockText(data)).join("\n\n---\n\n")}
 
-Karte${plural ? "n" : ""} öffnen: ${cardUrl}
-
-ASC Lajen Raiffeisen`;
+Karte${plural ? "n" : ""} öffnen: ${cardUrl}${
+    list[0]?.clubName.trim() ? `\n\n${list[0].clubName.trim()}` : ""
+  }`;
 }
 
 export type MembershipCardSendResult =
@@ -247,10 +258,12 @@ async function sendMembershipCardGroup(
     recipientName: primary.greetingName,
   });
   const names = [...new Set(cards.map((card) => card.name))].join(", ");
-  const subject =
+  const clubName = cards.find((card) => card.clubName.trim())?.clubName.trim();
+  const subject = `${
     cards.length > 1
-      ? `Vereinsmitgliedschaften für ${names} – ASC Lajen`
-      : `Vereinsmitgliedschaft für ${names} – ASC Lajen`;
+      ? `Vereinsmitgliedschaften für ${names}`
+      : `Vereinsmitgliedschaft für ${names}`
+  }${clubName ? ` – ${clubName}` : ""}`;
 
   try {
     const result = await sendMail({

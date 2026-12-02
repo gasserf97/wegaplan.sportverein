@@ -1,4 +1,6 @@
 import {
+  DEFAULT_MEMBERSHIP_CARD_TITLE,
+  MEMBERSHIP_CARD_CLUB_NAME,
   membershipPeriodYear,
   resolveMembershipCardTitle,
 } from "@/lib/confirmation-title";
@@ -8,6 +10,7 @@ export type MembershipCardData = {
   name: string;
   memberNo: string;
   birthDate: Date;
+  clubName: string;
   cardTitle: string;
   planTitle: string;
   periodStart: Date | null;
@@ -29,9 +32,10 @@ export function buildMembershipCardData(input: {
     name: input.name,
     memberNo: membershipNumber(input.userId),
     birthDate: input.birthDate,
+    clubName: MEMBERSHIP_CARD_CLUB_NAME,
     cardTitle: resolveMembershipCardTitle(
       input.confirmationTitle,
-      undefined,
+      input.planTitle.trim() || DEFAULT_MEMBERSHIP_CARD_TITLE,
       membershipPeriodYear(input.periodStart, input.periodEnd),
     ),
     planTitle: input.planTitle,
@@ -43,7 +47,7 @@ export function buildMembershipCardData(input: {
 
 export function membershipNumber(userId: string) {
   const short = userId.replace(/[^a-zA-Z0-9]/g, "").slice(-6).toUpperCase();
-  return `ASC-${short || "000000"}`;
+  return short || "000000";
 }
 
 export function validityLabel(

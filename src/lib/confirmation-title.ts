@@ -1,4 +1,7 @@
-export const DEFAULT_MEMBERSHIP_CARD_TITLE = "ASC Lajen Mitgliedskarte";
+export const DEFAULT_MEMBERSHIP_CARD_TITLE = "Mitgliedskarte";
+
+/** Name des Vereins auf der Mitgliedskarte. */
+export const MEMBERSHIP_CARD_CLUB_NAME = "Sportverein";
 
 /** Jahr aus einem Datum (lokal), oder null wenn ungültig. */
 export function yearFromDate(date: Date | null | undefined): number | null {
