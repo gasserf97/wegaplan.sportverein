@@ -64,14 +64,16 @@ export default async function AdminCourtsPage() {
       <p className="mt-2 text-muted-foreground">
         Plätze anlegen, sperren und Reservierungen verwalten.
       </p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Link
-          href="/admin/tennisplaetze/reporting"
-          className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
-        >
-          Saison-Reporting
-        </Link>
-      </div>
+      {courts.length > 0 ? (
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            href="/admin/tennisplaetze/reporting"
+            className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+          >
+            Saison-Reporting
+          </Link>
+        </div>
+      ) : null}
       <div className="mt-8">
         <AdminCourtsPanel
           sections={sections}

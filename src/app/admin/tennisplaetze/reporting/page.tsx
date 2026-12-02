@@ -21,6 +21,7 @@ import {
 } from "@/lib/tennis-season-report";
 import { canAccessStaffAdmin, canAccessTennisReporting } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,11 @@ export default async function TennisSeasonReportingPage({
   searchParams: Promise<{ saison?: string }>;
 }) {
   const manager = await requireCourseManager();
-  if (!manager || !(await canAccessTennisReporting(manager))) {
+  if (
+    !manager ||
+    !(await canAccessTennisReporting(manager)) ||
+    !(await hasAnyTennisCourt())
+  ) {
     redirect("/admin");
   }
   const isStaffAdmin = await canAccessStaffAdmin(manager);

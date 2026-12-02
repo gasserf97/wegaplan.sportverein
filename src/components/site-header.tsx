@@ -23,6 +23,7 @@ function NavLinks({
   user,
   showAdmin,
   showFleet,
+  showTennis = true,
   linkClass,
   LinkComponent = Link,
   showPwaInstall = false,
@@ -31,6 +32,7 @@ function NavLinks({
   user: SessionUser | null;
   showAdmin?: boolean;
   showFleet?: boolean;
+  showTennis?: boolean;
   linkClass: string;
   LinkComponent?: React.ElementType;
   showPwaInstall?: boolean;
@@ -46,9 +48,11 @@ function NavLinks({
       <Item href="/abos" className={linkClass}>
         {t("nav.subscriptions")}
       </Item>
-      <Item href="/tennisplatz" className={linkClass}>
-        {t("nav.tennis")}
-      </Item>
+      {showTennis ? (
+        <Item href="/tennisplatz" className={linkClass}>
+          {t("nav.tennis")}
+        </Item>
+      ) : null}
       {user && showFleet ? (
         <Item href="/autos" className={linkClass}>
           {t("nav.autos")}
@@ -112,12 +116,14 @@ export function SiteHeader({
   user,
   showAdmin = false,
   showFleet = false,
+  showTennis = true,
   homeHref = "/",
   lockNavigation = false,
 }: {
   user: SessionUser | null;
   showAdmin?: boolean;
   showFleet?: boolean;
+  showTennis?: boolean;
   homeHref?: string;
   lockNavigation?: boolean;
 }) {
@@ -149,6 +155,7 @@ export function SiteHeader({
               user={user}
               showAdmin={showAdmin}
               showFleet={showFleet}
+              showTennis={showTennis}
               linkClass={linkClass}
             />
           </nav>
@@ -218,6 +225,7 @@ export function SiteHeader({
                       user={user}
                       showAdmin={showAdmin}
                       showFleet={showFleet}
+                      showTennis={showTennis}
                       linkClass={linkClass}
                       LinkComponent={MobileNavLink}
                       showPwaInstall

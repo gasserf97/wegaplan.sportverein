@@ -53,6 +53,7 @@ import type { Locale, TFunction } from "@/lib/i18n";
 import { calendarFeedUrls } from "@/lib/calendar-feed";
 import { formatCourseSchedule } from "@/lib/course-schedule";
 import { prisma } from "@/lib/prisma";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 import { getAppUrl } from "@/lib/stripe";
 import {
   initialSubscriptionPeriod,
@@ -130,6 +131,7 @@ export default async function AccountPage() {
     },
   });
   if (!profile) redirect("/anmelden?next=/konto");
+  const showTennis = await hasAnyTennisCourt();
 
   const [enrollments, reservations, subscriptions, ledger] =
     await Promise.all([
@@ -493,6 +495,7 @@ export default async function AccountPage() {
             courses={profile.calendarSyncCourses}
             childCourses={profile.calendarSyncChildCourses}
             hasChild={minorNames.length > 0}
+            showTennis={showTennis}
             httpsUrl={calendarUrls?.httpsUrl ?? null}
             webcalUrl={calendarUrls?.webcalUrl ?? null}
             googleUrl={calendarUrls?.googleUrl ?? null}
@@ -644,28 +647,33 @@ export default async function AccountPage() {
         <PwaInstallMenuItem className="text-sm text-primary underline-offset-4 hover:underline" />
       </div>
 
-      <h2 className="mt-10 text-2xl text-primary">{t("account.tennisTitle")}</h2>
-      <div className="mt-4">
-        <MyReservationsList
-          reservations={reservations.map((r) => ({
-            id: r.id,
-            courtName: r.court.name,
-            category: r.court.category,
-            startsAt: r.startsAt.toISOString(),
-            endsAt: r.endsAt.toISOString(),
-            status: r.status,
-            priceCents: r.priceCents,
-            paidAt: r.paidAt?.toISOString() ?? null,
-            cancelRefundMinutesBeforeStart: r.court.cancelRefundMinutesBeforeStart,
-          }))}
-        />
-      </div>
-      <Link
-        href="/tennisplatz"
-        className="mt-3 inline-block text-sm text-primary underline-offset-4 hover:underline"
-      >
-        {t("account.tennisLink")}
-      </Link>
+      {showTennis ? (
+        <>
+          <h2 className="mt-10 text-2xl text-primary">{t("account.tennisTitle")}</h2>
+          <div className="mt-4">
+            <MyReservationsList
+              reservations={reservations.map((r) => ({
+                id: r.id,
+                courtName: r.court.name,
+                category: r.court.category,
+                startsAt: r.startsAt.toISOString(),
+                endsAt: r.endsAt.toISOString(),
+                status: r.status,
+                priceCents: r.priceCents,
+                paidAt: r.paidAt?.toISOString() ?? null,
+                cancelRefundMinutesBeforeStart:
+                  r.court.cancelRefundMinutesBeforeStart,
+              }))}
+            />
+          </div>
+          <Link
+            href="/tennisplatz"
+            className="mt-3 inline-block text-sm text-primary underline-offset-4 hover:underline"
+          >
+            {t("account.tennisLink")}
+          </Link>
+        </>
+      ) : null}
 
       <DeleteOwnAccountSection
         minorNames={isHouseholdRoot ? minorNames : []}

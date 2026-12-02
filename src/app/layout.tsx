@@ -7,6 +7,7 @@ import { localeToIntlTag } from "@/lib/i18n/intl";
 import { getServerI18n } from "@/lib/i18n";
 import { getLoggedInHomePath } from "@/lib/membership";
 import { canAccessCourseAdmin, canBookFleetDevices } from "@/lib/permissions";
+import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 import {
   resolveProfileGate,
 } from "@/lib/profile-gate";
@@ -83,6 +84,7 @@ export default async function RootLayout({
     user !== null &&
     !lockNavigation &&
     (await canBookFleetDevices(user));
+  const showTennis = !lockNavigation && (await hasAnyTennisCourt());
 
   return (
     <html
@@ -96,6 +98,7 @@ export default async function RootLayout({
               user={user}
               showAdmin={showAdmin}
               showFleet={showFleet}
+              showTennis={showTennis}
               homeHref={homeHref}
               lockNavigation={lockNavigation}
             />
@@ -108,7 +111,7 @@ export default async function RootLayout({
             </main>
             <SiteFooter reserveTabBar={!lockNavigation} />
             {!lockNavigation ? (
-              <MobileTabBar isLoggedIn={Boolean(user)} />
+              <MobileTabBar isLoggedIn={Boolean(user)} showTennis={showTennis} />
             ) : null}
             {!lockNavigation ? (
               <SupportTicketButton isLoggedIn={Boolean(user)} />
