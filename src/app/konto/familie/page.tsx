@@ -105,6 +105,7 @@ export default async function FamilyPage({
               hasMembership={self.hasMembership}
               isSelf
               canManage
+              showPasswordChange={selfComplete}
               defaultOpen={!selfComplete}
             />
           </div>
