@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CourseForm } from "@/components/course-form";
 import { getManageableSectionsForCurrentUser } from "@/app/actions/courses";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isPlatformOperator } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = { title: "Neuen Kurs anlegen" };
@@ -15,8 +15,9 @@ export default async function NewCoursePage() {
   }
 
   const user = await getCurrentUser();
-  const isSuperAdmin = user?.role === "ADMIN";
-  const subscriptionPlans = isSuperAdmin
+  const canSetBundledPlan = await isPlatformOperator();
+  const canAllowWithoutMembership = user?.role === "ADMIN";
+  const subscriptionPlans = canSetBundledPlan
     ? await prisma.subscriptionPlan.findMany({
         where: { kind: "MEMBERSHIP", interval: "YEARLY_CALENDAR" },
         orderBy: { title: "asc" },
@@ -34,7 +35,8 @@ export default async function NewCoursePage() {
       <CourseForm
         sections={sections}
         subscriptionPlans={subscriptionPlans}
-        isSuperAdmin={isSuperAdmin}
+        canSetBundledPlan={canSetBundledPlan}
+        canAllowWithoutMembership={canAllowWithoutMembership}
       />
       <Link href="/admin" className="mt-6 inline-block text-sm underline">
         Zurück zur Übersicht

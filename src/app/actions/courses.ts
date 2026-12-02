@@ -139,11 +139,11 @@ type CourseInput = {
   sectionId: string;
 };
 
-const BUNDLED_PLAN_ADMIN_ONLY =
-  "Die Folgemitgliedschaft kann nur ein SuperAdmin hinterlegen. Bitte wenden Sie sich an einen Admin.";
+const BUNDLED_PLAN_PLATFORM_ONLY =
+  "Die Folgemitgliedschaft kann nur der Superadmin hinterlegen.";
 
 const WITHOUT_MEMBERSHIP_ADMIN_ONLY =
-  "„Ohne Mitgliedschaft buchbar“ kann nur ein SuperAdmin setzen. Bitte wenden Sie sich an einen Admin.";
+  "„Ohne Mitgliedschaft buchbar“ können nur Haupt-Admins setzen.";
 
 function parseOptionalInt(
   value: FormDataEntryValue | null,
@@ -365,16 +365,16 @@ async function parseCourse(
 }
 
 async function resolveBundledPlanId(
-  manager: { role: "USER" | "ADMIN" },
   formData: FormData,
   previousBundledPlanId: string | null,
 ): Promise<{ ok: true; bundledPlanId: string | null } | { ok: false; error: string }> {
+  const { isPlatformOperator } = await import("@/lib/auth");
   const requested = formText(formData, "bundledPlanId") || null;
-  const isSuperAdmin = manager.role === "ADMIN";
+  const platformOperator = await isPlatformOperator();
 
-  if (!isSuperAdmin) {
+  if (!platformOperator) {
     if (requested && requested !== previousBundledPlanId) {
-      return { ok: false, error: BUNDLED_PLAN_ADMIN_ONLY };
+      return { ok: false, error: BUNDLED_PLAN_PLATFORM_ONLY };
     }
     return { ok: true, bundledPlanId: previousBundledPlanId };
   }
@@ -436,7 +436,7 @@ export async function createCourseAction(
     );
   }
 
-  const bundled = await resolveBundledPlanId(manager, formData, null);
+  const bundled = await resolveBundledPlanId(formData, null);
   if (!bundled.ok) return courseError(bundled.error, formData);
 
   const withoutMembership = await resolveAllowWithoutMembership(
@@ -492,11 +492,7 @@ export async function updateCourseAction(
     );
   }
 
-  const bundled = await resolveBundledPlanId(
-    manager,
-    formData,
-    existing.bundledPlanId,
-  );
+  const bundled = await resolveBundledPlanId(formData, existing.bundledPlanId);
   if (!bundled.ok) return courseError(bundled.error, formData);
 
   const withoutMembership = await resolveAllowWithoutMembership(

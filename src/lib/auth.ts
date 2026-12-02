@@ -262,3 +262,8 @@ export async function getSessionPlatformImpersonatorId() {
   const claims = await readSessionClaims();
   return claims?.platformImpersonatorId ?? null;
 }
+
+/** Superadmin der Plattform, der gerade einen Verein geöffnet hat. */
+export async function isPlatformOperator() {
+  return Boolean(await getSessionPlatformImpersonatorId());
+}

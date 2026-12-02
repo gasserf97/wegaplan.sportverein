@@ -81,13 +81,17 @@ export function CourseForm({
   defaults,
   sections,
   subscriptionPlans = [],
-  isSuperAdmin = false,
+  canSetBundledPlan = false,
+  canAllowWithoutMembership = false,
 }: {
   courseId?: string;
   defaults?: CourseValues;
   sections: SectionOption[];
   subscriptionPlans?: PlanOption[];
-  isSuperAdmin?: boolean;
+  /** Nur Plattform-Superadmin. */
+  canSetBundledPlan?: boolean;
+  /** Haupt-Admin des Vereins. */
+  canAllowWithoutMembership?: boolean;
 }) {
   const boundUpdate = courseId
     ? updateCourseAction.bind(null, courseId)
@@ -116,7 +120,7 @@ export function CourseForm({
       action={formAction}
       className="grid gap-5"
       onSubmit={(event) => {
-        if (!isSuperAdmin) return;
+        if (!canSetBundledPlan) return;
         const form = event.currentTarget;
         const selected = new FormData(form).get("bundledPlanId");
         const planId = typeof selected === "string" ? selected.trim() : "";
@@ -368,7 +372,7 @@ export function CourseForm({
         Zielgruppe: Leer lassen = alle Altersgruppen. Beispiele: Kinder bis 18
         Jahre (Höchstalter 18), Erwachsene ab 18 (Mindestalter 18).
       </p>
-      {isSuperAdmin ? (
+      {canSetBundledPlan ? (
         <div className="grid gap-2">
           <Label htmlFor="bundledPlanId">Folgemitgliedschaft (optional)</Label>
           <select
@@ -385,24 +389,31 @@ export function CourseForm({
             ))}
           </select>
           <p className="text-xs text-muted-foreground">
-            Nur Vereinsmitgliedschaften pro Kalenderjahr. Nach Bezahlung bleibt
-            eine laufende Mitgliedschaft bis 31.12. bestehen; das Folgejahr wird
-            ohne erneute Zahlung aktiviert. Ohne aktuelle Mitgliedschaft wird
-            die Mitgliedschaft für das nächste Kalenderjahr vorgemerkt.
+            Nur für den Superadmin. Nur Vereinsmitgliedschaften pro Kalenderjahr.
+            Nach Bezahlung bleibt eine laufende Mitgliedschaft bis 31.12.
+            bestehen; das Folgejahr wird ohne erneute Zahlung aktiviert. Ohne
+            aktuelle Mitgliedschaft wird die Mitgliedschaft für das nächste
+            Kalenderjahr vorgemerkt.
           </p>
-          <label className="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="allowWithoutMembership"
-              defaultChecked={values.allowWithoutMembership}
-              className="mt-0.5 size-4 accent-primary"
-            />
-            <span>
-              Auch ohne Vereinsmitgliedschaft buchbar. Standard: aus. Nur
-              Haupt-Admins können das aktivieren.
-            </span>
-          </label>
         </div>
+      ) : values.bundledPlanId ? (
+        <input type="hidden" name="bundledPlanId" value={values.bundledPlanId} />
+      ) : null}
+      {canAllowWithoutMembership ? (
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="allowWithoutMembership"
+            defaultChecked={values.allowWithoutMembership}
+            className="mt-0.5 size-4 accent-primary"
+          />
+          <span>
+            Auch ohne Vereinsmitgliedschaft buchbar. Standard: aus. Nur
+            Haupt-Admins können das aktivieren.
+          </span>
+        </label>
+      ) : values.allowWithoutMembership ? (
+        <input type="hidden" name="allowWithoutMembership" value="on" />
       ) : null}
       <div className="grid gap-3 rounded-xl border border-border/70 bg-muted/20 p-4">
         <label className="flex items-start gap-2 text-sm">

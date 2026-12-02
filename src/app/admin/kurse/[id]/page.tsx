@@ -5,7 +5,11 @@ import { CourseForm } from "@/components/course-form";
 import { DeleteCourseButton } from "@/components/delete-course-button";
 import { getManageableSectionsForCurrentUser } from "@/app/actions/courses";
 import { formatClock } from "@/lib/course-schedule";
-import { getCurrentUser, requireCourseManager } from "@/lib/auth";
+import {
+  getCurrentUser,
+  isPlatformOperator,
+  requireCourseManager,
+} from "@/lib/auth";
 import { activeCourseEnrollmentWhere } from "@/lib/course-export";
 import { canManageCourse } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
@@ -32,8 +36,9 @@ export default async function EditCoursePage({
   if (sections.length === 0) notFound();
 
   const user = await getCurrentUser();
-  const isSuperAdmin = user?.role === "ADMIN";
-  const subscriptionPlans = isSuperAdmin
+  const canSetBundledPlan = await isPlatformOperator();
+  const canAllowWithoutMembership = user?.role === "ADMIN";
+  const subscriptionPlans = canSetBundledPlan
     ? await prisma.subscriptionPlan.findMany({
         where: { kind: "MEMBERSHIP", interval: "YEARLY_CALENDAR" },
         orderBy: { title: "asc" },
@@ -56,7 +61,8 @@ export default async function EditCoursePage({
         courseId={course.id}
         sections={sections}
         subscriptionPlans={subscriptionPlans}
-        isSuperAdmin={isSuperAdmin}
+        canSetBundledPlan={canSetBundledPlan}
+        canAllowWithoutMembership={canAllowWithoutMembership}
         defaults={{
           title: course.title,
           confirmationTitle: course.confirmationTitle ?? "",
