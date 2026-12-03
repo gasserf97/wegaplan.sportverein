@@ -496,13 +496,6 @@ export const de = {
     eyebrow: "Online-Reservierung",
     description:
       "Freie Slots wählen und reservieren – mit oder ohne Konto. Mit Tennis-Saisonkarte kostenlos.",
-    whatsappBanner: "Zur WhatsApp-Gruppe der Tennis-Sektion →",
-    whatsappTitle: "WhatsApp-Gruppe Tennis",
-    whatsappBody:
-      "Treten Sie der WhatsApp-Gruppe der Tennis-Sektion bei – so erhalten Sie aktuelle Informationen rund um den Tennisplatz und den Verein.",
-    whatsappJoin: "WhatsApp-Gruppe öffnen",
-    whatsappAlreadyMember: "Ich bin schon Mitglied",
-    whatsappNoInterest: "Kein Interesse",
     myReservations: "Meine Reservierungen",
     backToCalendar: "← Zurück zum Kalender",
     myTitle: "Meine Reservierungen",

@@ -20,7 +20,6 @@ import {
   TENNIS_PEAK_START_HOUR,
 } from "@/lib/tennis-season-report";
 import { canAccessStaffAdmin, canAccessTennisReporting } from "@/lib/permissions";
-import { prisma } from "@/lib/prisma";
 import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 
 export const dynamic = "force-dynamic";
@@ -54,14 +53,6 @@ export default async function TennisSeasonReportingPage({
 
   const report = await loadTennisSeasonReport(year);
   const peakHoursPerDay = TENNIS_PEAK_END_HOUR - TENNIS_PEAK_START_HOUR;
-  const [whatsappAlreadyMember, whatsappNoInterest] = await Promise.all([
-    prisma.tennisWhatsAppResponse.count({
-      where: { choice: "ALREADY_MEMBER" },
-    }),
-    prisma.tennisWhatsAppResponse.count({
-      where: { choice: "NO_INTEREST" },
-    }),
-  ]);
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">
@@ -77,22 +68,7 @@ export default async function TennisSeasonReportingPage({
         zusammengefasst, Saison April bis Oktober.
       </p>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
-          <p className="text-sm text-muted-foreground">
-            WhatsApp: „Ich bin schon Mitglied“
-          </p>
-          <p className="mt-1 font-heading text-3xl">{whatsappAlreadyMember}</p>
-        </div>
-        <div className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
-          <p className="text-sm text-muted-foreground">
-            WhatsApp: „Kein Interesse“
-          </p>
-          <p className="mt-1 font-heading text-3xl">{whatsappNoInterest}</p>
-        </div>
-      </div>
-
-      <form className="mt-6 flex flex-wrap items-end gap-3" method="get">
+      <form className="mt-8 flex flex-wrap items-end gap-3" method="get">
         <label className="grid gap-1 text-sm">
           <span className="font-medium">Saison</span>
           <select

@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { CourtSport } from "@/generated/prisma/client";
 import { CourtBookingCalendar } from "@/components/court-booking";
 import { CourtCheckoutCleanup } from "@/components/court-checkout-cleanup";
-import { TennisWhatsAppBanner } from "@/components/tennis-whatsapp-invite";
 import { expireStalePendingCourtReservations } from "@/app/actions/court-checkout";
 import { getCurrentUser } from "@/lib/auth";
 import { BOOKING, parseDateParam, toDateParam } from "@/lib/booking";
@@ -16,7 +15,6 @@ import { getServerI18n } from "@/lib/i18n";
 import { hasActiveCourtSeasonCard } from "@/lib/membership";
 import { canBookLongCourtSlots } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
-import { tennisWhatsAppInviteDismissed } from "@/lib/tennis-whatsapp-status";
 
 export async function CourtCalendarPage({
   sport,
@@ -54,10 +52,6 @@ export async function CourtCalendarPage({
         },
       })
     : null;
-  const hideWhatsAppInvite =
-    sport === "TENNIS"
-      ? await tennisWhatsAppInviteDismissed(user?.id ?? null)
-      : true;
   const offerCalendarSync = Boolean(
     calendarProfile &&
       !calendarProfile.calendarSyncEnabled &&
@@ -110,11 +104,6 @@ export async function CourtCalendarPage({
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
       <CourtCheckoutCleanup />
-      {hideWhatsAppInvite ? null : (
-        <div className="mb-3">
-          <TennisWhatsAppBanner />
-        </div>
-      )}
       <CourtBookingCalendar
         dayIso={dayIso}
         basePath={paths.public}

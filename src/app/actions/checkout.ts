@@ -1122,23 +1122,12 @@ export async function fulfillStripeSession(sessionId: string) {
         `${activationErrors.length} Familien-Abo(s) konnten nicht aktiviert werden.`,
       );
     }
-    let tennisSeasonCard = false;
-    if (last?.plan.kind === "ADDON") {
-      const planWithSection = await prisma.subscriptionPlan.findUnique({
-        where: { id: last.planId },
-        select: { kind: true, section: { select: { name: true } } },
-      });
-      tennisSeasonCard =
-        planWithSection?.kind === "ADDON" &&
-        planWithSection.section?.name === "Tennis";
-    }
     return last
       ? {
           kind: "subscription" as const,
           title: last.plan.title,
           membershipCard,
           membershipCardSent,
-          tennisSeasonCard,
         }
       : null;
   }
