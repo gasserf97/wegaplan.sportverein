@@ -127,68 +127,6 @@ export default async function ClubSettingsPage({
       </div>
 
       <section className="rounded-xl border border-border bg-card p-5">
-        <h2 className="text-2xl">test</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Beispiel-Mitgliedskarte und Beispiel-Einzahlungsbestätigung an
-          fabian@wegaplan.com, mit dem Erscheinungsbild dieses Vereins.
-        </p>
-        <div className="mt-4">
-          <PlatformClubSampleMails clubId={club.id} clubName={club.name} />
-        </div>
-      </section>
-
-      <section className="rounded-xl border border-destructive/30 bg-card p-5">
-        <h2 className="text-2xl">Daten zurücksetzen</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Setzt Kursanmeldungen, Abos/Mitgliedschaften, Platz-/Fahrzeugbuchungen und
-          die Buchhaltung dieses Vereins zurück. Nur für Superadmin – ohne Simulation.
-        </p>
-        <div className="mt-4">
-          <PlatformResetClubBookingsButton
-            clubId={club.id}
-            clubName={club.name}
-          />
-        </div>
-      </section>
-
-      <section className="rounded-xl border border-destructive/30 bg-card p-5">
-        <h2 className="text-2xl">Verein löschen</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Entfernt diesen Verein vollständig: Mitglieder, Kurse, Buchungen,
-          Zahlungsdaten und die Subdomain. Nur für Superadmin.
-        </p>
-        <div className="mt-4">
-          <PlatformDeleteClubButton clubId={club.id} clubName={club.name} />
-        </div>
-      </section>
-
-      <section className="rounded-xl border border-border bg-card p-5">
-        <h2 className="text-2xl">Haupt-Admins</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Als Superadmin können Sie Haupt-Admins bearbeiten und löschen. Neue Admins
-          erhalten denselben Bestätigungslink wie bei der normalen Registrierung.
-        </p>
-        <PlatformClubAdmins clubId={club.id} admins={admins} />
-        <div className="mt-6 border-t border-border pt-4">
-          <h3 className="text-lg">Haupt-Admin einladen</h3>
-          <div className="mt-3">
-            <PlatformForm
-              action={addClubAdminAction.bind(null, club.id)}
-              submitLabel="Haupt-Admin einladen"
-              fields={[
-                {
-                  name: "adminEmail",
-                  label: "E-Mail",
-                  type: "email",
-                  hint: "Bestätigungslink wie bei der Registrierung",
-                },
-              ]}
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="rounded-xl border border-border bg-card p-5">
         <h2 className="text-2xl">Verein</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Der Versand läuft über den zentralen E-Mail-Versand. Als Absender-Name
@@ -341,6 +279,68 @@ export default async function ClubSettingsPage({
             );
           })
         )}
+      </section>
+
+      <section className="rounded-xl border border-destructive/30 bg-card p-5">
+        <h2 className="text-2xl">Daten zurücksetzen</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Setzt Kursanmeldungen, Abos/Mitgliedschaften, Platz-/Fahrzeugbuchungen und
+          die Buchhaltung dieses Vereins zurück. Nur für Superadmin – ohne Simulation.
+        </p>
+        <div className="mt-4">
+          <PlatformResetClubBookingsButton
+            clubId={club.id}
+            clubName={club.name}
+          />
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-border bg-card p-5">
+        <h2 className="text-2xl">Email Tests</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Beispiel-Mitgliedskarte und Beispiel-Einzahlungsbestätigung an
+          fabian@wegaplan.com, mit dem Erscheinungsbild dieses Vereins.
+        </p>
+        <div className="mt-4">
+          <PlatformClubSampleMails clubId={club.id} clubName={club.name} />
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-destructive/30 bg-card p-5">
+        <h2 className="text-2xl">Verein löschen</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Entfernt diesen Verein vollständig: Mitglieder, Kurse, Buchungen,
+          Zahlungsdaten und die Subdomain. Nur für Superadmin.
+        </p>
+        <div className="mt-4">
+          <PlatformDeleteClubButton clubId={club.id} clubName={club.name} />
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-border bg-card p-5">
+        <h2 className="text-2xl">Haupt-Admins</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Als Superadmin können Sie Haupt-Admins bearbeiten und löschen. Neue Admins
+          erhalten denselben Bestätigungslink wie bei der normalen Registrierung.
+        </p>
+        <PlatformClubAdmins clubId={club.id} admins={admins} />
+        <div className="mt-6 border-t border-border pt-4">
+          <h3 className="text-lg">Haupt-Admin einladen</h3>
+          <div className="mt-3">
+            <PlatformForm
+              action={addClubAdminAction.bind(null, club.id)}
+              submitLabel="Haupt-Admin einladen"
+              fields={[
+                {
+                  name: "adminEmail",
+                  label: "E-Mail",
+                  type: "email",
+                  hint: "Bestätigungslink wie bei der Registrierung",
+                },
+              ]}
+            />
+          </div>
+        </div>
       </section>
     </main>
   );
