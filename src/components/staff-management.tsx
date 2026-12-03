@@ -25,7 +25,10 @@ import {
   tableHeadActions,
 } from "@/components/ui/table";
 import { formatDateTime, formatShortDate } from "@/lib/format";
-import { memberPassesMembershipFilters } from "@/lib/staff-membership-filters";
+import {
+  memberPassesMembershipFilters,
+  type AboFilterOption,
+} from "@/lib/staff-membership-filters";
 import { cn } from "@/lib/utils";
 
 type SortKey =
@@ -61,6 +64,8 @@ export type StaffMember = {
   sectionAdminIds: string[];
   hasClubMembership: boolean;
   hasTennisMembership: boolean;
+  /** Aktuell gültige Abos dieser Person. */
+  activePlanIds: string[];
   canBookDevices: boolean;
   dependentCount: number;
   /** Nur gesetzt, wenn die Liste ein Haupt-Admin sieht. */
@@ -254,6 +259,7 @@ export function StaffManagement({
   currentAdminAddress,
   readOnly = false,
   showTennisMembership = true,
+  aboOptions = [],
 }: {
   members: StaffMember[];
   sections: SectionOption[];
@@ -266,12 +272,14 @@ export function StaffManagement({
   readOnly?: boolean;
   /** Tennismitglied-Filter und Spalte, nur wenn ein Tennisplatz angelegt ist. */
   showTennisMembership?: boolean;
+  aboOptions?: AboFilterOption[];
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filterClub, setFilterClub] = useState(false);
   const [filterNonMembers, setFilterNonMembers] = useState(false);
   const [filterTennis, setFilterTennis] = useState(false);
+  const [filterPlanId, setFilterPlanId] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("name");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const showClientChannel = !readOnly;
@@ -302,6 +310,7 @@ export function StaffManagement({
         filterNonMembers,
         filterTennis,
         showTennisMembership,
+        planId: filterPlanId,
       });
     });
     const sorted = [...filtered].sort((a, b) => {
@@ -315,6 +324,7 @@ export function StaffManagement({
     filterClub,
     filterNonMembers,
     filterTennis,
+    filterPlanId,
     showTennisMembership,
     sortKey,
     sortDir,
@@ -371,6 +381,23 @@ export function StaffManagement({
                 className="size-4 accent-primary"
               />
               Tennismitglied
+            </label>
+          ) : null}
+          {aboOptions.length > 0 ? (
+            <label className="flex items-center gap-2">
+              Abo
+              <select
+                value={filterPlanId}
+                onChange={(event) => setFilterPlanId(event.target.value)}
+                className="h-9 max-w-xs rounded-lg border border-input bg-transparent px-2.5 text-sm"
+              >
+                <option value="">Alle Abos</option>
+                {aboOptions.map((plan) => (
+                  <option key={plan.id} value={plan.id}>
+                    {plan.label}
+                  </option>
+                ))}
+              </select>
             </label>
           ) : null}
           <span className="text-muted-foreground">
