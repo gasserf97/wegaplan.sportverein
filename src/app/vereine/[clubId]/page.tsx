@@ -60,7 +60,7 @@ export default async function ClubSettingsPage({
   const save = saveClubSettingsAction.bind(null, club.id);
   const clubAdmins = await runWithClub(club.id, () =>
     prisma.user.findMany({
-      where: { role: "ADMIN" },
+      where: { clubId: club.id, role: "ADMIN" },
       orderBy: { createdAt: "asc" },
       select: {
         id: true,
