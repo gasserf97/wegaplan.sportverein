@@ -352,6 +352,11 @@ function courseFlagsFromCourse(course: {
   requiresIdFront: boolean;
   requiresIdBack: boolean;
   requiresHealthCard: boolean;
+  passportPhotoOptional?: boolean;
+  idFrontOptional?: boolean;
+  idBackOptional?: boolean;
+  healthCardOptional?: boolean;
+  medicalCertificateOptional?: boolean;
 }): CourseDocumentFlags {
   return {
     requiresDocuments: course.requiresDocuments,
@@ -360,6 +365,11 @@ function courseFlagsFromCourse(course: {
     requiresIdFront: course.requiresIdFront,
     requiresIdBack: course.requiresIdBack,
     requiresHealthCard: course.requiresHealthCard,
+    passportPhotoOptional: course.passportPhotoOptional,
+    idFrontOptional: course.idFrontOptional,
+    idBackOptional: course.idBackOptional,
+    healthCardOptional: course.healthCardOptional,
+    medicalCertificateOptional: course.medicalCertificateOptional,
   };
 }
 

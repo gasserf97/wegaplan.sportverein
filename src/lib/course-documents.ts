@@ -7,6 +7,11 @@ export type CourseDocumentFlags = {
   requiresIdFront: boolean;
   requiresIdBack: boolean;
   requiresHealthCard: boolean;
+  passportPhotoOptional?: boolean;
+  idFrontOptional?: boolean;
+  idBackOptional?: boolean;
+  healthCardOptional?: boolean;
+  medicalCertificateOptional?: boolean;
 };
 
 export type DocumentRequirement = {
@@ -36,19 +41,34 @@ export function courseDocumentRequirements(
   if (!course.requiresDocuments) return [];
   const requirements: DocumentRequirement[] = [];
   if (course.requiresPassportPhoto) {
-    requirements.push({ kind: "PASSPORT_PHOTO", mandatory: true });
+    requirements.push({
+      kind: "PASSPORT_PHOTO",
+      mandatory: !course.passportPhotoOptional,
+    });
   }
   if (course.requiresIdFront) {
-    requirements.push({ kind: "ID_FRONT", mandatory: true });
+    requirements.push({
+      kind: "ID_FRONT",
+      mandatory: !course.idFrontOptional,
+    });
   }
   if (course.requiresIdBack) {
-    requirements.push({ kind: "ID_BACK", mandatory: true });
+    requirements.push({
+      kind: "ID_BACK",
+      mandatory: !course.idBackOptional,
+    });
   }
   if (course.requiresHealthCard) {
-    requirements.push({ kind: "HEALTH_CARD", mandatory: true });
+    requirements.push({
+      kind: "HEALTH_CARD",
+      mandatory: !course.healthCardOptional,
+    });
   }
   if (course.requiresMedicalCertificate) {
-    requirements.push({ kind: "MEDICAL_CERTIFICATE", mandatory: false });
+    requirements.push({
+      kind: "MEDICAL_CERTIFICATE",
+      mandatory: course.medicalCertificateOptional === false,
+    });
   }
   return requirements;
 }

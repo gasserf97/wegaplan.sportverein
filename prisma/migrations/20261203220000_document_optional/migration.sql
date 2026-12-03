@@ -1,0 +1,5 @@
+ALTER TABLE "Course" ADD COLUMN "passportPhotoOptional" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Course" ADD COLUMN "idFrontOptional" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Course" ADD COLUMN "idBackOptional" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Course" ADD COLUMN "healthCardOptional" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Course" ADD COLUMN "medicalCertificateOptional" BOOLEAN NOT NULL DEFAULT true;

@@ -15,7 +15,7 @@ import {
   personMatchesAudience,
   remainingCourseSlots,
 } from "@/lib/courses";
-import { courseMandatoryDocumentKinds } from "@/lib/course-documents";
+import { courseDocumentRequirements } from "@/lib/course-documents";
 import { getAccent, resolveAccent } from "@/lib/accents";
 import { getCurrentUser } from "@/lib/auth";
 import { listFamily } from "@/lib/family";
@@ -405,8 +405,7 @@ export default async function CourseDetailPage({
               courseId={course.id}
               people={buyers}
               requireMembership={requireMembership}
-              requiresAttest={course.requiresMedicalCertificate}
-              mandatoryDocumentKinds={courseMandatoryDocumentKinds(course)}
+              requirements={courseDocumentRequirements(course)}
               stripeAvailable={await isSectionStripeConfigured(course.sectionId)}
               bankTransferAvailable={
                 course.allowBankTransfer &&

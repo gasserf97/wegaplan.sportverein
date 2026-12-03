@@ -37,6 +37,7 @@ import {
   DOCUMENT_KIND_LABELS,
   hasMedicalCertificate,
   missingDocumentKinds,
+  missingMandatoryDocumentKinds,
 } from "@/lib/course-documents";
 import { getCurrentUser } from "@/lib/auth";
 import { getClubBrand } from "@/lib/club-brand";
@@ -159,6 +160,11 @@ export default async function AccountPage() {
             requiresIdFront: true,
             requiresIdBack: true,
             requiresHealthCard: true,
+            passportPhotoOptional: true,
+            idFrontOptional: true,
+            idBackOptional: true,
+            healthCardOptional: true,
+            medicalCertificateOptional: true,
           },
         },
         documents: { select: { id: true, kind: true } },
@@ -768,6 +774,11 @@ type AccountEnrollmentItem = {
     requiresIdFront: boolean;
     requiresIdBack: boolean;
     requiresHealthCard: boolean;
+    passportPhotoOptional: boolean;
+    idFrontOptional: boolean;
+    idBackOptional: boolean;
+    healthCardOptional: boolean;
+    medicalCertificateOptional: boolean;
   };
 };
 
@@ -800,16 +811,17 @@ function AccountEnrollmentRow({
       ));
   const requirements = courseDocumentRequirements(item.course);
   const missingKinds = missingDocumentKinds(
-    requirements.map((item) => item.kind),
+    requirements.map((requirement) => requirement.kind),
     item.documents,
   );
-  const missingAttest =
-    item.course.requiresMedicalCertificate &&
-    !hasMedicalCertificate(item.documents) &&
-    item.status !== "CANCELLED";
-  const missingMandatory = missingKinds.filter(
-    (kind) => kind !== "MEDICAL_CERTIFICATE",
+  const missingMandatory = missingMandatoryDocumentKinds(
+    item.course,
+    item.documents,
   );
+  const missingOptional = requirements
+    .filter((requirement) => !requirement.mandatory)
+    .map((requirement) => requirement.kind)
+    .filter((kind) => missingKinds.includes(kind));
   const scheduleLabel = formatCourseSchedule(
     item.course.scheduleWeekdays,
     item.course.scheduleStartMinute,
@@ -883,9 +895,11 @@ function AccountEnrollmentRow({
               {DOCUMENT_KIND_LABELS[kind]} fehlt
             </Badge>
           ))}
-          {missingAttest ? (
-            <Badge variant="warning">{t("account.badgeAttestPending")}</Badge>
-          ) : null}
+          {missingOptional.map((kind) => (
+            <Badge key={kind} variant="warning">
+              {DOCUMENT_KIND_LABELS[kind]} optional
+            </Badge>
+          ))}
         </div>
         {missingKinds.length > 0 ? (
           <div className="grid w-full max-w-xs gap-3">
