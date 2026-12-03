@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CourtCalendarPage } from "@/components/court-calendar-page";
 import { getServerI18n } from "@/lib/i18n";
+import { clubModuleEnabled } from "@/lib/club-modules";
 import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,6 +15,8 @@ export default async function TennisCourtPage({
 }: {
   searchParams: Promise<{ tag?: string }>;
 }) {
-  if (!(await hasAnyTennisCourt())) redirect("/kurse");
+  if (!(await clubModuleEnabled("tennis")) || !(await hasAnyTennisCourt())) {
+    redirect("/kurse");
+  }
   return <CourtCalendarPage sport="TENNIS" searchParams={searchParams} />;
 }

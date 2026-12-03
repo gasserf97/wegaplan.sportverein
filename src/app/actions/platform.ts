@@ -803,6 +803,32 @@ export async function saveClubSettingsAction(
   redirect(`/vereine/${clubId}`);
 }
 
+export async function saveClubModulesAction(
+  clubId: string,
+  _prev: PlatformState,
+  formData: FormData,
+): Promise<PlatformState> {
+  const actor = await requirePlatform();
+  if (!actor) return { error: "Bitte anmelden." };
+
+  const club = await prisma.club.findUnique({
+    where: { id: clubId },
+    select: { id: true, settings: { select: { clubId: true } } },
+  });
+  if (!club?.settings) return { error: "Verein nicht gefunden." };
+
+  await prisma.clubSettings.update({
+    where: { clubId },
+    data: {
+      fleetEnabled: formData.get("fleetEnabled") === "on",
+      tennisEnabled: formData.get("tennisEnabled") === "on",
+      volleyballEnabled: formData.get("volleyballEnabled") === "on",
+    },
+  });
+
+  redirect(`/vereine/${clubId}`);
+}
+
 export async function saveSectionPaymentAction(
   sectionId: string,
   _prev: PlatformState,

@@ -1,6 +1,7 @@
 import type { SessionUser } from "@/lib/auth";
 import { shouldShowMembershipNotices } from "@/lib/membership-notices";
 import type { CourtSport } from "@/generated/prisma/client";
+import { clubModuleEnabled } from "@/lib/club-modules";
 import { sectionNameMatchesSport } from "@/lib/court-sport";
 import { getServerI18n } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
@@ -129,6 +130,7 @@ async function hasActiveClubMembershipNow(userId: string) {
 export async function getLoggedInHomePath(userId: string) {
   if (!(await isUserProfileComplete(userId))) return "/konto/familie";
   if (
+    (await clubModuleEnabled("tennis")) &&
     (await hasAnyTennisCourt()) &&
     (await hasActiveTennisSeasonCardNow(userId))
   ) {
@@ -144,15 +146,16 @@ export async function assertClubMembership(user: SessionUser) {
   if (!shouldShowMembershipNotices()) return { ok: true as const };
   if (await hasActiveClubMembership(user.id)) return { ok: true as const };
 
-  const [{ t }, href, hasTennis] = await Promise.all([
+  const [{ t }, href, hasTennis, tennisOn] = await Promise.all([
     getServerI18n(),
     getMembershipCheckoutPath(),
     hasAnyTennisCourt(),
+    clubModuleEnabled("tennis"),
   ]);
   return {
     ok: false as const,
     href,
-    error: hasTennis
+    error: hasTennis && tennisOn
       ? t("errors.membership.requiredExtendedWithTennis")
       : t("errors.membership.requiredExtended"),
   };

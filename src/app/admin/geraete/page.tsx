@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminDevicesPanel } from "@/components/admin-devices";
 import { requireAdmin } from "@/lib/auth";
+import { clubModuleEnabled } from "@/lib/club-modules";
 import { addDays } from "@/lib/booking";
 import { formatEuro } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "Fuhrpark verwalten" };
 
 export default async function AdminDevicesPage() {
   const admin = await requireAdmin();
-  if (!admin) redirect("/admin");
+  if (!admin || !(await clubModuleEnabled("fleet"))) redirect("/admin");
 
   const now = new Date();
   const weekEnd = addDays(now, 7);

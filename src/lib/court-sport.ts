@@ -1,4 +1,5 @@
 import type { CourtSport } from "@/generated/prisma/client";
+import { currentClubModules } from "@/lib/club-modules";
 import type { Locale } from "@/lib/i18n/types";
 import { prisma } from "@/lib/prisma";
 
@@ -78,14 +79,17 @@ export function courtPlaceCopy(sport: CourtSport, locale: Locale = "de") {
 }
 
 export async function loadCourtNavFlags() {
-  const rows = await prisma.court.groupBy({
-    by: ["sport"],
-    _count: { _all: true },
-  });
+  const [rows, modules] = await Promise.all([
+    prisma.court.groupBy({
+      by: ["sport"],
+      _count: { _all: true },
+    }),
+    currentClubModules(),
+  ]);
   const count = (sport: CourtSport) =>
     rows.find((row) => row.sport === sport)?._count._all ?? 0;
   return {
-    showTennis: count("TENNIS") > 0,
-    showVolleyball: count("VOLLEYBALL") > 0,
+    showTennis: modules.tennis && count("TENNIS") > 0,
+    showVolleyball: modules.volleyball && count("VOLLEYBALL") > 0,
   };
 }
