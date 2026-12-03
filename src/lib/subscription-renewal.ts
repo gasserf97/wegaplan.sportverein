@@ -1,3 +1,4 @@
+import { isolatedClubId } from "@/lib/club-scope";
 import { resolvePlanPrice } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 import { sendMembershipCardForSubscription } from "@/lib/membership-card";
@@ -23,6 +24,7 @@ import {
 } from "@/lib/stripe-subscription-cancel";
 
 async function sendScheduledMembershipDocuments() {
+  const club = await isolatedClubId();
   const [scheduled, prepaid] = await Promise.all([
     prisma.subscription.findMany({
       where: {
@@ -31,6 +33,7 @@ async function sendScheduledMembershipDocuments() {
         plan: {
           kind: "MEMBERSHIP",
           interval: "YEARLY_CALENDAR",
+          ...club,
         },
       },
       select: { id: true },
@@ -42,6 +45,7 @@ async function sendScheduledMembershipDocuments() {
         plan: {
           kind: "MEMBERSHIP",
           interval: "YEARLY_CALENDAR",
+          ...club,
         },
       },
       select: {
@@ -64,6 +68,7 @@ async function sendScheduledMembershipDocuments() {
               bundledPlanId: {
                 in: [...new Set(prepaid.map((item) => item.planId))],
               },
+              ...club,
             },
           },
           select: {
@@ -122,6 +127,15 @@ async function sendScheduledMembershipDocuments() {
   }
 }
 
+export async function dueAutoRenewWhere(now: Date) {
+  return {
+    status: "ACTIVE" as const,
+    periodEnd: { lte: now },
+    OR: [{ autoRenew: true }, { prepaidRenewalCredits: { gt: 0 } }],
+    plan: await isolatedClubId(),
+  };
+}
+
 async function activateScheduledMemberships(now: Date) {
   const scheduled = await prisma.subscription.findMany({
     where: {
@@ -130,6 +144,7 @@ async function activateScheduledMemberships(now: Date) {
       plan: {
         kind: "MEMBERSHIP",
         interval: "YEARLY_CALENDAR",
+        ...(await isolatedClubId()),
       },
     },
     select: { id: true },
@@ -351,11 +366,7 @@ export async function processDueAutoRenewals(now = new Date()) {
   await stopEndedStripeRecurring(now);
   await syncActiveStripeRecurringPeriods();
   const due = await prisma.subscription.findMany({
-    where: {
-      status: "ACTIVE",
-      periodEnd: { lte: now },
-      OR: [{ autoRenew: true }, { prepaidRenewalCredits: { gt: 0 } }],
-    },
+    where: await dueAutoRenewWhere(now),
     include: { plan: true },
   });
 

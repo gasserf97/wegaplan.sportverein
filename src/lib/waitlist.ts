@@ -14,6 +14,7 @@ import {
   isRegistrationOpen,
   remainingCourseSlots,
 } from "@/lib/courses";
+import { isolatedClubId } from "@/lib/club-scope";
 import { prisma } from "@/lib/prisma";
 
 export const WAITLIST_MAX_SIZE = 5;
@@ -205,13 +206,18 @@ export async function promoteNextFromWaitlist(courseId: string) {
   return { promoted: true as const, enrollmentId: next.id };
 }
 
+export async function expiredWaitlistOfferWhere(now: Date) {
+  return {
+    status: "PENDING" as const,
+    waitlistOfferToken: { not: null },
+    offerExpiresAt: { lt: now },
+    course: await isolatedClubId(),
+  };
+}
+
 export async function processExpiredWaitlistOffers(now = new Date()) {
   const expired = await prisma.enrollment.findMany({
-    where: {
-      status: "PENDING",
-      waitlistOfferToken: { not: null },
-      offerExpiresAt: { lt: now },
-    },
+    where: await expiredWaitlistOfferWhere(now),
     select: { id: true, courseId: true },
   });
 

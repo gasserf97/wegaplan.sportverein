@@ -5,7 +5,7 @@ import { hash, compare } from "bcryptjs";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireCurrentClubId } from "@/lib/tenant";
+import { currentClubId, requireCurrentClubId } from "@/lib/tenant";
 import {
   clearSessionCookie,
   readRequestClientChannel,
@@ -92,7 +92,10 @@ const setPasswordSchema = z
     path: ["passwordConfirm"],
   });
 
+const CLUB_PAGE_REQUIRED = "Bitte die Seite des Vereins öffnen.";
+
 async function findUserForLogin(login: string) {
+  if (!(await currentClubId())) return null;
   const value = login.trim().toLowerCase();
   if (value.includes("@")) {
     return prisma.user.findFirst({
@@ -170,6 +173,10 @@ export async function checkUsernameAvailabilityAction(
     };
   }
 
+  if (!(await currentClubId())) {
+    return { state: "invalid", message: CLUB_PAGE_REQUIRED };
+  }
+
   const existing = await prisma.user.findFirst({
     where: { username: normalizeUsername(parsed.data) },
     select: { id: true },
@@ -201,6 +208,10 @@ export async function registerAction(
       parsed.error.issues[0]?.message ?? "Ungültige Angaben.",
       formData,
     );
+  }
+
+  if (!(await currentClubId())) {
+    return registerError(CLUB_PAGE_REQUIRED, formData);
   }
 
   const email = parsed.data.email;
@@ -276,6 +287,10 @@ export async function resendVerificationAction(
         parsed.error.issues[0]?.message ??
         "Bitte eine gültige E-Mail-Adresse angeben.",
     };
+  }
+
+  if (!(await currentClubId())) {
+    return { error: CLUB_PAGE_REQUIRED };
   }
 
   const user = await prisma.user.findFirst({
@@ -453,6 +468,10 @@ export async function requestPasswordResetAction(
   const parsed = emailSchema.safeParse(formData.get("email"));
   if (!parsed.success) {
     return { error: t("auth.invalidEmail") };
+  }
+
+  if (!(await currentClubId())) {
+    return { error: CLUB_PAGE_REQUIRED };
   }
 
   const email = parsed.data;

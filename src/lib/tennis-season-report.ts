@@ -1,4 +1,5 @@
 import { BOOKING } from "@/lib/booking";
+import { isolatedClubId } from "@/lib/club-scope";
 import { CLUB_TIMEZONE } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 
@@ -150,13 +151,16 @@ export async function loadTennisSeasonReport(
 ): Promise<TennisSeasonReport> {
   const range = seasonQueryRange(year);
   const slotHours = BOOKING.slotMinutes / 60;
+  const club = await isolatedClubId();
 
   const [courtCount, reservations] = await Promise.all([
-    prisma.court.count({ where: { active: true, sport: "TENNIS" } }),
+    prisma.court.count({
+      where: { active: true, sport: "TENNIS", ...club },
+    }),
     prisma.courtReservation.findMany({
       where: {
         status: "CONFIRMED",
-        court: { sport: "TENNIS" },
+        court: { sport: "TENNIS", ...club },
         startsAt: { lt: range.endsAt },
         endsAt: { gt: range.startsAt },
       },
