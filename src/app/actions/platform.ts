@@ -2,6 +2,7 @@
 
 import { randomBytes } from "node:crypto";
 import { hash } from "bcryptjs";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { encryptSecret } from "@/lib/club-secrets";
 import { issueEmailVerification } from "@/lib/email-verification";
@@ -23,6 +24,10 @@ import {
   runWithClub,
 } from "@/lib/tenant";
 import { sendClubSampleMails } from "@/lib/club-sample-mails";
+import {
+  ClubDeleteStripeError,
+  deleteClubRecord,
+} from "@/lib/delete-club";
 import { CLUB_SAMPLE_MAIL_TO } from "@/lib/club-sample-mails-shared";
 import {
   allocateUniqueUsername,
@@ -410,6 +415,38 @@ export async function updateClubAdminAction(
     redirect(`/vereine/${clubId}?invite=sent`);
   }
   redirect(`/vereine/${clubId}?admin=saved`);
+}
+
+export async function deleteClubAction(
+  clubId: string,
+): Promise<{ error: string }> {
+  const actor = await requirePlatform();
+  if (!actor) return { error: "Bitte anmelden." };
+
+  const id = String(clubId ?? "").trim();
+  if (!id) return { error: "Verein nicht gefunden." };
+
+  const club = await prisma.club.findUnique({
+    where: { id },
+    select: { id: true },
+  });
+  if (!club) return { error: "Verein nicht gefunden." };
+
+  try {
+    await deleteClubRecord(club.id);
+  } catch (error) {
+    console.error("Verein löschen", club.id, error);
+    if (error instanceof ClubDeleteStripeError) {
+      return {
+        error:
+          "Laufende Kartenzahlungen konnten bei Stripe nicht beendet werden.",
+      };
+    }
+    return { error: "Der Verein konnte nicht gelöscht werden." };
+  }
+
+  revalidatePath("/vereine");
+  redirect("/vereine?club=geloescht");
 }
 
 export async function deleteClubAdminAction(input: {

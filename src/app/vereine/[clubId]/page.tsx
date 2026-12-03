@@ -11,6 +11,7 @@ import {
 } from "@/components/platform-club-admins";
 import { PlatformForm } from "@/components/platform-form";
 import { PlatformClubSampleMails } from "@/components/platform-club-sample-mails";
+import { PlatformDeleteClubButton } from "@/components/platform-delete-club-button";
 import { PlatformResetClubBookingsButton } from "@/components/platform-reset-club-bookings-button";
 import { formatIban } from "@/lib/bank-transfer";
 import { decryptSecret } from "@/lib/club-secrets";
@@ -147,6 +148,17 @@ export default async function ClubSettingsPage({
             clubId={club.id}
             clubName={club.name}
           />
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-destructive/30 bg-card p-5">
+        <h2 className="text-2xl">Verein löschen</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Entfernt diesen Verein vollständig: Mitglieder, Kurse, Buchungen,
+          Zahlungsdaten und die Subdomain. Nur für Superadmin.
+        </p>
+        <div className="mt-4">
+          <PlatformDeleteClubButton clubId={club.id} clubName={club.name} />
         </div>
       </section>
 
