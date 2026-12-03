@@ -492,13 +492,6 @@ export const it = {
     title: "Campo da tennis",
     eyebrow: "Prenotazione",
     description: "Prenotate un campo per la durata desiderata.",
-    whatsappBanner: "Al gruppo WhatsApp della sezione tennis →",
-    whatsappTitle: "Gruppo WhatsApp Tennis",
-    whatsappBody:
-      "Unitevi al gruppo WhatsApp della sezione tennis per ricevere le ultime informazioni sul campo e sul club.",
-    whatsappJoin: "Apri gruppo WhatsApp",
-    whatsappAlreadyMember: "Sono già membro",
-    whatsappNoInterest: "Non mi interessa",
     myReservations: "Le mie prenotazioni",
     backToCalendar: "Torna al calendario",
     myTitle: "Le mie prenotazioni campo",

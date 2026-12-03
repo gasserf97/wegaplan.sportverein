@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarSyncOffer } from "@/components/calendar-sync-offer";
 import { CheckoutSuccessCleanup } from "@/components/court-checkout-cleanup";
-import { TennisWhatsAppInviteDialog } from "@/components/tennis-whatsapp-invite";
 import { fulfillStripeSession } from "@/app/actions/checkout";
 import { getCurrentUser } from "@/lib/auth";
 import { courseHasCalendarSchedule } from "@/lib/course-schedule";
@@ -11,8 +10,6 @@ import { prisma } from "@/lib/prisma";
 import { hasStripeAccess } from "@/lib/stripe";
 import { isShowcaseSessionId, loadShowcaseCheckout } from "@/lib/stripe-demo";
 import { courtPaths, isCourtSport } from "@/lib/court-sport";
-import { isTennisSeasonAddonPlan } from "@/lib/tennis-whatsapp";
-import { tennisWhatsAppInviteDismissed } from "@/lib/tennis-whatsapp-status";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getServerI18n();
@@ -38,7 +35,6 @@ export default async function PaymentSuccessPage({
   let kind: "course" | "subscription" | "court" | "device" = "course";
   let membershipCard = false;
   let membershipCardSent: boolean | null = null;
-  let tennisSeasonCard = false;
   let courseIdForOffer: string | null = params.kurs ?? null;
 
   // Nur Stripe-Session aktiviert Buchungen. ?reservation= darf nicht mehr freischalten.
@@ -49,12 +45,9 @@ export default async function PaymentSuccessPage({
     if (showcase?.kind === "subscription") {
       const subscription = await prisma.subscription.findFirst({
         where: { stripeSessionId: params.session_id },
-        include: { plan: { include: { section: { select: { name: true } } } } },
+        select: { plan: { select: { kind: true } } },
       });
       membershipCard = subscription?.plan.kind === "MEMBERSHIP";
-      tennisSeasonCard = subscription
-        ? isTennisSeasonAddonPlan(subscription.plan)
-        : false;
     }
     if (showcase?.kind === "course") {
       const enrollment = await prisma.enrollment.findFirst({
@@ -76,9 +69,6 @@ export default async function PaymentSuccessPage({
       );
       if (result && "membershipCardSent" in result) {
         membershipCardSent = Boolean(result.membershipCardSent);
-      }
-      if (result && "tennisSeasonCard" in result) {
-        tennisSeasonCard = Boolean(result.tennisSeasonCard);
       }
       if (
         kind === "course" &&
@@ -102,21 +92,17 @@ export default async function PaymentSuccessPage({
   } else if (params.abo) {
     const plan = await prisma.subscriptionPlan.findUnique({
       where: { id: params.abo },
-      include: { section: { select: { name: true } } },
+      select: { title: true, kind: true },
     });
     title = plan?.title ?? null;
     kind = "subscription";
     membershipCard = plan?.kind === "MEMBERSHIP";
-    tennisSeasonCard = plan ? isTennisSeasonAddonPlan(plan) : false;
   } else if (params.kurs) {
     const course = await prisma.course.findUnique({ where: { id: params.kurs } });
     title = course?.title ?? null;
   }
 
   const user = await getCurrentUser();
-  const hideWhatsAppInvite = await tennisWhatsAppInviteDismissed(
-    user?.id ?? null,
-  );
   let calendarOffer: "tennis" | "courses" | null = null;
   if (user && (kind === "court" || kind === "course")) {
     const profile = await prisma.user.findUnique({
@@ -185,9 +171,6 @@ export default async function PaymentSuccessPage({
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-16 sm:px-6">
       <CheckoutSuccessCleanup />
-      {tennisSeasonCard && !hideWhatsAppInvite ? (
-        <TennisWhatsAppInviteDialog open source="payment_success" />
-      ) : null}
       {calendarOffer ? (
         <CalendarSyncOffer open kind={calendarOffer} />
       ) : null}
