@@ -65,7 +65,7 @@ export function SiteFooter({
             : "border-t border-white/10 py-3 text-center text-xs text-white/50"
         }
       >
-        Powered by Fabian Gasser
+        Powered by Fabian Gasser - wegaPlan
       </p>
     </footer>
   );
