@@ -118,6 +118,7 @@ model User {
   clubEventsCreated     ClubEvent[]        @relation("ClubEventCreator")
   clubEventReads        ClubEventRead[]
   checkedOffSubscriptions Subscription[]   @relation("SubscriptionCheckedOffBy")
+  planQuestionAnswers   PlanQuestionAnswer[]
 
   @@unique([clubId, username])
   @@unique([clubId, email])
@@ -549,8 +550,47 @@ model SubscriptionPlan {
   createdBy        User?                 @relation("PlanCreator", fields: [createdById], references: [id], onDelete: SetNull)
   subscriptions    Subscription[]
   bundledInCourses Course[]              @relation("CourseBundledPlan")
+  questions        PlanQuestion[]
 
   @@index([clubId])
+}
+
+model PlanQuestion {
+  id        String               @id @default(cuid())
+  planId    String
+  plan      SubscriptionPlan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  prompt    String
+  required  Boolean              @default(false)
+  sortOrder Int                  @default(0)
+  options   PlanQuestionOption[]
+  answers   PlanQuestionAnswer[]
+
+  @@index([planId])
+}
+
+model PlanQuestionOption {
+  id         String             @id @default(cuid())
+  questionId String
+  question   PlanQuestion       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  label      String
+  sortOrder  Int                @default(0)
+  answers    PlanQuestionAnswer[]
+
+  @@index([questionId])
+}
+
+model PlanQuestionAnswer {
+  id         String             @id @default(cuid())
+  questionId String
+  optionId   String
+  userId     String
+  question   PlanQuestion       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  option     PlanQuestionOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedAt  DateTime           @updatedAt
+
+  @@unique([questionId, userId])
+  @@index([userId])
 }
 
 model Subscription {

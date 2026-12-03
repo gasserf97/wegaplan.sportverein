@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { MembershipRequired } from "@/components/membership-required";
 import { ActivePlanSubscriptions } from "@/components/active-plan-subscriptions";
 import { FamilyPurchase } from "@/components/family-purchase";
+import { PlanAnswerSave } from "@/components/plan-answer-fields";
 import { getAccent, resolveAccent } from "@/lib/accents";
 import { getCurrentUser } from "@/lib/auth";
 import { listFamily } from "@/lib/family";
@@ -69,7 +70,15 @@ export default async function SubscriptionDetailPage({
   await processDueAutoRenewals();
   await expireStalePendingSubscriptions();
   const [plan, user, hasTennis] = await Promise.all([
-    prisma.subscriptionPlan.findUnique({ where: { id } }),
+    prisma.subscriptionPlan.findUnique({
+      where: { id },
+      include: {
+        questions: {
+          orderBy: { sortOrder: "asc" },
+          include: { options: { orderBy: { sortOrder: "asc" } } },
+        },
+      },
+    }),
     getCurrentUser(),
     hasAnyTennisCourt(),
   ]);
@@ -163,6 +172,24 @@ export default async function SubscriptionDetailPage({
       priceCents: person.priceCents,
       autoRenewOffered: plan.autoRenewOffered,
     }));
+  const publicQuestions = plan.questions.map((question) => ({
+    id: question.id,
+    prompt: question.prompt,
+    required: question.required,
+    options: question.options.map((option) => ({
+      id: option.id,
+      label: option.label,
+    })),
+  }));
+  const savedAnswers = user
+    ? await prisma.planQuestionAnswer.findMany({
+        where: {
+          userId: { in: family.map((person) => person.id) },
+          question: { planId: plan.id },
+        },
+        select: { userId: true, questionId: true, optionId: true },
+      })
+    : [];
   const birthDate = family.find((person) => person.isSelf)?.birthDate ?? null;
   const quote = resolvePlanPrice(plan, birthDate);
   const displayCents = user ? quote.cents : plan.priceCents;
@@ -211,6 +238,23 @@ export default async function SubscriptionDetailPage({
         {audienceLabel ? (
           <p className="mt-3 text-sm font-medium">{audienceLabel}</p>
         ) : null}
+        {publicQuestions.length > 0 ? (
+          <div className="mt-6 grid gap-4">
+            {publicQuestions.map((question) => (
+              <div key={question.id}>
+                <p className="font-medium">
+                  {question.prompt}
+                  {question.required ? " *" : ""}
+                </p>
+                <ul className="mt-1 text-sm text-muted-foreground">
+                  {question.options.map((option) => (
+                    <li key={option.id}>{option.label}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       <aside className="h-fit rounded-2xl bg-card p-6 ring-1 ring-foreground/10">
@@ -247,6 +291,16 @@ export default async function SubscriptionDetailPage({
               ) : null}
             </div>
           ) : null}
+          {publicQuestions.length > 0 ? (
+            <PlanAnswerSave
+              planId={plan.id}
+              questions={publicQuestions}
+              people={buyers
+                .filter((person) => person.alreadyHas)
+                .map((person) => ({ id: person.id, name: person.name }))}
+              initial={savedAnswers}
+            />
+          ) : null}
           {user && allOwnIt && activeSubscriptions.length === 0 ? (
             <p className="rounded-lg bg-secondary px-3 py-2 text-sm">
               {t("subscriptions.allHaveAbo")}
@@ -271,6 +325,8 @@ export default async function SubscriptionDetailPage({
               kind="plan"
               itemId={plan.id}
               people={buyers}
+              questions={publicQuestions}
+              initialAnswers={savedAnswers}
               requireMembership={requireMembership}
               autoRenewOffered={plan.autoRenewOffered}
               intervalLabel={renewLabel}

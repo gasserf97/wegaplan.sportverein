@@ -16,6 +16,16 @@ import {
   syncStripeRecurringToLocalAutoRenew,
 } from "@/lib/stripe-subscription-cancel";
 import { processDueAutoRenewals } from "@/lib/subscription-renewal";
+import { resolveMemberIds } from "@/lib/course-enrollment";
+import {
+  invalidPlanAnswers,
+  parsePlanQuestions,
+  planQuestionsFromForm,
+  replacePlanQuestions,
+  upsertPlanAnswers,
+  type PlanAnswerInput,
+  type PlanQuestionInput,
+} from "@/lib/plan-questions";
 import { currentAdminSubscriptionFilter } from "@/lib/subscriptions";
 import { isValidSeasonMonthDay } from "@/lib/season-period";
 
@@ -49,7 +59,11 @@ export type PlanDraftFields = {
   sectionId: string;
 };
 
-export type PlanFormState = { error: string; fields?: PlanDraftFields } | null;
+export type PlanFormState = {
+  error: string;
+  fields?: PlanDraftFields;
+  questions?: PlanQuestionInput[];
+} | null;
 
 function planDraftFromForm(formData: FormData): PlanDraftFields {
   return {
@@ -84,7 +98,11 @@ function planDraftFromForm(formData: FormData): PlanDraftFields {
 }
 
 function planError(error: string, formData: FormData): PlanFormState {
-  return { error, fields: planDraftFromForm(formData) };
+  return {
+    error,
+    fields: planDraftFromForm(formData),
+    questions: planQuestionsFromForm(formData),
+  };
 }
 
 const planSchema = z.object({
@@ -389,6 +407,39 @@ function revalidatePlans(planId?: string) {
   if (planId) revalidatePath(`/abos/${planId}`);
 }
 
+export async function savePlanAnswersAction(
+  planId: string,
+  answers: PlanAnswerInput[],
+): Promise<{ error: string } | { ok: true }> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Bitte anmelden." };
+
+  const plan = await prisma.subscriptionPlan.findUnique({
+    where: { id: planId },
+    include: {
+      questions: { include: { options: { select: { id: true } } } },
+    },
+  });
+  if (!plan) return { error: "Abo nicht gefunden." };
+
+  const userIds = [...new Set(answers.map((answer) => answer.userId))];
+  if (userIds.length === 0) return { error: "Bitte eine Antwort auswählen." };
+  const allowed = await resolveMemberIds(user.id, userIds);
+  if ("error" in allowed) return { error: allowed.error };
+
+  const problem = invalidPlanAnswers({
+    questions: plan.questions,
+    userIds: allowed.ids,
+    answers,
+  });
+  if (problem) return { error: problem };
+
+  await upsertPlanAnswers(answers);
+  revalidatePlans(planId);
+  revalidatePath(`/admin/abos/${planId}/anmeldungen`);
+  return { ok: true };
+}
+
 export async function createPlanAction(
   _prev: PlanFormState,
   formData: FormData,
@@ -408,13 +459,17 @@ export async function createPlanAction(
     );
   }
 
-  await prisma.subscriptionPlan.create({
+  const questions = parsePlanQuestions(formData);
+  if (!questions.ok) return planError(questions.error, formData);
+
+  const created = await prisma.subscriptionPlan.create({
     data: {
       clubId: await requireCurrentClubId(),
       ...parsed.data,
       createdById: manager.id,
     },
   });
+  await replacePlanQuestions(created.id, questions.questions);
   revalidatePlans();
   redirect("/admin/abos");
 }
@@ -448,6 +503,9 @@ export async function updatePlanAction(
     );
   }
 
+  const questions = parsePlanQuestions(formData);
+  if (!questions.ok) return planError(questions.error, formData);
+
   await prisma.subscriptionPlan.update({
     where: { id: planId },
     data: {
@@ -455,6 +513,7 @@ export async function updatePlanAction(
       createdById: existing.createdById ?? manager.id,
     },
   });
+  await replacePlanQuestions(planId, questions.questions);
   revalidatePlans(planId);
   redirect("/admin/abos");
 }

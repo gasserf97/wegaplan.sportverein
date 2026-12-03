@@ -26,7 +26,15 @@ export default async function EditPlanPage({
   if (!manager) redirect("/anmelden?next=/admin/abos");
 
   const { id } = await params;
-  const plan = await prisma.subscriptionPlan.findUnique({ where: { id } });
+  const plan = await prisma.subscriptionPlan.findUnique({
+    where: { id },
+    include: {
+      questions: {
+        orderBy: { sortOrder: "asc" },
+        include: { options: { orderBy: { sortOrder: "asc" } } },
+      },
+    },
+  });
   if (!plan) notFound();
 
   if (!(await canManagePlan(manager.id, plan))) {
@@ -47,6 +55,15 @@ export default async function EditPlanPage({
         planId={plan.id}
         sections={sections}
         replacedDailyInterval={interval === "DAILY"}
+        questions={plan.questions.map((question) => ({
+          id: question.id,
+          prompt: question.prompt,
+          required: question.required,
+          options: question.options.map((option) => ({
+            id: option.id,
+            label: option.label,
+          })),
+        }))}
         defaults={{
           title: plan.title,
           confirmationTitle: plan.confirmationTitle ?? "",
