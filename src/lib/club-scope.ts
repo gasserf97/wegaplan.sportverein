@@ -13,3 +13,12 @@ export async function isInCurrentClub(
 export async function requestClubId(): Promise<string | null> {
   return currentClubId();
 }
+
+/**
+ * Verein für Kind-Tabellen ohne eigenes clubId (Abos, Anmeldungen, Reservierungen).
+ * Ohne Vereinskontext trifft der Filter keine Zeile, damit ein Job nicht alle Vereine mischt.
+ */
+export async function isolatedClubId(): Promise<{ clubId: string }> {
+  const clubId = await currentClubId();
+  return { clubId: clubId ?? "__none__" };
+}

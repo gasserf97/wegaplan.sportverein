@@ -423,6 +423,7 @@ export async function cancelReservationAction(
           name: true,
           sport: true,
           sectionId: true,
+          clubId: true,
           cancelRefundMinutesBeforeStart: true,
         },
       },
@@ -482,6 +483,7 @@ export async function cancelReservationAction(
             seriesId: reservation.seriesId,
             status: { not: "CANCELLED" },
             startsAt: { gte: reservation.startsAt },
+            court: { clubId: reservation.court.clubId },
           },
           include: {
             court: { select: { name: true, sport: true, sectionId: true } },

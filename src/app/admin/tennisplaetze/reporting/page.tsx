@@ -20,8 +20,8 @@ import {
   TENNIS_PEAK_START_HOUR,
 } from "@/lib/tennis-season-report";
 import { canAccessStaffAdmin, canAccessTennisReporting } from "@/lib/permissions";
-import { prisma } from "@/lib/prisma";
 import { hasAnyTennisCourt } from "@/lib/tennis-availability";
+import { tennisWhatsAppChoiceCounts } from "@/lib/tennis-whatsapp-status";
 
 export const dynamic = "force-dynamic";
 
@@ -54,14 +54,8 @@ export default async function TennisSeasonReportingPage({
 
   const report = await loadTennisSeasonReport(year);
   const peakHoursPerDay = TENNIS_PEAK_END_HOUR - TENNIS_PEAK_START_HOUR;
-  const [whatsappAlreadyMember, whatsappNoInterest] = await Promise.all([
-    prisma.tennisWhatsAppResponse.count({
-      where: { choice: "ALREADY_MEMBER" },
-    }),
-    prisma.tennisWhatsAppResponse.count({
-      where: { choice: "NO_INTEREST" },
-    }),
-  ]);
+  const { alreadyMember: whatsappAlreadyMember, noInterest: whatsappNoInterest } =
+    await tennisWhatsAppChoiceCounts();
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">

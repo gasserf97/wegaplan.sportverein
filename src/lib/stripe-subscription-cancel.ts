@@ -1,3 +1,4 @@
+import { isolatedClubId } from "@/lib/club-scope";
 import { prisma } from "@/lib/prisma";
 import { withStripeAccounts } from "@/lib/stripe";
 import { recordSubscriptionPayment } from "@/lib/subscription-payments";
@@ -191,6 +192,7 @@ export async function stopEndedStripeRecurring(now = new Date()) {
     where: {
       autoRenew: false,
       status: { not: "PENDING" },
+      plan: await isolatedClubId(),
       OR: [
         { stripeSubscriptionId: { not: null } },
         { stripeSessionId: { not: null } },
@@ -232,6 +234,7 @@ async function stopStaleStripeRecurring(now = new Date()) {
   const rows = await prisma.subscription.findMany({
     where: {
       periodEnd: { lte: staleBefore },
+      plan: await isolatedClubId(),
       OR: [
         { stripeSubscriptionId: { not: null } },
         { stripeSessionId: { not: null } },
@@ -334,6 +337,7 @@ export async function syncActiveStripeRecurringPeriods(userIds?: string[]) {
     where: {
       autoRenew: true,
       status: "ACTIVE",
+      plan: await isolatedClubId(),
       ...(userIds ? { userId: { in: userIds } } : {}),
       OR: [
         { stripeSubscriptionId: { not: null } },
@@ -381,6 +385,7 @@ export async function importPaidStripeInvoicePayments(scope?: {
       AND: [
         ...(ownerFilter ? [ownerFilter] : []),
         ...(scope?.subscriptionWhere ? [scope.subscriptionWhere] : []),
+        { plan: await isolatedClubId() },
         {
           OR: [
             { stripeSubscriptionId: { not: null } },

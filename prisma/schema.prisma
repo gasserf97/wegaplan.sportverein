@@ -138,12 +138,15 @@ model TennisWhatsAppResponse {
   /// payment_success | tennis_page
   source    String
   userId    String?
+  clubId    String?
   createdAt DateTime             @default(now())
   user      User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  club      Club?                @relation(fields: [clubId], references: [id], onDelete: Cascade)
 
   @@index([choice])
   @@index([createdAt])
   @@index([userId])
+  @@index([clubId])
 }
 
 /// Zahlungseingang, den ein Haupt-Admin aus der Buchhaltung entfernt hat.
@@ -790,6 +793,7 @@ model Club {
   tickets   SupportTicket[]
   events    ClubEvent[]
   accountingExclusions AccountingExclusion[]
+  tennisWhatsAppResponses TennisWhatsAppResponse[]
 }
 
 model ClubHost {

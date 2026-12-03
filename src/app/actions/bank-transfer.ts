@@ -79,6 +79,7 @@ export async function approveBankTransferAction(
             bankTransferGroupId: enrollment.bankTransferGroupId,
             paymentMethod: "BANK_TRANSFER",
             status: "PENDING",
+            course: { clubId: enrollment.course.clubId },
           },
           include: { course: true },
         })
@@ -157,6 +158,7 @@ export async function approveBankTransferAction(
             bankTransferGroupId: subscription.bankTransferGroupId,
             paymentMethod: "BANK_TRANSFER",
             status: "PENDING",
+            plan: { clubId: subscription.plan.clubId },
           },
           include: { plan: true },
         })

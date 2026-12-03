@@ -1,3 +1,4 @@
+import { isolatedClubId } from "@/lib/club-scope";
 import { clubDisplayName, clubExportStem } from "@/lib/club-settings";
 import { formatBirthDate, formatShortDate } from "@/lib/format";
 import {
@@ -61,6 +62,7 @@ function exportFilename(now: Date, clubName: string) {
 export async function buildMembersExportWorkbook(now = new Date()) {
   const includeTennis = await hasAnyTennisCourt();
   const users = await prisma.user.findMany({
+    where: await isolatedClubId(),
     orderBy: [{ name: "asc" }, { username: "asc" }],
     include: {
       managedBy: { select: { name: true, email: true, username: true } },

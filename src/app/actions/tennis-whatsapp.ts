@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
+import { currentClubId } from "@/lib/tenant-context";
 import { prisma } from "@/lib/prisma";
 import {
   TENNIS_WHATSAPP_MEMBER_COOKIE,
@@ -26,6 +27,7 @@ export async function recordTennisWhatsAppResponseAction(
       choice,
       source,
       userId: user?.id ?? null,
+      clubId: await currentClubId(),
     },
   });
   if (choice === "ALREADY_MEMBER") {
