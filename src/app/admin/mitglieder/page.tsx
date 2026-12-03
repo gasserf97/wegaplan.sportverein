@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CreateMemberForm } from "@/components/create-member-form";
 import { MemberImportForm } from "@/components/member-import-form";
 import {
   StaffManagement,
@@ -135,7 +136,12 @@ export default async function MembersAdminPage() {
         </div>
       </div>
 
-      {canEdit ? <MemberImportForm /> : null}
+      {canEdit ? (
+        <>
+          <CreateMemberForm accountAddress={adminAddress} />
+          <MemberImportForm />
+        </>
+      ) : null}
 
       {members.length === 0 ? (
         <p className="mt-8 rounded-2xl bg-card p-8 text-muted-foreground ring-1 ring-foreground/10">

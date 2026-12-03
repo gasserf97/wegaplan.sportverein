@@ -1,5 +1,6 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { hash } from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -24,6 +25,8 @@ import {
   usernameCandidateFromEmail,
 } from "@/lib/username";
 import { prisma } from "@/lib/prisma";
+import { standaloneMemberAccess } from "@/lib/standalone-member";
+import { requireCurrentClubId } from "@/lib/tenant";
 import { hasStripeAccess } from "@/lib/stripe";
 import {
   isStripeSubscriptionGone,
@@ -351,6 +354,131 @@ export async function deleteUserAction(userId: string): Promise<ActionState> {
   await prisma.user.delete({ where: { id: userId } });
   revalidatePath("/admin/mitglieder");
   revalidatePath("/konto", "layout");
+  return { ok: true };
+}
+
+function generatedNoLoginUsername() {
+  return `nl-${randomBytes(10).toString("hex")}`;
+}
+
+function revalidateMembers() {
+  revalidatePath("/admin/mitglieder");
+  revalidatePath("/konto", "layout");
+  revalidatePath("/konto/familie");
+}
+
+export async function createMemberAction(
+  _prev: MemberFormState,
+  formData: FormData,
+): Promise<MemberFormState> {
+  const admin = await requireAdmin();
+  if (!admin) return memberError("Nur Haupt-Administratoren.", formData);
+
+  const parsed = updateMemberSchema.safeParse({
+    firstName: formData.get("firstName") ?? "",
+    lastName: formData.get("lastName") ?? "",
+    email: formData.get("email") ?? "",
+    phone: formData.get("phone") ?? "",
+    taxId: formData.get("taxId"),
+    street: formData.get("street") ?? "",
+    postalCode: formData.get("postalCode") ?? "",
+    city: formData.get("city") ?? "",
+    birthDate: formData.get("birthDate"),
+    noPlatformAccess: formChecked(formData, "noPlatformAccess"),
+    useAccountAddress: formChecked(formData, "useAccountAddress"),
+    password: "",
+  });
+  if (!parsed.success) {
+    return memberError(
+      parsed.error.issues[0]?.message ?? "Ungültige Angaben.",
+      formData,
+    );
+  }
+
+  const fullName = joinPersonName(parsed.data.firstName, parsed.data.lastName);
+  let username = parsed.data.noPlatformAccess
+    ? generatedNoLoginUsername()
+    : await allocateUniqueUsername(usernameCandidateFromEmail(parsed.data.email));
+  if (parsed.data.noPlatformAccess) {
+    while (await prisma.user.findFirst({ where: { username } })) {
+      username = generatedNoLoginUsername();
+    }
+  }
+
+  const access = standaloneMemberAccess({
+    noPlatformAccess: parsed.data.noPlatformAccess,
+    email: parsed.data.email,
+    username,
+  });
+  if ("error" in access) return memberError(access.error, formData);
+
+  let street = parsed.data.street;
+  let postalCode = parsed.data.postalCode;
+  let city = parsed.data.city;
+  if (parsed.data.useAccountAddress) {
+    const account = await prisma.user.findUnique({
+      where: { id: admin.id },
+      select: { street: true, postalCode: true, city: true },
+    });
+    if (
+      !account?.street.trim() ||
+      !account.postalCode.trim() ||
+      !account.city.trim()
+    ) {
+      return memberError(
+        "In Ihrem Konto ist noch keine vollständige Adresse hinterlegt.",
+        formData,
+      );
+    }
+    street = account.street;
+    postalCode = account.postalCode;
+    city = account.city;
+  }
+
+  const profile = parseRequiredProfile(
+    { ...parsed.data, street, postalCode, city },
+    { phoneOptional: parsed.data.noPlatformAccess },
+  );
+  if (!profile.ok) return memberError(profile.error, formData);
+
+  const conflict = await findProfileConflict({
+    email: access.email,
+    taxId: profile.taxId,
+  });
+  if (conflict) return memberError(conflict, formData);
+
+  const created = await prisma.user.create({
+    data: {
+      clubId: await requireCurrentClubId(),
+      username,
+      name: fullName,
+      email: access.email,
+      phone: profile.phone,
+      taxId: profile.taxId,
+      street: profile.street,
+      postalCode: profile.postalCode,
+      city: profile.city,
+      birthDate: profile.birthDate,
+      passwordHash: await hash(randomBytes(32).toString("hex"), 10),
+      canLogin: access.canLogin,
+      managedById: access.managedById,
+      emailVerifiedAt: access.canLogin ? null : new Date(),
+    },
+  });
+
+  if (access.canLogin) {
+    const invite = await issueAccountInvite(created.id, "/konto/familie");
+    if (!invite.sent) {
+      await prisma.user.delete({ where: { id: created.id } });
+      return memberError(
+        invite.error ??
+          "Einladungs-E-Mail konnte nicht gesendet werden. Das Mitglied wurde nicht angelegt.",
+        formData,
+      );
+    }
+  }
+
+  revalidateMembers();
   return { ok: true };
 }
 
