@@ -390,16 +390,6 @@ export async function buildCoursePaymentConfirmationPdf(
     }
   }
 
-  const credit = "Powered by Fabian Gasser - wegaPlan";
-  const creditSize = 8;
-  page.drawText(winAnsi(credit), {
-    x: (PAGE_WIDTH - regular.widthOfTextAtSize(winAnsi(credit), creditSize)) / 2,
-    y: 22,
-    size: creditSize,
-    font: regular,
-    color: muted,
-  });
-
   return Buffer.from(await pdf.save());
 }
 
