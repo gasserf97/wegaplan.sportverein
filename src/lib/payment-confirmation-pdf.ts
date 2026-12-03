@@ -337,27 +337,26 @@ export async function buildCoursePaymentConfirmationPdf(
   });
 
   const signatureWidth = 220;
-  let signatureY = y;
+  y -= 28;
   page.drawText("Der Präsident", {
-    x: PAGE_WIDTH - MARGIN - bold.widthOfTextAtSize("Der Präsident", 11),
-    y: signatureY,
+    x: MARGIN,
+    y,
     size: 11,
     font: bold,
     color: dark,
   });
-  signatureY -= 16;
+  y -= 16;
   const signatureName = president || brand.president || "";
   if (signatureName) {
     for (const line of wrapLines(signatureName, bold, 12, signatureWidth)) {
-      const text = winAnsi(line);
-      page.drawText(text, {
-        x: PAGE_WIDTH - MARGIN - bold.widthOfTextAtSize(text, 12),
-        y: signatureY,
+      page.drawText(winAnsi(line), {
+        x: MARGIN,
+        y,
         size: 12,
         font: bold,
         color: dark,
       });
-      signatureY -= 16;
+      y -= 16;
     }
   }
 
@@ -367,10 +366,10 @@ export async function buildCoursePaymentConfirmationPdf(
     const scale = Math.min(maxWidth / stamp.width, maxHeight / stamp.height);
     const width = stamp.width * scale;
     const height = stamp.height * scale;
-    // Links unter Datum
+    // Links unter dem Präsidenten, gleiche Kante wie Datum und Name.
     page.drawImage(stamp, {
       x: MARGIN,
-      y: Math.max(y - height - 10, MARGIN + 72),
+      y: Math.max(y - height, MARGIN + 72),
       width,
       height,
     });

@@ -30,7 +30,7 @@ export function ClubPresidentForm({ presidentName }: { presidentName: string }) 
         className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
       />
       <p className="text-sm text-muted-foreground">
-        Der Name steht im Text und als Unterschrift auf der Einzahlungsbestätigung.
+        Der Name steht im Text und links über dem Stempel auf der Einzahlungsbestätigung.
       </p>
       {state.error ? (
         <p className="text-sm text-destructive">{state.error}</p>
