@@ -58,8 +58,8 @@ export function ClubStampForm({
     <form action={formAction} className="grid gap-3">
       <p className="text-xs text-muted-foreground">
         Der Stempel erscheint nur auf der Einzahlungsbestätigung, links unter
-        dem Datum. JPG, PNG oder WebP, höchstens 2 MB. Auf dem PDF werden JPG
-        und PNG verwendet.
+        dem Präsidenten. JPG, PNG oder WebP, höchstens 2 MB. Auf dem PDF werden
+        JPG und PNG verwendet.
       </p>
       {shown ? (
         <img
