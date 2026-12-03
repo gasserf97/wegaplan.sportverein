@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { checkoutHoldSince } from "@/lib/checkout-hold";
 import { expireStalePendingDeviceReservations } from "@/lib/expire-pending";
 import { getServerI18n } from "@/lib/i18n";
+import { clubModuleEnabled } from "@/lib/club-modules";
 import { canBookFleetDevices } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
@@ -16,6 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MyAutosPage() {
   const { t } = await getServerI18n();
+  if (!(await clubModuleEnabled("fleet"))) redirect("/");
+
   const user = await getCurrentUser();
   if (!user) {
     redirect("/anmelden?next=/autos/meine");

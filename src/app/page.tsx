@@ -23,7 +23,7 @@ import { CourseCheckoutCleanup } from "@/components/court-checkout-cleanup";
 import { clubDisplayName } from "@/lib/club-settings";
 import { getServerI18n } from "@/lib/i18n";
 import type { TFunction } from "@/lib/i18n/types";
-import { hasAnyTennisCourt } from "@/lib/tennis-availability";
+import { loadCourtNavFlags } from "@/lib/court-sport";
 import { cn } from "@/lib/utils";
 
 function intervalPerLabel(interval: SubscriptionInterval, t: TFunction): string {
@@ -46,7 +46,7 @@ export default async function HomePage() {
       where: publiclyVisiblePlanWhere(),
     }),
     getPublishedMembershipPlan(),
-    hasAnyTennisCourt(),
+    loadCourtNavFlags().then((flags) => flags.showTennis),
   ]);
   const plans = sortPlansForCatalog(rawPlans);
   const membershipHref = await getMembershipCheckoutPath();

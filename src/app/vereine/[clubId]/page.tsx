@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
   addClubAdminAction,
+  saveClubModulesAction,
   saveClubSettingsAction,
   saveSectionPaymentAction,
 } from "@/app/actions/platform";
@@ -59,6 +60,7 @@ export default async function ClubSettingsPage({
   if (!club || !club.settings) notFound();
   const settings = club.settings;
   const save = saveClubSettingsAction.bind(null, club.id);
+  const saveModules = saveClubModulesAction.bind(null, club.id);
   const clubAdmins = await runWithClub(club.id, () =>
     prisma.user.findMany({
       where: { clubId: club.id, role: "ADMIN" },
@@ -172,6 +174,38 @@ export default async function ClubSettingsPage({
               },
               { name: "stripeFeePercent", label: "Stripe-Gebühr Prozent", defaultValue: settings.stripeFeePercent },
               { name: "stripeFeeFixedCents", label: "Stripe-Gebühr Fixbetrag in Cent", defaultValue: settings.stripeFeeFixedCents },
+            ]}
+          />
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-border bg-card p-5">
+        <h2 className="text-2xl">Sektionen</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Fuhrpark, Tennis und Volleyball sind für diesen Verein aktiv. Haken
+          entfernen blendet den Bereich in der Navigation und auf den Seiten aus.
+        </p>
+        <div className="mt-4">
+          <PlatformForm
+            action={saveModules}
+            submitLabel="Sektionen speichern"
+            fields={[]}
+            checks={[
+              {
+                name: "fleetEnabled",
+                label: "Fuhrpark",
+                defaultChecked: settings.fleetEnabled,
+              },
+              {
+                name: "tennisEnabled",
+                label: "Tennis",
+                defaultChecked: settings.tennisEnabled,
+              },
+              {
+                name: "volleyballEnabled",
+                label: "Volleyball",
+                defaultChecked: settings.volleyballEnabled,
+              },
             ]}
           />
         </div>

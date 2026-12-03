@@ -8,6 +8,7 @@ import { getLocale } from "@/lib/i18n/locale";
 import { localeToIntlTag } from "@/lib/i18n/intl";
 import { getServerI18n } from "@/lib/i18n";
 import { getLoggedInHomePath } from "@/lib/membership";
+import { currentClubModules } from "@/lib/club-modules";
 import { loadCourtNavFlags } from "@/lib/court-sport";
 import { canAccessCourseAdmin, canBookFleetDevices } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
@@ -128,8 +129,14 @@ export default async function RootLayout({
   const courtNav = lockNavigation
     ? { showTennis: false, showVolleyball: false }
     : await loadCourtNavFlags();
-  const fleetVehicleCount = lockNavigation ? 0 : await prisma.device.count();
+  const [fleetVehicleCount, modules] = lockNavigation
+    ? [0, { fleet: false, tennis: false, volleyball: false }]
+    : await Promise.all([
+        prisma.device.count(),
+        currentClubModules(),
+      ]);
   const showFleet =
+    modules.fleet &&
     user !== null &&
     !lockNavigation &&
     fleetVehicleCount > 0 &&

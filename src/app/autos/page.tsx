@@ -15,6 +15,7 @@ import {
 import { checkoutHoldSince } from "@/lib/checkout-hold";
 import { getCreditBalance } from "@/lib/credit";
 import { getServerI18n } from "@/lib/i18n";
+import { clubModuleEnabled } from "@/lib/club-modules";
 import { canBookFleetDevices } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
@@ -29,13 +30,14 @@ export default async function AutosPage({
   searchParams: Promise<{ tag?: string; woche?: string }>;
 }) {
   const { t } = await getServerI18n();
+  if (!(await clubModuleEnabled("fleet"))) redirect("/");
+
   const user = await getCurrentUser();
   if (!user) {
     redirect("/anmelden?next=/autos");
   }
 
-  const fleetAllowed = await canBookFleetDevices(user);
-  if (!fleetAllowed) {
+  if (!(await canBookFleetDevices(user))) {
     redirect("/");
   }
   const creditBalanceCents = await getCreditBalance(user.id);

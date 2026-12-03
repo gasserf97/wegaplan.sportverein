@@ -8,6 +8,7 @@ import {
   canAccessTennisReporting,
   canViewMembersAdmin,
 } from "@/lib/permissions";
+import { currentClubModules } from "@/lib/club-modules";
 import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 
 export default async function AdminLayout({
@@ -22,13 +23,14 @@ export default async function AdminLayout({
     redirect("/anmelden?next=/admin");
   }
 
-  const [courseAdmin, staffAdmin, membersView, tennisReporting, tennisCourts] =
+  const [courseAdmin, staffAdmin, membersView, tennisReporting, tennisCourts, modules] =
     await Promise.all([
       canAccessCourseAdmin(user),
       canAccessStaffAdmin(user),
       canViewMembersAdmin(user),
       canAccessTennisReporting(user),
       hasAnyTennisCourt(),
+      currentClubModules(),
     ]);
 
   if (!courseAdmin && !staffAdmin) {
@@ -84,24 +86,30 @@ export default async function AdminLayout({
               <AdminNavLink href="/admin/sektionen">
                 {t("nav.adminSections")}
               </AdminNavLink>
-              <AdminNavLink href="/admin/tennisplaetze">
-                {t("nav.adminCourts")}
-              </AdminNavLink>
-              <AdminNavLink href="/admin/volleyballplaetze">
-                {t("nav.adminVolleyball")}
-              </AdminNavLink>
+              {modules.tennis ? (
+                <AdminNavLink href="/admin/tennisplaetze">
+                  {t("nav.adminCourts")}
+                </AdminNavLink>
+              ) : null}
+              {modules.volleyball ? (
+                <AdminNavLink href="/admin/volleyballplaetze">
+                  {t("nav.adminVolleyball")}
+                </AdminNavLink>
+              ) : null}
             </>
           ) : null}
-          {tennisReporting && tennisCourts ? (
+          {modules.tennis && tennisReporting && tennisCourts ? (
             <AdminNavLink href="/admin/tennisplaetze/reporting">
               Tennis-Reporting
             </AdminNavLink>
           ) : null}
           {staffAdmin ? (
             <>
-              <AdminNavLink href="/admin/geraete">
-                {t("nav.adminFleet")}
-              </AdminNavLink>
+              {modules.fleet ? (
+                <AdminNavLink href="/admin/geraete">
+                  {t("nav.adminFleet")}
+                </AdminNavLink>
+              ) : null}
               <AdminNavLink href="/admin/hosting">
                 {t("nav.adminHosting")}
               </AdminNavLink>

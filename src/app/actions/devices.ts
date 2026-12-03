@@ -16,6 +16,7 @@ import {
   activateDeviceReservation,
   revalidateDeviceBookingPaths,
 } from "@/lib/activate-device-reservation";
+import { disabledClubModuleMessage } from "@/lib/club-modules";
 import { canBookFleetDevices } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { requireCurrentClubId } from "@/lib/tenant";
@@ -203,6 +204,8 @@ export async function createDeviceAction(formData: FormData): Promise<DeviceActi
 
   const admin = await requireAdmin();
   if (!admin) return deviceError("Keine Berechtigung.");
+  const fleetOff = await disabledClubModuleMessage("fleet");
+  if (fleetOff) return deviceError(fleetOff);
 
   const name = fields.name.trim();
   const category = fields.category.trim() || "Fahrzeug";
@@ -348,6 +351,9 @@ export async function createDeviceReservationAction(
   if (!user) {
     redirect(`/anmelden?next=/autos`);
   }
+
+  const fleetOff = await disabledClubModuleMessage("fleet");
+  if (fleetOff) return { error: fleetOff };
 
   if (!(await canBookFleetDevices(user))) {
     return {

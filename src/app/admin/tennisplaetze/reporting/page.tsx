@@ -20,6 +20,7 @@ import {
   TENNIS_PEAK_START_HOUR,
 } from "@/lib/tennis-season-report";
 import { canAccessStaffAdmin, canAccessTennisReporting } from "@/lib/permissions";
+import { clubModuleEnabled } from "@/lib/club-modules";
 import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +38,7 @@ export default async function TennisSeasonReportingPage({
   if (
     !manager ||
     !(await canAccessTennisReporting(manager)) ||
+    !(await clubModuleEnabled("tennis")) ||
     !(await hasAnyTennisCourt())
   ) {
     redirect("/admin");

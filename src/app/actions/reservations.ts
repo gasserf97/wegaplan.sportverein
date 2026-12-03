@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { disabledClubModuleMessage } from "@/lib/club-modules";
 import { requireCurrentClubId } from "@/lib/tenant";
 import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import {
@@ -203,6 +204,10 @@ export async function createReservationAction(
   if (!court || !court.active) {
     return { error: "Dieser Platz ist nicht verfügbar." };
   }
+  const moduleOff = await disabledClubModuleMessage(
+    court.sport === "VOLLEYBALL" ? "volleyball" : "tennis",
+  );
+  if (moduleOff) return { error: moduleOff };
   if (court.blocked) {
     return { error: "Dieser Platz ist gesperrt." };
   }
@@ -630,6 +635,10 @@ export async function createCourtAction(
   const priceEuro = draft.priceEuro.trim().replace(",", ".");
   const sport = isCourtSport(draft.sport) ? draft.sport : null;
   if (!sport) return courtError("Unbekannte Sportart.");
+  const moduleOff = await disabledClubModuleMessage(
+    sport === "VOLLEYBALL" ? "volleyball" : "tennis",
+  );
+  if (moduleOff) return courtError(moduleOff);
   const category = sport === "VOLLEYBALL" ? "" : draft.category.trim() || "Freiluft";
 
   const sectionId = parseRequiredSectionId(draft.sectionId);

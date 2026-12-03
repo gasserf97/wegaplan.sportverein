@@ -860,6 +860,10 @@ model ClubSettings {
   impressumUrl              String    @default("")
   /// Anzeigename im Posteingang. Leer = Briefname, sonst Vereinsname.
   mailSenderName            String    @default("")
+  /// Fuhrpark, Tennis und Volleyball sind je Verein schaltbar. Standard: an.
+  fleetEnabled              Boolean   @default(true)
+  tennisEnabled             Boolean   @default(true)
+  volleyballEnabled         Boolean   @default(true)
   /// Hochgeladenes Vereinslogo unter uploads/club. Leer = eingebautes Zeichen.
   logoStorageKey            String    @default("")
   logoMimeType              String    @default("")
