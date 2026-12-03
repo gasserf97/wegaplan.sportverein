@@ -5,7 +5,14 @@ import {
   startCheckoutAction,
   startSubscriptionCheckoutAction,
 } from "@/app/actions/checkout";
+import {
+  PlanAnswerChoices,
+  answerKey,
+  answersFromSelection,
+  type PublicPlanQuestion,
+} from "@/components/plan-answer-fields";
 import { Button } from "@/components/ui/button";
+import type { PlanAnswerInput } from "@/lib/plan-questions";
 import type { CheckoutPaymentChoice } from "@/lib/bank-transfer";
 import { rememberCoursePendingCheckout, rememberSubscriptionPendingCheckout } from "@/components/court-checkout-cleanup";
 import { formatEuro } from "@/lib/format";
@@ -45,6 +52,8 @@ export function FamilyPurchase({
   stripeAvailable,
   bankTransferAvailable,
   creditBalanceCents = 0,
+  questions = [],
+  initialAnswers = [],
 }: {
   kind: "plan" | "course";
   itemId: string;
@@ -57,6 +66,8 @@ export function FamilyPurchase({
   stripeAvailable: boolean;
   bankTransferAvailable: boolean;
   creditBalanceCents?: number;
+  questions?: PublicPlanQuestion[];
+  initialAnswers?: PlanAnswerInput[];
 }) {
   const selectable = people.filter((person) => {
     if (person.alreadyHas) return false;
@@ -73,6 +84,13 @@ export function FamilyPurchase({
   const creditAllowed = creditBalanceCents > 0;
   const [useCredit, setUseCredit] = useState(creditBalanceCents > 0);
   const [error, setError] = useState<string | null>(null);
+  const [answerValue, setAnswerValue] = useState<Record<string, string>>(() => {
+    const next: Record<string, string> = {};
+    for (const answer of initialAnswers) {
+      next[answerKey(answer.userId, answer.questionId)] = answer.optionId;
+    }
+    return next;
+  });
   const [pending, start] = useTransition();
 
   const familyQuote = useMemo(() => {
@@ -280,6 +298,16 @@ export function FamilyPurchase({
           </>
         )}
       </p>
+      {kind === "plan" && questions.length > 0 ? (
+        <PlanAnswerChoices
+          questions={questions}
+          people={people.filter((person) => selected.includes(person.id))}
+          value={answerValue}
+          onChange={(key, optionId) =>
+            setAnswerValue((current) => ({ ...current, [key]: optionId }))
+          }
+        />
+      ) : null}
       <Button
         type="button"
         size="lg"
@@ -298,6 +326,11 @@ export function FamilyPurchase({
                     selected,
                     paymentMethod,
                     useCredit && creditAllowed,
+                    answersFromSelection(
+                      questions,
+                      people.filter((person) => selected.includes(person.id)),
+                      answerValue,
+                    ),
                   )
                 : await startCheckoutAction(
                     itemId,

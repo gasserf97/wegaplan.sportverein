@@ -18,6 +18,11 @@ import {
 } from "@/lib/section-payments";
 import { audienceMismatchReason } from "@/lib/courses-display";
 import { getActionI18n } from "@/lib/i18n/action";
+import {
+  invalidPlanAnswers,
+  upsertPlanAnswers,
+  type PlanAnswerInput,
+} from "@/lib/plan-questions";
 import { findOpenSubscriptionForPlan } from "@/lib/subscription-open";
 import {
   intervalMeta,
@@ -651,6 +656,7 @@ export async function startSubscriptionCheckoutAction(
   memberIds?: string[],
   paymentMethod: CheckoutPaymentChoice = "stripe",
   _useCredit = false,
+  answers: PlanAnswerInput[] = [],
 ): Promise<CheckoutState> {
   const { t } = await getActionI18n();
   const user = await getCurrentUser();
@@ -665,10 +671,25 @@ export async function startSubscriptionCheckoutAction(
   const profiles = await assertProfilesReadyForBooking(user.id, members.ids);
   if ("error" in profiles) return { error: profiles.error };
 
-  const plan = await prisma.subscriptionPlan.findUnique({ where: { id: planId } });
+  const plan = await prisma.subscriptionPlan.findUnique({
+    where: { id: planId },
+    include: {
+      questions: {
+        orderBy: { sortOrder: "asc" },
+        include: { options: { select: { id: true } } },
+      },
+    },
+  });
   if (!plan || !isPlanPubliclyVisible(plan)) {
     return { error: "Diese Mitgliedschaft ist nicht verfügbar." };
   }
+  const answerError = invalidPlanAnswers({
+    questions: plan.questions,
+    userIds: members.ids,
+    answers,
+  });
+  if (answerError) return { error: answerError };
+  if (answers.length > 0) await upsertPlanAnswers(answers);
 
   const isBundle = isFamilyBundlePlan(plan);
   const meta = intervalMeta(plan.interval, t, seasonFromPlan(plan));

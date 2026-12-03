@@ -8,7 +8,14 @@ import {
   type PlanFormState,
 } from "@/app/actions/subscriptions";
 import { COURSE_ACCENTS } from "@/lib/accents";
+import type { PlanQuestionInput } from "@/lib/plan-questions";
 import { SUBSCRIPTION_INTERVAL_VALUES, intervalMeta } from "@/lib/subscriptions";
+import { useI18n } from "@/components/locale-provider";
+import { PlanQuestionFields } from "@/components/plan-question-fields";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 const SEASON_MONTHS = [
   "Januar",
@@ -26,11 +33,6 @@ const SEASON_MONTHS = [
 ] as const;
 
 type PlanInterval = "MONTHLY" | "YEARLY_CALENDAR" | "YEARLY_ROLLING" | "YEARLY_SEASON";
-import { useI18n } from "@/components/locale-provider";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 
 type SectionOption = { id: string; name: string };
 
@@ -130,11 +132,13 @@ export function PlanForm({
   planId,
   defaults,
   sections,
+  questions = [],
   replacedDailyInterval = false,
 }: {
   planId?: string;
   defaults?: PlanValues;
   sections: SectionOption[];
+  questions?: PlanQuestionInput[];
   /** Bestehende Mitgliedschaft hatte das entfernte Intervall „täglich“. */
   replacedDailyInterval?: boolean;
 }) {
@@ -501,6 +505,7 @@ export function PlanForm({
         Einzahlungsbestätigung als PDF. Bei Vereinsmitgliedschaften wird
         stattdessen ausschließlich die Mitgliedskarte versendet.
       </p>
+      <PlanQuestionFields initial={state?.questions ?? questions} />
       {state?.error ? (
         <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {state.error}

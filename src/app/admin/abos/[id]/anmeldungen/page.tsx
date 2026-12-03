@@ -49,7 +49,8 @@ type EnrollmentRow = {
   paidCents: number | null;
   bankTransferApprovedAt: Date | null;
   stripeSessionId: string | null;
-  user: { name: string; email: string };
+  user: { id: string; name: string; email: string };
+  answers: { prompt: string; label: string }[];
   purchasedBy: { name: string } | null;
   payments: Array<{ amountCents: number; source: string }>;
   checkedOffAt: Date | null;
@@ -95,7 +96,7 @@ export default async function PlanEnrollmentsAdminPage({
 
   const now = new Date();
   const include = {
-    user: { select: { name: true, email: true } },
+    user: { select: { id: true, name: true, email: true } },
     purchasedBy: { select: { name: true } },
     checkedOffBy: { select: { name: true } },
     payments: {
@@ -109,7 +110,7 @@ export default async function PlanEnrollmentsAdminPage({
     { createdAt: "desc" as const },
   ];
 
-  const [current, expired] = await Promise.all([
+  const [currentRows, expiredRows] = await Promise.all([
     prisma.subscription.findMany({
       where: {
         planId: plan.id,
@@ -128,6 +129,28 @@ export default async function PlanEnrollmentsAdminPage({
       include,
     }),
   ]);
+  const answerRows = await prisma.planQuestionAnswer.findMany({
+    where: { question: { planId: plan.id } },
+    orderBy: { question: { sortOrder: "asc" } },
+    select: {
+      userId: true,
+      question: { select: { prompt: true } },
+      option: { select: { label: true } },
+    },
+  });
+  const answersByUser = new Map<string, { prompt: string; label: string }[]>();
+  for (const answer of answerRows) {
+    const list = answersByUser.get(answer.userId) ?? [];
+    list.push({ prompt: answer.question.prompt, label: answer.option.label });
+    answersByUser.set(answer.userId, list);
+  }
+  const withAnswers = <T extends { user: { id: string } }>(rows: T[]) =>
+    rows.map((row) => ({
+      ...row,
+      answers: answersByUser.get(row.user.id) ?? [],
+    }));
+  const current = withAnswers(currentRows);
+  const expired = withAnswers(expiredRows);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
@@ -278,6 +301,15 @@ function EnrollmentTable({
                   <div className="truncate text-xs text-muted-foreground">
                     {item.user.email}
                   </div>
+                  {item.answers.length > 0 ? (
+                    <ul className="mt-1 text-xs text-muted-foreground">
+                      {item.answers.map((answer) => (
+                        <li key={answer.prompt}>
+                          {answer.prompt}: {answer.label}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </TableCell>
                 <TableCell className={tableCellTruncate}>
                   {item.purchasedBy?.name ?? "—"}
