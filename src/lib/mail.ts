@@ -51,18 +51,25 @@ async function clubMailName() {
 
 async function clubSenderName() {
   try {
-    const { clubSenderDisplayName } = await import("@/lib/club-settings");
-    return await clubSenderDisplayName();
+    const { clubSenderHeading } = await import("@/lib/club-settings");
+    return await clubSenderHeading();
   } catch {
-    return "";
+    return { name: "", explicit: false };
   }
 }
 
-/** „Verein <mail@domain>“ – wenn MAIL_FROM schon einen Namen hat, bleibt er. */
-function withSenderDisplayName(rawFrom: string, displayName: string) {
+/**
+ * „Verein <mail@domain>“. Ein gesetzter Absender-Name ersetzt einen Namen in
+ * MAIL_FROM. Ohne eigenen Namen bleibt ein dort hinterlegter Name stehen.
+ */
+function withSenderDisplayName(
+  rawFrom: string,
+  displayName: string,
+  force = false,
+) {
   const parsed = parseFromAddress(rawFrom);
   if (!parsed) return rawFrom;
-  if (parsed.name?.trim()) return rawFrom;
+  if (!force && parsed.name?.trim()) return rawFrom;
   const name = displayName.trim().replace(/[\r\n<>"]/g, "");
   if (!name) return parsed.email;
   return `${name} <${parsed.email}>`;
@@ -571,7 +578,8 @@ async function deliverMail(options: {
   const fromResult = getMailFrom();
   if ("sent" in fromResult) return fromResult;
 
-  const from = withSenderDisplayName(fromResult.from, await clubSenderName());
+  const sender = await clubSenderName();
+  const from = withSenderDisplayName(fromResult.from, sender.name, sender.explicit);
   const fromValidation = validateFromForProvider(provider, from);
   if (fromValidation) return fromValidation;
 

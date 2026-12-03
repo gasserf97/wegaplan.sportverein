@@ -129,8 +129,8 @@ export default async function ClubSettingsPage({
       <section className="rounded-xl border border-border bg-card p-5">
         <h2 className="text-2xl">Verein</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Der Versand läuft über den zentralen E-Mail-Versand. Als Absender-Name
-          erscheint der Vereinsname bzw. der Briefname aus der Vereinsverwaltung.
+          Der Versand läuft über den zentralen E-Mail-Versand. Die Absender-Adresse
+          bleibt die zentrale Mail. Der Absender-Name steht im Posteingang davor.
         </p>
         <div className="mt-4">
           <PlatformForm
@@ -141,6 +141,12 @@ export default async function ClubSettingsPage({
             ]}
             fields={[
               { name: "name", label: "Name", defaultValue: club.name },
+              {
+                name: "mailSenderName",
+                label: "Absender-Name",
+                defaultValue: settings.mailSenderName,
+                hint: "Leer = Name auf Belegen, sonst der Vereinsname.",
+              },
               {
                 name: "slug",
                 label: "Subdomain",
