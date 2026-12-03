@@ -319,6 +319,8 @@ export type MailAttachment = {
   filename: string;
   content: Buffer;
   contentType?: string;
+  /** Inline-Bild in HTML (`cid:…`). */
+  cid?: string;
 };
 
 type OutgoingMail = {
@@ -335,6 +337,7 @@ function brevoAttachmentPayload(attachments?: MailAttachment[]) {
   return attachments.map((item) => ({
     name: item.filename,
     content: item.content.toString("base64"),
+    ...(item.cid ? { contentId: item.cid } : {}),
   }));
 }
 
@@ -344,6 +347,7 @@ function resendAttachmentPayload(attachments?: MailAttachment[]) {
     filename: item.filename,
     content: item.content.toString("base64"),
     content_type: item.contentType ?? "application/pdf",
+    ...(item.cid ? { content_id: item.cid } : {}),
   }));
 }
 
@@ -447,6 +451,9 @@ async function sendViaSmtp(options: OutgoingMail): Promise<MailDeliveryResult> {
         filename: item.filename,
         content: item.content,
         contentType: item.contentType ?? "application/pdf",
+        ...(item.cid
+          ? { cid: item.cid, contentDisposition: "inline" as const }
+          : {}),
       })),
     });
 

@@ -18,6 +18,14 @@ export type MembershipCardData = {
   interval?: string | null;
 };
 
+/** Wie in der App: Vereinsname aus den Einstellungen, sonst der Name auf der Karte. */
+export function membershipCardClubHeading(
+  data: Pick<MembershipCardData, "clubName">,
+  clubName = "Sportverein",
+) {
+  return clubName !== "Sportverein" ? clubName : data.clubName;
+}
+
 export function buildMembershipCardData(input: {
   userId: string;
   name: string;

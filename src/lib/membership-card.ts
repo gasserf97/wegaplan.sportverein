@@ -8,10 +8,8 @@ import {
   getClubBrand,
 } from "@/lib/club-brand";
 import { getAppUrl, getPublicAppUrl } from "@/lib/stripe";
-import {
-  membershipCardEmailHtml,
-  membershipCardEmailText,
-} from "@/lib/membership-card-email";
+import { composeMembershipCardEmail } from "@/lib/membership-card-email";
+import { getClubProfile, readClubLogoBytes } from "@/lib/club-profile";
 
 export {
   membershipCardEmailHtml,
@@ -127,22 +125,24 @@ async function sendMembershipCardGroup(
   const signatureText = clubBrandEmailSignatureText(brand);
   const signatureHtml = clubBrandEmailSignatureHtml(brand);
   const logoPath = brand.logoUrl;
-  const html = membershipCardEmailHtml(cards, cardUrl, {
+  const logoBytes = await readClubLogoBytes();
+  const logoMime = (await getClubProfile())?.logoMimeType ?? "";
+  const composed = await composeMembershipCardEmail(cards, cardUrl, {
     recipientName: primary.greetingName,
     clubName,
     logoUrl: logoPath ? `${getPublicAppUrl()}${logoPath}` : null,
+    logo:
+      logoBytes && logoMime
+        ? { bytes: logoBytes, mimeType: logoMime }
+        : null,
     signatureHtml,
+    signatureText,
     colors: {
       start: brand.colorCardStart,
       mid: brand.colorCardMid,
       end: brand.colorCardEnd,
       link: brand.colorPrimary,
     },
-  });
-  const text = membershipCardEmailText(cards, cardUrl, {
-    recipientName: primary.greetingName,
-    clubName,
-    signatureText,
   });
   const names = [...new Set(cards.map((card) => card.name))].join(", ");
   const cardClubLabel = cards.find((card) => card.clubName.trim())?.clubName.trim();
@@ -157,8 +157,9 @@ async function sendMembershipCardGroup(
     const result = await sendMail({
       to: primary.email,
       subject,
-      html,
-      text,
+      html: composed.html,
+      text: composed.text,
+      attachments: composed.attachments,
     });
     if (!result.sent) {
       console.error("Mitgliedskarte E-Mail an", primary.email, result.message);

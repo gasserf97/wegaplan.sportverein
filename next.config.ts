@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     "@prisma/adapter-pg",
     "prisma",
     "pg",
+    "@resvg/resvg-js",
   ],
   experimental: {
     serverActions: {

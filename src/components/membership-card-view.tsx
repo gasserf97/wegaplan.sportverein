@@ -3,6 +3,7 @@ import { ASC_LAJEN } from "@/lib/brand";
 import { formatBirthDate } from "@/lib/format";
 import {
   buildMembershipCardData,
+  membershipCardClubHeading,
   validityLabel,
   type MembershipCardData,
 } from "@/lib/membership-card-data";
@@ -22,6 +23,7 @@ export function MembershipCardView({
   const mid = colors?.mid ?? ASC_LAJEN.navy;
   const end = colors?.end ?? ASC_LAJEN.green;
   const mark = logoUrl?.trim() || "";
+  const heading = membershipCardClubHeading(data, clubName);
   return (
     <article
       className="membership-card overflow-hidden rounded-2xl text-white shadow-lg print:max-w-[380px] print:shadow-none"
@@ -34,9 +36,9 @@ export function MembershipCardView({
     >
       <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
         <div>
-          {(clubName !== "Sportverein" ? clubName : data.clubName) ? (
+          {heading ? (
             <p className="text-[11px] font-semibold tracking-[0.18em] uppercase opacity-90">
-              {clubName !== "Sportverein" ? clubName : data.clubName}
+              {heading}
             </p>
           ) : null}
           <h2 className="mt-1 font-heading text-xl leading-tight sm:text-2xl">

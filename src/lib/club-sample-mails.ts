@@ -13,10 +13,8 @@ import {
   clubSampleMembershipCardData,
   clubSampleMembershipCardSubject,
 } from "@/lib/club-sample-mails-shared";
-import {
-  membershipCardEmailHtml,
-  membershipCardEmailText,
-} from "@/lib/membership-card-email";
+import { composeMembershipCardEmail } from "@/lib/membership-card-email";
+import { getClubProfile, readClubLogoBytes } from "@/lib/club-profile";
 import { isMailConfigured, mailConfigIssue, sendMail } from "@/lib/mail";
 import {
   buildCourseConfirmationMailCopy,
@@ -78,12 +76,19 @@ async function sendSampleMembershipCard(
   const base = await clubPublicBase(slug);
   const cardUrl = `${base}/konto/mitgliedskarte`;
   const logoUrl = brand.logoUrl ? `${base}${brand.logoUrl}` : null;
-  const html = membershipCardEmailHtml(card, cardUrl, {
+  const logoBytes = await readClubLogoBytes();
+  const logoMime = (await getClubProfile())?.logoMimeType ?? "";
+  const composed = await composeMembershipCardEmail(card, cardUrl, {
     recipientName: CLUB_SAMPLE_MEMBER_NAME,
     intro: `${CLUB_SAMPLE_MAIL_NOTICE} So sieht der Versand nach einer bezahlten Vereinsmitgliedschaft aus:`,
     clubName: brand.name,
     logoUrl,
+    logo:
+      logoBytes && logoMime
+        ? { bytes: logoBytes, mimeType: logoMime }
+        : null,
     signatureHtml: clubBrandEmailSignatureHtml(brand),
+    signatureText: clubBrandEmailSignatureText(brand),
     colors: {
       start: brand.colorCardStart,
       mid: brand.colorCardMid,
@@ -91,18 +96,14 @@ async function sendSampleMembershipCard(
       link: brand.colorPrimary,
     },
   });
-  const text = `${CLUB_SAMPLE_MAIL_NOTICE}\n\n${membershipCardEmailText(card, cardUrl, {
-    recipientName: CLUB_SAMPLE_MEMBER_NAME,
-    clubName: brand.name,
-    signatureText: clubBrandEmailSignatureText(brand),
-  })}`;
 
   return sendPart(
     {
       to: CLUB_SAMPLE_MAIL_TO,
       subject: clubSampleMembershipCardSubject(brand.name),
-      html,
-      text,
+      html: composed.html,
+      text: `${CLUB_SAMPLE_MAIL_NOTICE}\n\n${composed.text}`,
+      attachments: composed.attachments,
     },
     "Beispiel-Mitgliedskarte",
   );

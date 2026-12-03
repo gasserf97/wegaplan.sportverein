@@ -1,9 +1,16 @@
 import { ASC_LAJEN } from "@/lib/brand";
 import { formatBirthDate } from "@/lib/format";
+import type { MailAttachment } from "@/lib/mail";
 import {
+  membershipCardClubHeading,
   validityLabel,
   type MembershipCardData,
 } from "@/lib/membership-card-data";
+import {
+  renderMembershipCardPng,
+  type MembershipCardImageColors,
+  type MembershipCardLogo,
+} from "@/lib/membership-card-image";
 
 export type MembershipCardEmailColors = {
   start: string;
@@ -47,10 +54,7 @@ function membershipCardTableHtml(
     ),
   );
   const born = escapeHtml(formatBirthDate(data.birthDate));
-  const heading =
-    data.clubName.trim() || clubName.trim()
-      ? escapeHtml(data.clubName.trim() || clubName)
-      : "";
+  const heading = membershipCardClubHeading(data, clubName);
   const cardBg = colors.mid;
   const gradient = cardGradient(colors);
   const logoCell = logoUrl
@@ -73,7 +77,7 @@ function membershipCardTableHtml(
             <td style="vertical-align:top;padding-right:12px;">
               ${
                 heading
-                  ? `<p style="margin:0;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#ffffff;font-weight:bold;">${heading}</p>`
+                  ? `<p style="margin:0;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#ffffff;font-weight:bold;">${escapeHtml(heading)}</p>`
                   : ""
               }
               <p style="margin:${heading ? "6px" : "0"} 0 0;font-size:20px;font-weight:bold;line-height:1.25;color:#ffffff;">${escapeHtml(data.cardTitle)}</p>
@@ -117,6 +121,17 @@ function membershipCardBlockText(data: MembershipCardData) {
     .join("\n");
 }
 
+export type MembershipCardEmailImage = {
+  cid: string;
+  width: number;
+  height: number;
+  alt: string;
+};
+
+function membershipCardImageHtml(image: MembershipCardEmailImage) {
+  return `<img src="cid:${escapeHtml(image.cid)}" width="${image.width}" height="${image.height}" alt="${escapeHtml(image.alt)}" style="display:block;width:${image.width}px;max-width:100%;height:auto;border:0;margin:0 0 16px;" />`;
+}
+
 export function membershipCardEmailHtml(
   cards: MembershipCardData | MembershipCardData[],
   cardUrl: string,
@@ -127,6 +142,7 @@ export function membershipCardEmailHtml(
     logoUrl?: string | null;
     signatureHtml?: string;
     colors?: MembershipCardEmailColors;
+    cardImages?: MembershipCardEmailImage[];
   },
 ) {
   const clubName = options?.clubName?.trim() || "Sportverein";
@@ -142,6 +158,12 @@ export function membershipCardEmailHtml(
     (plural
       ? "die Vereinsmitgliedschaften sind bezahlt. Hier sind die digitalen Mitgliedskarten:"
       : "die Vereinsmitgliedschaft ist bezahlt. Hier ist Ihre digitale Mitgliedskarte:");
+  const cardsHtml =
+    options?.cardImages?.length === list.length
+      ? options.cardImages.map(membershipCardImageHtml).join("\n")
+      : list
+          .map((data) => membershipCardTableHtml(data, clubName, colors, logoUrl))
+          .join("\n");
 
   return `<!DOCTYPE html>
 <html lang="de">
@@ -158,7 +180,7 @@ export function membershipCardEmailHtml(
         <p style="margin:0 0 20px;font-size:15px;line-height:1.5;">
           ${escapeHtml(introText)}
         </p>
-        ${list.map((data) => membershipCardTableHtml(data, clubName, colors, logoUrl)).join("\n")}
+        ${cardsHtml}
         <p style="margin:20px 0 0;font-size:14px;">
           Karte${plural ? "n" : ""} im Konto öffnen oder drucken:<br />
           <a href="${escapeHtml(cardUrl)}" style="color:${colors.link};">${escapeHtml(cardUrl)}</a>
@@ -169,6 +191,87 @@ export function membershipCardEmailHtml(
   </table>
 </body>
 </html>`;
+}
+
+export async function composeMembershipCardEmail(
+  cards: MembershipCardData | MembershipCardData[],
+  cardUrl: string,
+  options: {
+    recipientName?: string;
+    intro?: string;
+    clubName?: string;
+    logoUrl?: string | null;
+    logo?: MembershipCardLogo | null;
+    signatureHtml?: string;
+    signatureText?: string;
+    colors: MembershipCardEmailColors;
+  },
+): Promise<{ html: string; text: string; attachments: MailAttachment[] }> {
+  const list = Array.isArray(cards) ? cards : [cards];
+  const colors: MembershipCardEmailColors = options.colors;
+  const imageColors: MembershipCardImageColors = {
+    start: colors.start,
+    mid: colors.mid,
+    end: colors.end,
+  };
+  const rendered = await Promise.all(
+    list.map(async (data, index) => {
+      try {
+        const image = await renderMembershipCardPng(data, {
+          clubName: options.clubName,
+          colors: imageColors,
+          logo: options.logo,
+        });
+        const cid = `membership-card-${index}`;
+        return {
+          image,
+          cid,
+          alt: membershipCardBlockText(data),
+        };
+      } catch (error) {
+        console.error("Mitgliedskarte PNG", error);
+        return null;
+      }
+    }),
+  );
+  const images = rendered.filter(
+    (item): item is NonNullable<(typeof rendered)[number]> => item != null,
+  );
+  const allOk = images.length === list.length;
+  const attachments: MailAttachment[] = allOk
+    ? images.map((item) => ({
+        filename: `mitgliedskarte-${item.cid}.png`,
+        content: item.image.png,
+        contentType: "image/png",
+        cid: item.cid,
+      }))
+    : [];
+  const cardImages = allOk
+    ? images.map((item) => ({
+        cid: item.cid,
+        width: item.image.displayWidth,
+        height: item.image.displayHeight,
+        alt: item.alt,
+      }))
+    : undefined;
+
+  return {
+    html: membershipCardEmailHtml(list, cardUrl, {
+      recipientName: options.recipientName,
+      intro: options.intro,
+      clubName: options.clubName,
+      logoUrl: options.logoUrl,
+      signatureHtml: options.signatureHtml,
+      colors,
+      cardImages,
+    }),
+    text: membershipCardEmailText(list, cardUrl, {
+      recipientName: options.recipientName,
+      clubName: options.clubName,
+      signatureText: options.signatureText,
+    }),
+    attachments,
+  };
 }
 
 export function membershipCardEmailText(
