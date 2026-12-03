@@ -65,6 +65,16 @@ function mergeCourseValues(
     requiresIdBack: draft?.requiresIdBack ?? defaults?.requiresIdBack ?? false,
     requiresHealthCard:
       draft?.requiresHealthCard ?? defaults?.requiresHealthCard ?? false,
+    passportPhotoOptional:
+      draft?.passportPhotoOptional ?? defaults?.passportPhotoOptional ?? false,
+    idFrontOptional: draft?.idFrontOptional ?? defaults?.idFrontOptional ?? false,
+    idBackOptional: draft?.idBackOptional ?? defaults?.idBackOptional ?? false,
+    healthCardOptional:
+      draft?.healthCardOptional ?? defaults?.healthCardOptional ?? false,
+    medicalCertificateOptional:
+      draft?.medicalCertificateOptional ??
+      defaults?.medicalCertificateOptional ??
+      true,
     allowBankTransfer:
       draft?.allowBankTransfer ?? defaults?.allowBankTransfer ?? false,
     allowWithoutMembership:
@@ -427,9 +437,9 @@ export function CourseForm({
           <span>
             <span className="font-medium">Dokumente erforderlich</span>
             <span className="mt-0.5 block text-xs text-muted-foreground">
-              Passfoto, Ausweis und Sanitätskarte sind Pflicht vor der Zahlung.
-              Das ärztliche Attest kann auch später unter „Mein Konto“
-              nachgereicht werden.
+              Für jedes Dokument wählen Sie Pflicht oder optional. Pflicht muss
+              vor der Zahlung hochgeladen werden. Optional kann später unter
+              „Mein Konto“ nachgereicht werden.
             </span>
           </span>
         </label>
@@ -439,50 +449,42 @@ export function CourseForm({
               [
                 {
                   name: "requiresPassportPhoto",
+                  mode: "passportPhotoMode",
                   label: "Passfoto",
-                  hint: "Pflichtfeld – Upload vor der Zahlung.",
                   checked: values.requiresPassportPhoto,
+                  optional: values.passportPhotoOptional,
                 },
                 {
                   name: "requiresIdFront",
+                  mode: "idFrontMode",
                   label: "Ausweis vorne",
-                  hint: "Pflichtfeld – Upload vor der Zahlung.",
                   checked: values.requiresIdFront,
+                  optional: values.idFrontOptional,
                 },
                 {
                   name: "requiresIdBack",
+                  mode: "idBackMode",
                   label: "Ausweis hinten",
-                  hint: "Pflichtfeld – Upload vor der Zahlung.",
                   checked: values.requiresIdBack,
+                  optional: values.idBackOptional,
                 },
                 {
                   name: "requiresHealthCard",
+                  mode: "healthCardMode",
                   label: "Sanitätskarte",
-                  hint: "Pflichtfeld – Upload vor der Zahlung.",
                   checked: values.requiresHealthCard,
+                  optional: values.healthCardOptional,
                 },
                 {
                   name: "requiresMedicalCertificate",
+                  mode: "medicalCertificateMode",
                   label: "Ärztliches Attest",
-                  hint: "Optional – kann nach der Anmeldung nachgereicht werden.",
                   checked: values.requiresMedicalCertificate,
+                  optional: values.medicalCertificateOptional,
                 },
               ] as const
             ).map((item) => (
-              <label key={item.name} className="flex items-start gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  name={item.name}
-                  defaultChecked={item.checked}
-                  className="mt-0.5 size-4 accent-primary"
-                />
-                <span>
-                  <span className="font-medium">{item.label}</span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">
-                    {item.hint}
-                  </span>
-                </span>
-              </label>
+              <DocumentChoice key={item.name} item={item} />
             ))}
           </div>
         ) : null}
@@ -522,6 +524,47 @@ export function CourseForm({
             : "Kurs anlegen"}
       </Button>
     </form>
+  );
+}
+
+function DocumentChoice({
+  item,
+}: {
+  item: {
+    name: string;
+    mode: string;
+    label: string;
+    checked: boolean;
+    optional: boolean;
+  };
+}) {
+  const [enabled, setEnabled] = useState(item.checked);
+  return (
+    <div className="grid gap-2">
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          name={item.name}
+          checked={enabled}
+          onChange={(event) => setEnabled(event.target.checked)}
+          className="mt-0.5 size-4 accent-primary"
+        />
+        <span className="font-medium">{item.label}</span>
+      </label>
+      {enabled ? (
+        <label className="ml-6 grid max-w-xs gap-1 text-sm">
+          <span className="text-xs text-muted-foreground">Feld</span>
+          <select
+            name={item.mode}
+            defaultValue={item.optional ? "optional" : "required"}
+            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+          >
+            <option value="required">Pflicht</option>
+            <option value="optional">Optional</option>
+          </select>
+        </label>
+      ) : null}
+    </div>
   );
 }
 

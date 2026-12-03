@@ -277,6 +277,12 @@ model Course {
   requiresIdFront          Boolean @default(false)
   requiresIdBack           Boolean @default(false)
   requiresHealthCard       Boolean @default(false)
+  /// false = Pflicht vor der Zahlung, true = kann nachgereicht werden.
+  passportPhotoOptional    Boolean @default(false)
+  idFrontOptional          Boolean @default(false)
+  idBackOptional           Boolean @default(false)
+  healthCardOptional       Boolean @default(false)
+  medicalCertificateOptional Boolean @default(true)
   /// Einzahlungsbestätigung geht immer raus, sobald die Buchung bezahlt ist.
   sendConfirmationEmail Boolean @default(true)
   /// Überweisung als Zahlungsart anbieten (Stripe/Karte ist immer möglich, falls Sektion Stripe hat).

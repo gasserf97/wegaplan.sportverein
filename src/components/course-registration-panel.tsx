@@ -54,8 +54,7 @@ export function CourseRegistrationPanel({
   courseId,
   people,
   requireMembership = true,
-  requiresAttest,
-  mandatoryDocumentKinds = [],
+  requirements = [],
   stripeAvailable,
   bankTransferAvailable,
   creditBalanceCents = 0,
@@ -63,8 +62,7 @@ export function CourseRegistrationPanel({
   courseId: string;
   people: FamilyBuyer[];
   requireMembership?: boolean;
-  requiresAttest: boolean;
-  mandatoryDocumentKinds?: EnrollmentDocumentKind[];
+  requirements?: DocumentRequirement[];
   stripeAvailable: boolean;
   bankTransferAvailable: boolean;
   creditBalanceCents?: number;
@@ -78,12 +76,7 @@ export function CourseRegistrationPanel({
       person.priceCents > 0,
   );
 
-  const documentRequirements: DocumentRequirement[] = [
-    ...mandatoryDocumentKinds.map((kind) => ({ kind, mandatory: true })),
-    ...(requiresAttest
-      ? ([{ kind: "MEDICAL_CERTIFICATE" as const, mandatory: false }] satisfies DocumentRequirement[])
-      : []),
-  ];
+  const documentRequirements = requirements;
 
   if (documentRequirements.length > 0) {
     return (
@@ -133,9 +126,9 @@ function DocumentsCourseRegistration({
   const mandatoryKinds = requirements
     .filter((item) => item.mandatory)
     .map((item) => item.kind);
-  const hasOptionalAttest = requirements.some(
-    (item) => item.kind === "MEDICAL_CERTIFICATE" && !item.mandatory,
-  );
+  const optionalLabels = requirements
+    .filter((item) => !item.mandatory)
+    .map((item) => DOCUMENT_KIND_LABELS[item.kind]);
   const selectable = people.filter((person) => {
     if (person.alreadyHas) return false;
     if (person.ineligibleReason) return false;
@@ -375,8 +368,8 @@ function DocumentsCourseRegistration({
         <p className="text-sm text-muted-foreground">
           Bitte laden Sie die erforderlichen Dateien hoch (PDF, JPG oder PNG,
           max. 10 MB).
-          {hasOptionalAttest
-            ? " Das ärztliche Attest können Sie jetzt mit hochladen oder später unter „Mein Konto“ nachreichen."
+          {optionalLabels.length > 0
+            ? ` Optional und später nachreichbar: ${optionalLabels.join(", ")}.`
             : null}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -566,12 +559,12 @@ function DocumentsCourseRegistration({
     <div className="grid gap-4">
       <p className="text-sm text-muted-foreground">
         {mandatoryKinds.length > 0
-          ? `Für diesen Kurs sind Pflicht-Dokumente erforderlich: ${mandatoryKinds
+          ? `Pflicht vor der Zahlung: ${mandatoryKinds
               .map((kind) => DOCUMENT_KIND_LABELS[kind])
               .join(", ")}.`
-          : "Für diesen Kurs kann ein ärztliches Attest hochgeladen werden."}
-        {hasOptionalAttest && mandatoryKinds.length > 0
-          ? " Das Attest ist optional und kann jetzt oder später nachgereicht werden."
+          : "Für diesen Kurs sind keine Pflicht-Dokumente hinterlegt."}
+        {optionalLabels.length > 0
+          ? ` Optional: ${optionalLabels.join(", ")}.`
           : null}
       </p>
       <ul className="grid gap-2">

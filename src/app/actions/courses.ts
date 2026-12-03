@@ -40,6 +40,11 @@ export type CourseDraftFields = {
   requiresIdFront: boolean;
   requiresIdBack: boolean;
   requiresHealthCard: boolean;
+  passportPhotoOptional: boolean;
+  idFrontOptional: boolean;
+  idBackOptional: boolean;
+  healthCardOptional: boolean;
+  medicalCertificateOptional: boolean;
   allowBankTransfer: boolean;
   allowWithoutMembership: boolean;
   bundledPlanId: string;
@@ -85,6 +90,12 @@ function courseDraftFromForm(formData: FormData): CourseDraftFields {
     requiresIdFront: formChecked(formData, "requiresIdFront"),
     requiresIdBack: formChecked(formData, "requiresIdBack"),
     requiresHealthCard: formChecked(formData, "requiresHealthCard"),
+    passportPhotoOptional: formText(formData, "passportPhotoMode") === "optional",
+    idFrontOptional: formText(formData, "idFrontMode") === "optional",
+    idBackOptional: formText(formData, "idBackMode") === "optional",
+    healthCardOptional: formText(formData, "healthCardMode") === "optional",
+    medicalCertificateOptional:
+      formText(formData, "medicalCertificateMode") !== "required",
     allowBankTransfer: formChecked(formData, "allowBankTransfer"),
     allowWithoutMembership: formChecked(formData, "allowWithoutMembership"),
     bundledPlanId: formText(formData, "bundledPlanId"),
@@ -134,6 +145,11 @@ type CourseInput = {
   requiresIdFront: boolean;
   requiresIdBack: boolean;
   requiresHealthCard: boolean;
+  passportPhotoOptional: boolean;
+  idFrontOptional: boolean;
+  idBackOptional: boolean;
+  healthCardOptional: boolean;
+  medicalCertificateOptional: boolean;
   sendConfirmationEmail: boolean;
   allowBankTransfer: boolean;
   sectionId: string;
@@ -357,6 +373,12 @@ async function parseCourse(
       requiresMedicalCertificate:
         formData.get("requiresDocuments") === "on" &&
         formData.get("requiresMedicalCertificate") === "on",
+      passportPhotoOptional: formData.get("passportPhotoMode") === "optional",
+      idFrontOptional: formData.get("idFrontMode") === "optional",
+      idBackOptional: formData.get("idBackMode") === "optional",
+      healthCardOptional: formData.get("healthCardMode") === "optional",
+      medicalCertificateOptional:
+        formData.get("medicalCertificateMode") !== "required",
       sendConfirmationEmail: true,
       allowBankTransfer: formData.get("allowBankTransfer") === "on",
       sectionId: parsed.data.sectionId,
