@@ -17,6 +17,7 @@ import {
 import { parseClientChannel } from "@/lib/client-channel";
 import { prisma } from "@/lib/prisma";
 import { sectionListOrderBy } from "@/lib/section-order";
+import { aboFilterOptions } from "@/lib/staff-membership-filters";
 import { currentlyValidSubscriptionFilter } from "@/lib/subscriptions";
 import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 
@@ -38,7 +39,7 @@ export default async function MembersAdminPage() {
   const canEdit = await canAccessStaffAdmin(manager);
 
   const now = new Date();
-  const [users, sections, showTennisMembership] = await Promise.all([
+  const [users, sections, plans, showTennisMembership] = await Promise.all([
     prisma.user.findMany({
       orderBy: { name: "asc" },
       include: {
@@ -47,6 +48,7 @@ export default async function MembersAdminPage() {
         subscriptions: {
           where: currentlyValidSubscriptionFilter(now),
           select: {
+            planId: true,
             plan: {
               select: {
                 kind: true,
@@ -58,6 +60,14 @@ export default async function MembersAdminPage() {
       },
     }),
     prisma.section.findMany({ orderBy: sectionListOrderBy }),
+    prisma.subscriptionPlan.findMany({
+      orderBy: { title: "asc" },
+      select: {
+        id: true,
+        title: true,
+        section: { select: { name: true } },
+      },
+    }),
     hasAnyTennisCourt(),
   ]);
 
@@ -85,6 +95,7 @@ export default async function MembersAdminPage() {
       (item) =>
         item.plan.kind === "ADDON" && item.plan.section?.name === "Tennis",
     ),
+    activePlanIds: [...new Set(user.subscriptions.map((item) => item.planId))],
     canBookDevices: user.canBookDevices,
     dependentCount: user._count.dependents,
     lastClient: canEdit ? parseClientChannel(user.lastClient) : null,
@@ -165,6 +176,13 @@ export default async function MembersAdminPage() {
             currentAdminAddress={adminAddress}
             readOnly={!canEdit}
             showTennisMembership={showTennisMembership}
+            aboOptions={aboFilterOptions(
+              plans.map((plan) => ({
+                id: plan.id,
+                title: plan.title,
+                sectionName: plan.section?.name ?? null,
+              })),
+            )}
           />
         </>
       )}
