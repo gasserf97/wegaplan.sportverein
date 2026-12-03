@@ -130,12 +130,45 @@ function overlayFromMailSettings(settings: {
   };
 }
 
-/** Anzeigename im Absender: Briefname, sonst Vereinsname. Ohne Verein leer. */
+/** Anzeigename im Absender. Gesetzter Absender-Name geht vor Briefname und Vereinsname. */
+export function senderDisplayName(input: {
+  mailSenderName?: string | null;
+  letterName?: string | null;
+  clubName?: string | null;
+}) {
+  return (
+    input.mailSenderName?.trim() ||
+    input.letterName?.trim() ||
+    input.clubName?.trim() ||
+    ""
+  );
+}
+
+export function hasExplicitSenderName(mailSenderName?: string | null) {
+  return Boolean(mailSenderName?.trim());
+}
+
+/** Anzeigename im Absender. Ohne Verein leer. */
 export async function clubSenderDisplayName() {
+  return (await clubSenderHeading()).name;
+}
+
+/** true, wenn der Verein einen eigenen Absender-Namen gesetzt hat. */
+export async function clubSenderNameIsExplicit() {
+  return (await clubSenderHeading()).explicit;
+}
+
+export async function clubSenderHeading() {
   const club = await getCurrentClubRecord();
-  if (!club) return "";
-  const letter = club.settings?.letterName?.trim() ?? "";
-  return letter || club.name.trim() || "";
+  if (!club) return { name: "", explicit: false };
+  return {
+    name: senderDisplayName({
+      mailSenderName: club.settings?.mailSenderName,
+      letterName: club.settings?.letterName,
+      clubName: club.name,
+    }),
+    explicit: hasExplicitSenderName(club.settings?.mailSenderName),
+  };
 }
 
 /**

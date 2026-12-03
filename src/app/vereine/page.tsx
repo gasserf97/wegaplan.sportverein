@@ -92,8 +92,8 @@ export default async function ClubsPage({
           <div className="min-w-0">
             <h2 className="text-2xl">Zentraler E-Mail-Versand</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Alle Vereine versenden darüber. Im Posteingang steht der Vereinsname als
-              Anzeigename, die Absender-Adresse bleibt diese zentrale Mail.
+              Alle Vereine versenden darüber. Im Posteingang steht der Absender-Name
+              des Vereins, die Absender-Adresse bleibt diese zentrale Mail.
             </p>
           </div>
           <span className="shrink-0 text-sm text-muted-foreground group-open:hidden">
@@ -122,7 +122,7 @@ export default async function ClubsPage({
                   name: "mailFrom",
                   label: "Absender-Adresse",
                   defaultValue: platformMail.mailFrom,
-                  hint: "z. B. info@wegaclub.com – der Vereinsname wird davor gesetzt",
+                  hint: "z. B. info@wegaclub.com – der Absender-Name des Vereins wird davor gesetzt",
                 },
                 {
                   name: "smtpHost",

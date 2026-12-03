@@ -748,6 +748,14 @@ export async function saveClubSettingsAction(
     if (taken) return { error: "Diese Subdomain ist schon vergeben." };
   }
 
+  const mailSenderName = String(formData.get("mailSenderName") ?? "")
+    .replace(/[\r\n<>"]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (mailSenderName.length > 120) {
+    return { error: "Absender-Name darf höchstens 120 Zeichen haben." };
+  }
+
   const hosts = String(formData.get("hosts") ?? "")
     .split(/[\s,;]+/)
     .map((item) => item.trim().toLowerCase().replace(/:\d+$/, ""))
@@ -786,6 +794,7 @@ export async function saveClubSettingsAction(
         stripeFeeFixedCents: String(formData.get("stripeFeeFixedCents") ?? "").trim(),
         showcaseMode: false,
         impressumUrl: String(formData.get("impressumUrl") ?? "").trim(),
+        mailSenderName,
       },
     });
   });
