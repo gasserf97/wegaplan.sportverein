@@ -2,13 +2,21 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 type ClubStore = { clubId: string | null };
 
-const als = new AsyncLocalStorage<ClubStore>();
+type TenantGlobal = typeof globalThis & {
+  __wegaplanClubAls?: AsyncLocalStorage<ClubStore>;
+  __wegaplanClubRequestResolver?: (() => Promise<string | null>) | null;
+};
 
-let resolveFromRequest: (() => Promise<string | null>) | null = null;
+const tenantGlobal = globalThis as TenantGlobal;
+
+/** Eine Instanz für den Prozess, auch wenn das Modul mehrfach gebündelt wird. */
+const als =
+  tenantGlobal.__wegaplanClubAls ?? new AsyncLocalStorage<ClubStore>();
+tenantGlobal.__wegaplanClubAls = als;
 
 /** Wird von der Host-Auflösung gesetzt, sobald die Datenbank bereitsteht. */
 export function setClubRequestResolver(fn: () => Promise<string | null>) {
-  resolveFromRequest = fn;
+  tenantGlobal.__wegaplanClubRequestResolver = fn;
 }
 
 /**
@@ -19,6 +27,7 @@ export function setClubRequestResolver(fn: () => Promise<string | null>) {
 export async function currentClubId(): Promise<string | null> {
   const stored = als.getStore();
   if (stored) return stored.clubId;
+  const resolveFromRequest = tenantGlobal.__wegaplanClubRequestResolver;
   if (!resolveFromRequest) return null;
   try {
     return await resolveFromRequest();
@@ -28,5 +37,7 @@ export async function currentClubId(): Promise<string | null> {
 }
 
 export function runWithClub<T>(clubId: string, fn: () => Promise<T>): Promise<T> {
-  return als.run({ clubId }, fn);
+  // Native async, damit der Verein auch in Prisma-Thenables sichtbar bleibt.
+  // Ein synchron zurückgegebenes Thenable verliert den Kontext in Next.js.
+  return als.run({ clubId }, async () => fn());
 }

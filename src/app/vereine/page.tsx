@@ -9,6 +9,7 @@ import { ensurePlatformAdmin, getPlatformAdmin } from "@/lib/platform-auth";
 import { getPlatformSettings } from "@/lib/club-settings";
 import { prisma } from "@/lib/prisma";
 import { clubPublicUrlLabel, requestHostHeader, supportsClubSubdomains } from "@/lib/tenant";
+import { PlatformDeleteClubButton } from "@/components/platform-delete-club-button";
 import { PlatformForm } from "@/components/platform-form";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export default async function ClubsPage({
   const host = await requestHostHeader().catch(() => "");
   const params = await searchParams;
   const mailSaved = params.mail === "gespeichert";
+  const clubDeleted = params.club === "geloescht";
 
   if (!admin) {
     return (
@@ -71,6 +73,9 @@ export default async function ClubsPage({
           <p className="mt-2 text-sm text-muted-foreground">
             Angemeldet als {admin.name}. Einstellungen und Schlüssel sind nur hier sichtbar.
           </p>
+          {clubDeleted ? (
+            <p className="mt-3 text-sm text-primary">Verein wurde gelöscht.</p>
+          ) : null}
         </div>
         <form action={platformLogoutAction}>
           <button type="submit" className="text-sm underline-offset-4 hover:underline">
@@ -186,6 +191,11 @@ export default async function ClubsPage({
                     Als Admin öffnen
                   </button>
                 </form>
+                <PlatformDeleteClubButton
+                  clubId={club.id}
+                  clubName={club.name}
+                  compact
+                />
               </div>
             </div>
           </li>
