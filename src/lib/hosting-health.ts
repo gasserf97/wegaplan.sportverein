@@ -9,6 +9,7 @@ import {
 } from "@/lib/concurrent-users";
 import { prisma } from "@/lib/prisma";
 import { CLUB_TIMEZONE } from "@/lib/format";
+import { planIdFromRenderPayload, ramBytesFromRenderPlan } from "@/lib/render-plan";
 import { currentClubId } from "@/lib/tenant-context";
 
 export type HealthLevel = "ok" | "warn" | "critical" | "unknown";
@@ -43,11 +44,23 @@ export type HostingHealthReport = {
 const WARN_PCT = 70;
 const CRITICAL_PCT = 85;
 
-/** Limits matching render.yaml defaults (Starter web + Basic-256mb Postgres). */
+/**
+ * Fallback only when the Render API is not configured.
+ * With an API key the limit comes from the service plan.
+ */
 const WEB_RAM_BYTES = 512 * 1024 * 1024;
 const DB_RAM_BYTES = 256 * 1024 * 1024;
 const DB_CONN_LIMIT = 100;
 const DISK_BYTES = 1 * 1024 * 1024 * 1024;
+
+type RenderCapacity = {
+  configured: boolean;
+  webRamBytes: number | null;
+  dbRamBytes: number | null;
+  webPlan: string | null;
+  dbPlan: string | null;
+  error?: string;
+};
 
 function env(name: string) {
   return process.env[name]?.trim() ?? "";
@@ -77,6 +90,43 @@ function formatBytes(bytes: number) {
 function formatPercent(percent: number | null | undefined) {
   if (percent == null || !Number.isFinite(percent)) return "—";
   return `${Math.round(percent)} %`;
+}
+
+function usageLabel(used: number, limit: number) {
+  const percent = (used / limit) * 100;
+  return `${formatBytes(used)} / ${formatBytes(limit)} (${formatPercent(percent)})`;
+}
+
+function nodeRssMetric(rss: number, capacity: RenderCapacity): HealthMetric {
+  const limit = capacity.configured ? capacity.webRamBytes : WEB_RAM_BYTES;
+  if (limit == null) {
+    return {
+      id: "web_rss",
+      label: "App-Speicher (Node RSS)",
+      level: "unknown",
+      valueLabel: formatBytes(rss),
+      detail: "Node-Prozess. Das Limit des Render-Tarifs konnte nicht gelesen werden.",
+      sampleValue: rss,
+      upgradeHint: null,
+    };
+  }
+  const percent = (rss / limit) * 100;
+  const level = levelFromPercent(percent);
+  return {
+    id: "web_rss",
+    label: "App-Speicher (Node RSS)",
+    level,
+    valueLabel: usageLabel(rss, limit),
+    detail: capacity.configured
+      ? `Node-Prozess. Tarif ${capacity.webPlan}.`
+      : "Geschätzt gegen Starter-Limit (512 MB). Mit Render-API genauer.",
+    percent,
+    sampleValue: rss,
+    upgradeHint:
+      level === "ok"
+        ? null
+        : "Web-Service in Render auf einen größeren Tarif hochstufen.",
+  };
 }
 
 function lastSeriesValue(
@@ -219,25 +269,9 @@ async function dirSizeBytes(root: string): Promise<number | null> {
   }
 }
 
-async function collectLocalMetrics(): Promise<HealthMetric[]> {
+async function collectLocalMetrics(capacity: RenderCapacity): Promise<HealthMetric[]> {
   const metrics: HealthMetric[] = [];
-  const mem = process.memoryUsage();
-  const rssPercent = (mem.rss / WEB_RAM_BYTES) * 100;
-  const rssLevel = levelFromPercent(rssPercent);
-  metrics.push({
-    id: "web_rss",
-    label: "App-Speicher (Node RSS)",
-    level: rssLevel,
-    valueLabel: `${formatBytes(mem.rss)} / ${formatBytes(WEB_RAM_BYTES)} (${formatPercent(rssPercent)})`,
-    detail:
-      "Geschätzt gegen Starter-Limit (512 MB). Mit Render-API genauer.",
-    percent: rssPercent,
-    sampleValue: mem.rss,
-    upgradeHint:
-      rssLevel === "ok"
-        ? null
-        : "Web-Service in Render auf Standard (2 GB RAM) hochstufen.",
-  });
+  metrics.push(nodeRssMetric(process.memoryUsage().rss, capacity));
 
   const uploadRoot = env("UPLOAD_DIR") || path.join(process.cwd(), "uploads");
   const usedDisk = await dirSizeBytes(uploadRoot);
@@ -339,7 +373,17 @@ async function collectLocalMetrics(): Promise<HealthMetric[]> {
   return metrics;
 }
 
-async function applyMetricPeaks(metrics: HealthMetric[]) {
+function limitForMetric(id: string, capacity: RenderCapacity) {
+  if (id === "web_rss" || id === "render_web_memory") {
+    return capacity.configured ? capacity.webRamBytes : WEB_RAM_BYTES;
+  }
+  if (id === "render_db_memory") {
+    return capacity.configured ? capacity.dbRamBytes : DB_RAM_BYTES;
+  }
+  return null;
+}
+
+async function applyMetricPeaks(metrics: HealthMetric[], capacity: RenderCapacity) {
   const now = new Date();
   const ids = metrics.map((metric) => metric.id);
   const existing =
@@ -361,44 +405,158 @@ async function applyMetricPeaks(metrics: HealthMetric[]) {
     }
 
     const previous = byId.get(metric.id);
-    if (!previous || sample > previous.peakValue) {
-      const saved = await prisma.hostingMetricPeak.upsert({
+    const isNewPeak = !previous || sample > previous.peakValue;
+    const peakBytes = isNewPeak ? sample : previous.peakValue;
+    const peakAt = isNewPeak ? now : previous.peakedAt;
+    const limit = limitForMetric(metric.id, capacity);
+    const peakLabel =
+      limit != null
+        ? usageLabel(peakBytes, limit)
+        : isNewPeak
+          ? metric.valueLabel
+          : previous.peakLabel;
+    if (isNewPeak) {
+      await prisma.hostingMetricPeak.upsert({
         where: { metricId: metric.id },
         create: {
           metricId: metric.id,
           peakValue: sample,
-          peakLabel: metric.valueLabel,
+          peakLabel,
           peakedAt: now,
         },
         update: {
           peakValue: sample,
-          peakLabel: metric.valueLabel,
+          peakLabel,
           peakedAt: now,
         },
       });
-      metric.peak = {
-        valueLabel: saved.peakLabel,
-        at: saved.peakedAt.toISOString(),
-      };
-    } else {
-      metric.peak = {
-        valueLabel: previous.peakLabel,
-        at: previous.peakedAt.toISOString(),
-      };
     }
+    metric.peak = {
+      valueLabel: peakLabel,
+      at: peakAt.toISOString(),
+    };
   }
 }
 
-async function collectRenderMetrics(): Promise<{
-  metrics: HealthMetric[];
-  error?: string;
-  configured: boolean;
-}> {
+async function fetchRenderResource(path: string, apiKey: string) {
+  const response = await fetch(`https://api.render.com/v1${path}`, {
+    headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    throw new Error(`Render ${response.status}: ${body.slice(0, 180)}`);
+  }
+  return response.json() as Promise<unknown>;
+}
+
+async function loadRenderCapacity(): Promise<RenderCapacity> {
   const apiKey = env("RENDER_API_KEY");
   const serviceId = env("RENDER_SERVICE_ID");
   const postgresId = env("RENDER_POSTGRES_ID");
   if (!apiKey || (!serviceId && !postgresId)) {
-    return { metrics: [], configured: false };
+    return {
+      configured: false,
+      webRamBytes: null,
+      dbRamBytes: null,
+      webPlan: null,
+      dbPlan: null,
+    };
+  }
+
+  const errors: string[] = [];
+  let webPlan: string | null = null;
+  let dbPlan: string | null = null;
+  let webRamBytes: number | null = null;
+  let dbRamBytes: number | null = null;
+
+  await Promise.all([
+    serviceId
+      ? fetchRenderResource(`/services/${encodeURIComponent(serviceId)}`, apiKey)
+          .then((payload) => {
+            webPlan = planIdFromRenderPayload(payload);
+            webRamBytes = webPlan ? ramBytesFromRenderPlan(webPlan, "web") : null;
+            if (!webPlan) errors.push("Web-Tarif fehlt in der Render-Antwort.");
+            else if (webRamBytes == null) errors.push(`Unbekannter Web-Tarif ${webPlan}.`);
+          })
+          .catch((error: unknown) => {
+            errors.push(
+              error instanceof Error ? error.message : "Web-Tarif fehlgeschlagen",
+            );
+          })
+      : Promise.resolve(),
+    postgresId
+      ? fetchRenderResource(`/postgres/${encodeURIComponent(postgresId)}`, apiKey)
+          .then((payload) => {
+            dbPlan = planIdFromRenderPayload(payload);
+            dbRamBytes = dbPlan ? ramBytesFromRenderPlan(dbPlan, "postgres") : null;
+            if (!dbPlan) errors.push("Postgres-Tarif fehlt in der Render-Antwort.");
+            else if (dbRamBytes == null) {
+              errors.push(`Unbekannter Postgres-Tarif ${dbPlan}.`);
+            }
+          })
+          .catch((error: unknown) => {
+            errors.push(
+              error instanceof Error ? error.message : "Postgres-Tarif fehlgeschlagen",
+            );
+          })
+      : Promise.resolve(),
+  ]);
+
+  return {
+    configured: true,
+    webPlan,
+    dbPlan,
+    webRamBytes,
+    dbRamBytes,
+    error: errors.length > 0 ? errors.join(" · ") : undefined,
+  };
+}
+
+function renderRamMetric(input: {
+  id: string;
+  label: string;
+  used: number;
+  limit: number | null;
+  plan: string | null;
+  upgradeHint: string;
+}): HealthMetric {
+  if (input.limit == null) {
+    return {
+      id: input.id,
+      label: input.label,
+      level: "unknown",
+      valueLabel: formatBytes(input.used),
+      detail: input.plan
+        ? `Tarif ${input.plan}`
+        : "Tarif-Limit von Render nicht gelesen.",
+      sampleValue: input.used,
+      upgradeHint: null,
+    };
+  }
+  const percent = (input.used / input.limit) * 100;
+  const level = levelFromPercent(percent);
+  return {
+    id: input.id,
+    label: input.label,
+    level,
+    valueLabel: usageLabel(input.used, input.limit),
+    detail: input.plan ? `Tarif ${input.plan}` : undefined,
+    percent,
+    sampleValue: input.used,
+    upgradeHint: level === "ok" ? null : input.upgradeHint,
+  };
+}
+
+async function collectRenderMetrics(capacity: RenderCapacity): Promise<{
+  metrics: HealthMetric[];
+  error?: string;
+}> {
+  const apiKey = env("RENDER_API_KEY");
+  const serviceId = env("RENDER_SERVICE_ID");
+  const postgresId = env("RENDER_POSTGRES_ID");
+  if (!capacity.configured || !apiKey) {
+    return { metrics: [] };
   }
 
   const metrics: HealthMetric[] = [];
@@ -416,21 +574,16 @@ async function collectRenderMetrics(): Promise<{
           mem.unit || mem.value > 10_000
             ? toBytes(mem.value, mem.unit)
             : mem.value * 1024 ** 2;
-        const percent = (usageBytes / WEB_RAM_BYTES) * 100;
-        const level = levelFromPercent(percent);
-        metrics.push({
-          id: "render_web_memory",
-          label: "Render Web – RAM",
-          level,
-          valueLabel: `${formatBytes(usageBytes)} / ${formatBytes(WEB_RAM_BYTES)} (${formatPercent(percent)})`,
-          detail: `Service ${serviceId}`,
-          percent,
-          sampleValue: usageBytes,
-          upgradeHint:
-            level === "ok"
-              ? null
-              : "Web-Service auf Standard (2 GB) hochstufen.",
-        });
+        metrics.push(
+          renderRamMetric({
+            id: "render_web_memory",
+            label: "Render Web – RAM",
+            used: usageBytes,
+            limit: capacity.webRamBytes,
+            plan: capacity.webPlan,
+            upgradeHint: "Web-Service in Render auf einen größeren Tarif hochstufen.",
+          }),
+        );
       }
       const cpu = lastSeriesValue(cpuJson);
       if (cpu) {
@@ -446,7 +599,9 @@ async function collectRenderMetrics(): Promise<{
           percent,
           sampleValue: percent,
           upgradeHint:
-            level === "ok" ? null : "Web-Service auf Standard hochstufen.",
+            level === "ok"
+              ? null
+              : "Web-Service in Render auf einen größeren Tarif hochstufen.",
         });
       }
     } catch (error) {
@@ -465,21 +620,16 @@ async function collectRenderMetrics(): Promise<{
           mem.unit || mem.value > 10_000
             ? toBytes(mem.value, mem.unit)
             : mem.value * 1024 ** 2;
-        const percent = (usageBytes / DB_RAM_BYTES) * 100;
-        const level = levelFromPercent(percent);
-        metrics.push({
-          id: "render_db_memory",
-          label: "Render Postgres – RAM",
-          level,
-          valueLabel: `${formatBytes(usageBytes)} / ${formatBytes(DB_RAM_BYTES)} (${formatPercent(percent)})`,
-          detail: `Database ${postgresId}`,
-          percent,
-          sampleValue: usageBytes,
-          upgradeHint:
-            level === "ok"
-              ? null
-              : "Postgres auf Basic-1gb hochstufen.",
-        });
+        metrics.push(
+          renderRamMetric({
+            id: "render_db_memory",
+            label: "Render Postgres – RAM",
+            used: usageBytes,
+            limit: capacity.dbRamBytes,
+            plan: capacity.dbPlan,
+            upgradeHint: "Postgres in Render auf einen größeren Tarif hochstufen.",
+          }),
+        );
       }
     } catch (error) {
       errors.push(
@@ -492,14 +642,22 @@ async function collectRenderMetrics(): Promise<{
 
   return {
     metrics,
-    configured: true,
     error: errors.length > 0 ? errors.join(" · ") : undefined,
   };
 }
 
-async function withPeaks(metrics: HealthMetric[]) {
+async function withPeaks(metrics: HealthMetric[], capacity?: RenderCapacity) {
   try {
-    await applyMetricPeaks(metrics);
+    await applyMetricPeaks(
+      metrics,
+      capacity ?? {
+        configured: false,
+        webRamBytes: null,
+        dbRamBytes: null,
+        webPlan: null,
+        dbPlan: null,
+      },
+    );
   } catch (error) {
     console.error("Hosting-Höchststände", error);
   }
@@ -523,11 +681,12 @@ export async function getClubUsage(): Promise<HostingHealthReport> {
 
 /** Server, Datenbank und Render der ganzen Installation. */
 export async function getPlatformHostingHealth(): Promise<HostingHealthReport> {
+  const capacity = await loadRenderCapacity();
   const [local, render] = await Promise.all([
-    collectLocalMetrics(),
-    collectRenderMetrics(),
+    collectLocalMetrics(capacity),
+    collectRenderMetrics(capacity),
   ]);
-  const metrics = await withPeaks([...render.metrics, ...local]);
+  const metrics = await withPeaks([...render.metrics, ...local], capacity);
   const overall = worstLevel(metrics.map((m) => m.level));
   const recommendations = [
     ...new Set(
@@ -537,19 +696,21 @@ export async function getPlatformHostingHealth(): Promise<HostingHealthReport> {
     ),
   ];
 
-  if (!render.configured) {
+  if (!capacity.configured) {
     recommendations.push(
       "Für genaue Render-CPU/RAM: RENDER_API_KEY, RENDER_SERVICE_ID und RENDER_POSTGRES_ID in Render Environment setzen.",
     );
   }
+
+  const renderError = [capacity.error, render.error].filter(Boolean).join(" · ");
 
   return {
     checkedAt: new Date().toISOString(),
     overall,
     metrics,
     recommendations,
-    renderConfigured: render.configured,
-    renderError: render.error,
+    renderConfigured: capacity.configured,
+    renderError: renderError || undefined,
   };
 }
 
