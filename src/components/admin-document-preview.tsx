@@ -6,12 +6,19 @@ import { cn } from "@/lib/utils";
 export function AdminDocumentPreview({
   courseId,
   enrollmentId,
+  planId,
+  subscriptionId,
+  hrefBase,
   kind,
   document,
   className,
 }: {
-  courseId: string;
-  enrollmentId: string;
+  courseId?: string;
+  enrollmentId?: string;
+  planId?: string;
+  subscriptionId?: string;
+  /** Wenn gesetzt: `${hrefBase}/${kind}` (ohne trailing slash am Base). */
+  hrefBase?: string;
   kind: EnrollmentDocumentKind;
   document: {
     id: string;
@@ -35,7 +42,12 @@ export function AdminDocumentPreview({
     );
   }
 
-  const href = `/api/admin/courses/${courseId}/documents/${enrollmentId}/${kind}`;
+  const href =
+    hrefBase
+      ? `${hrefBase}/${kind}`
+      : planId && subscriptionId
+        ? `/api/admin/abos/${planId}/documents/${subscriptionId}/${kind}`
+        : `/api/admin/courses/${courseId}/documents/${enrollmentId}/${kind}`;
   const isImage = document.mimeType.startsWith("image/");
 
   if (isImage) {
@@ -80,18 +92,22 @@ export function AdminDocumentPreview({
 
 export function DocumentsFilterLinks({
   courseId,
+  planId,
   active,
   completeCount,
   incompleteCount,
   totalCount,
 }: {
-  courseId: string;
+  courseId?: string;
+  planId?: string;
   active: "alle" | "vollstaendig" | "fehlt";
   completeCount: number;
   incompleteCount: number;
   totalCount: number;
 }) {
-  const base = `/admin/kurse/${courseId}/anmeldungen`;
+  const base = planId
+    ? `/admin/abos/${planId}/anmeldungen`
+    : `/admin/kurse/${courseId}/anmeldungen`;
   const items = [
     { key: "alle" as const, label: "Alle", count: totalCount },
     {

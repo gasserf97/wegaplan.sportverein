@@ -57,6 +57,17 @@ export type PlanDraftFields = {
   visibleFrom: string;
   visibleUntil: string;
   sectionId: string;
+  requiresDocuments: boolean;
+  requiresMedicalCertificate: boolean;
+  requiresPassportPhoto: boolean;
+  requiresIdFront: boolean;
+  requiresIdBack: boolean;
+  requiresHealthCard: boolean;
+  passportPhotoOptional: boolean;
+  idFrontOptional: boolean;
+  idBackOptional: boolean;
+  healthCardOptional: boolean;
+  medicalCertificateOptional: boolean;
 };
 
 export type PlanFormState = {
@@ -94,6 +105,21 @@ function planDraftFromForm(formData: FormData): PlanDraftFields {
     visibleFrom: formText(formData, "visibleFrom"),
     visibleUntil: formText(formData, "visibleUntil"),
     sectionId: formText(formData, "sectionId"),
+    requiresDocuments: formChecked(formData, "requiresDocuments"),
+    requiresMedicalCertificate: formChecked(
+      formData,
+      "requiresMedicalCertificate",
+    ),
+    requiresPassportPhoto: formChecked(formData, "requiresPassportPhoto"),
+    requiresIdFront: formChecked(formData, "requiresIdFront"),
+    requiresIdBack: formChecked(formData, "requiresIdBack"),
+    requiresHealthCard: formChecked(formData, "requiresHealthCard"),
+    passportPhotoOptional: formText(formData, "passportPhotoMode") === "optional",
+    idFrontOptional: formText(formData, "idFrontMode") === "optional",
+    idBackOptional: formText(formData, "idBackMode") === "optional",
+    healthCardOptional: formText(formData, "healthCardMode") === "optional",
+    medicalCertificateOptional:
+      formText(formData, "medicalCertificateMode") !== "required",
   };
 }
 
@@ -151,6 +177,17 @@ type PlanInput = {
   visibleFrom: Date | null;
   visibleUntil: Date | null;
   sectionId: string;
+  requiresDocuments: boolean;
+  requiresMedicalCertificate: boolean;
+  requiresPassportPhoto: boolean;
+  requiresIdFront: boolean;
+  requiresIdBack: boolean;
+  requiresHealthCard: boolean;
+  passportPhotoOptional: boolean;
+  idFrontOptional: boolean;
+  idBackOptional: boolean;
+  healthCardOptional: boolean;
+  medicalCertificateOptional: boolean;
 };
 
 function parseOptionalInt(
@@ -395,6 +432,28 @@ function parsePlan(
       visibleFrom,
       visibleUntil,
       sectionId: parsed.data.sectionId,
+      requiresDocuments: formData.get("requiresDocuments") === "on",
+      requiresPassportPhoto:
+        formData.get("requiresDocuments") === "on" &&
+        formData.get("requiresPassportPhoto") === "on",
+      requiresIdFront:
+        formData.get("requiresDocuments") === "on" &&
+        formData.get("requiresIdFront") === "on",
+      requiresIdBack:
+        formData.get("requiresDocuments") === "on" &&
+        formData.get("requiresIdBack") === "on",
+      requiresHealthCard:
+        formData.get("requiresDocuments") === "on" &&
+        formData.get("requiresHealthCard") === "on",
+      requiresMedicalCertificate:
+        formData.get("requiresDocuments") === "on" &&
+        formData.get("requiresMedicalCertificate") === "on",
+      passportPhotoOptional: formData.get("passportPhotoMode") === "optional",
+      idFrontOptional: formData.get("idFrontMode") === "optional",
+      idBackOptional: formData.get("idBackMode") === "optional",
+      healthCardOptional: formData.get("healthCardMode") === "optional",
+      medicalCertificateOptional:
+        formData.get("medicalCertificateMode") !== "required",
     },
   };
 }

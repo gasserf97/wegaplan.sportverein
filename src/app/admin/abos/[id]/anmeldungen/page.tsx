@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
-import type { PaymentMethod } from "@/generated/prisma/client";
+import type { EnrollmentDocumentKind, PaymentMethod } from "@/generated/prisma/client";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import {
+  AdminDocumentPreview,
+  DocumentsFilterLinks,
+} from "@/components/admin-document-preview";
 import { RemoveSubscriptionUserButton } from "@/components/remove-subscription-user-button";
 import { ResendMembershipCardButton } from "@/components/resend-membership-card-button";
 import { SubscriptionCheckoff } from "@/components/subscription-checkoff";
@@ -27,6 +31,12 @@ import { formatDate, formatDateTime, formatEuro, formatShortDate } from "@/lib/f
 import { getServerI18n } from "@/lib/i18n";
 import type { Locale, TFunction } from "@/lib/i18n/types";
 import { canManagePlan } from "@/lib/permissions";
+import {
+  DOCUMENT_KIND_LABELS,
+  planDocumentRequirements,
+  subscriptionHasAllRequiredDocuments,
+  type DocumentRequirement,
+} from "@/lib/plan-documents";
 import { prisma } from "@/lib/prisma";
 import { registrationPaymentLabel } from "@/lib/registration-payment";
 import { isSubscriptionCheckedOff } from "@/lib/subscription-checkoff";
@@ -34,8 +44,16 @@ import {
   currentAdminSubscriptionFilter,
   isSubscriptionPeriodValid,
 } from "@/lib/subscriptions";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+type DocumentsFilter = "alle" | "vollstaendig" | "fehlt";
+
+function parseDocumentsFilter(value: string | undefined): DocumentsFilter {
+  if (value === "vollstaendig" || value === "fehlt") return value;
+  return "alle";
+}
 
 type EnrollmentRow = {
   id: string;
@@ -56,6 +74,13 @@ type EnrollmentRow = {
   checkedOffAt: Date | null;
   checkedOffPeriodEnd: Date | null;
   checkedOffBy: { name: string } | null;
+  documents: Array<{
+    id: string;
+    kind: EnrollmentDocumentKind;
+    mimeType: string;
+    originalName: string;
+  }>;
+  allDocumentsComplete: boolean;
 };
 
 export async function generateMetadata({
@@ -78,8 +103,10 @@ export async function generateMetadata({
 
 export default async function PlanEnrollmentsAdminPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ dokumente?: string }>;
 }) {
   const { locale, t } = await getServerI18n();
   const manager = await requireCourseManager();
@@ -90,15 +117,31 @@ export default async function PlanEnrollmentsAdminPage({
   await syncActiveStripeRecurringPeriods();
 
   const { id } = await params;
-  const plan = await prisma.subscriptionPlan.findUnique({ where: { id } });
-  if (!plan) notFound();
+  const { dokumente: dokumenteParam } = await searchParams;
+  const planRow = await prisma.subscriptionPlan.findUnique({ where: { id } });
+  if (!planRow) notFound();
+  const plan = planRow;
   if (!(await canManagePlan(manager.id, plan))) redirect("/admin/abos");
+
+  const documentRequirements = planDocumentRequirements(plan);
+  const showDocuments = documentRequirements.length > 0;
+  const documentsFilter = showDocuments
+    ? parseDocumentsFilter(dokumenteParam)
+    : "alle";
 
   const now = new Date();
   const include = {
     user: { select: { id: true, name: true, email: true } },
     purchasedBy: { select: { name: true } },
     checkedOffBy: { select: { name: true } },
+    documents: {
+      select: {
+        id: true,
+        kind: true,
+        mimeType: true,
+        originalName: true,
+      },
+    },
     payments: {
       orderBy: { paidAt: "desc" as const },
       take: 1,
@@ -144,13 +187,34 @@ export default async function PlanEnrollmentsAdminPage({
     list.push({ prompt: answer.question.prompt, label: answer.option.label });
     answersByUser.set(answer.userId, list);
   }
-  const withAnswers = <T extends { user: { id: string } }>(rows: T[]) =>
-    rows.map((row) => ({
+  function decorateRows(
+    rows: Array<
+      (typeof currentRows)[number] & {
+        user: { id: string };
+        documents: EnrollmentRow["documents"];
+      }
+    >,
+  ): EnrollmentRow[] {
+    return rows.map((row) => ({
       ...row,
       answers: answersByUser.get(row.user.id) ?? [],
+      allDocumentsComplete: subscriptionHasAllRequiredDocuments(
+        plan,
+        row.documents,
+      ),
     }));
-  const current = withAnswers(currentRows);
-  const expired = withAnswers(expiredRows);
+  }
+  const current = decorateRows(currentRows);
+  const expired = decorateRows(expiredRows);
+
+  const completeCount = current.filter((item) => item.allDocumentsComplete).length;
+  const incompleteCount = current.length - completeCount;
+  const visibleCurrent =
+    !showDocuments || documentsFilter === "alle"
+      ? current
+      : documentsFilter === "vollstaendig"
+        ? current.filter((item) => item.allDocumentsComplete)
+        : current.filter((item) => !item.allDocumentsComplete);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
@@ -164,11 +228,28 @@ export default async function PlanEnrollmentsAdminPage({
       <h1 className="mt-4 text-4xl">{t("admin.attestations")}</h1>
       <p className="mt-2 text-muted-foreground">{plan.title}</p>
 
-      {plan.kind === "ADDON" && current.length > 0 ? (
+      {showDocuments ? (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Dokumente erforderlich – {completeCount} von {current.length}{" "}
+          Anmeldungen vollständig.
+        </p>
+      ) : null}
+
+      {showDocuments ? (
+        <DocumentsFilterLinks
+          planId={plan.id}
+          active={documentsFilter}
+          completeCount={completeCount}
+          incompleteCount={incompleteCount}
+          totalCount={current.length}
+        />
+      ) : null}
+
+      {plan.kind === "ADDON" && visibleCurrent.length > 0 ? (
         <p className="mt-6 text-sm text-muted-foreground">
           {t("admin.checkedOffCount", {
-            done: current.filter(isSubscriptionCheckedOff).length,
-            total: current.length,
+            done: visibleCurrent.filter(isSubscriptionCheckedOff).length,
+            total: visibleCurrent.length,
           })}
         </p>
       ) : null}
@@ -177,12 +258,18 @@ export default async function PlanEnrollmentsAdminPage({
         <p className="mt-8 rounded-2xl bg-card p-8 text-muted-foreground ring-1 ring-foreground/10">
           {t("admin.planEnrollmentsEmpty")}
         </p>
+      ) : visibleCurrent.length === 0 ? (
+        <p className="mt-8 rounded-2xl bg-card p-8 text-muted-foreground ring-1 ring-foreground/10">
+          Keine Anmeldungen für diesen Filter.
+        </p>
       ) : (
         <EnrollmentTable
-          rows={current}
+          rows={visibleCurrent}
+          planId={plan.id}
           planPriceCents={plan.priceCents}
           showMembershipCardActions={plan.kind === "MEMBERSHIP"}
           showCheckoff={plan.kind === "ADDON"}
+          documentRequirements={documentRequirements}
           locale={locale}
           t={t}
         />
@@ -198,9 +285,11 @@ export default async function PlanEnrollmentsAdminPage({
           </p>
           <EnrollmentTable
             rows={expired}
+            planId={plan.id}
             planPriceCents={plan.priceCents}
             showMembershipCardActions={plan.kind === "MEMBERSHIP"}
             showCheckoff={plan.kind === "ADDON"}
+            documentRequirements={documentRequirements}
             locale={locale}
             t={t}
           />
@@ -220,19 +309,25 @@ export default async function PlanEnrollmentsAdminPage({
 
 function EnrollmentTable({
   rows,
+  planId,
   planPriceCents,
   showMembershipCardActions,
   showCheckoff,
+  documentRequirements,
   locale,
   t,
 }: {
   rows: EnrollmentRow[];
+  planId: string;
   planPriceCents: number;
   showMembershipCardActions: boolean;
   showCheckoff: boolean;
+  documentRequirements: DocumentRequirement[];
   locale: Locale;
   t: TFunction;
 }) {
+  const showDocuments = documentRequirements.length > 0;
+
   function pendingRefundCents(item: EnrollmentRow) {
     if (item.status !== "ACTIVE") return 0;
     const latestPayment = item.payments[0];
@@ -257,6 +352,21 @@ function EnrollmentTable({
             <TableHead>{t("admin.tablePayment")}</TableHead>
             <TableHead>{t("admin.tableAutoRenew")}</TableHead>
             <TableHead>{t("admin.tableValidUntil")}</TableHead>
+            {showDocuments ? (
+              <TableHead className="whitespace-nowrap">
+                Alle Dateien hinterlegt
+              </TableHead>
+            ) : null}
+            {showDocuments
+              ? documentRequirements.map((requirement) => (
+                  <TableHead
+                    key={requirement.kind}
+                    className="hidden whitespace-nowrap lg:table-cell"
+                  >
+                    {DOCUMENT_KIND_LABELS[requirement.kind]}
+                  </TableHead>
+                ))
+              : null}
             <TableHead>{t("common.date")}</TableHead>
             <TableHead className={tableHeadActions}>
               {t("admin.tableActions")}
@@ -276,6 +386,9 @@ function EnrollmentTable({
               : t("courses.catalogBadgePaymentUnconfirmed");
             const when = item.paidAt ?? item.createdAt;
             const checkedOff = isSubscriptionCheckedOff(item);
+            const docsByKind = new Map(
+              item.documents.map((doc) => [doc.kind, doc]),
+            );
             return (
               <TableRow key={item.id}>
                 {showCheckoff ? (
@@ -339,6 +452,56 @@ function EnrollmentTable({
                 <TableCell className="text-sm">
                   {item.periodEnd ? formatDate(item.periodEnd, locale) : "—"}
                 </TableCell>
+                {showDocuments ? (
+                  <TableCell>
+                    <span
+                      className={cn(
+                        "inline-flex size-7 items-center justify-center rounded-full text-base font-semibold",
+                        item.allDocumentsComplete
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-orange-100 text-orange-700",
+                      )}
+                      title={
+                        item.allDocumentsComplete
+                          ? "Alle Dateien hinterlegt"
+                          : "Es fehlen noch Dateien"
+                      }
+                      aria-label={
+                        item.allDocumentsComplete
+                          ? "Alle Dateien hinterlegt"
+                          : "Es fehlen noch Dateien"
+                      }
+                    >
+                      {item.allDocumentsComplete ? "✓" : "!"}
+                    </span>
+                  </TableCell>
+                ) : null}
+                {showDocuments
+                  ? documentRequirements.map((requirement) => {
+                      const doc = docsByKind.get(requirement.kind) ?? null;
+                      return (
+                        <TableCell
+                          key={requirement.kind}
+                          className="hidden lg:table-cell"
+                        >
+                          <AdminDocumentPreview
+                            planId={planId}
+                            subscriptionId={item.id}
+                            kind={requirement.kind}
+                            document={
+                              doc
+                                ? {
+                                    id: doc.id,
+                                    mimeType: doc.mimeType,
+                                    originalName: doc.originalName,
+                                  }
+                                : null
+                            }
+                          />
+                        </TableCell>
+                      );
+                    })
+                  : null}
                 <TableCell title={formatDateTime(when, locale)}>
                   {formatShortDate(when, locale)}
                 </TableCell>

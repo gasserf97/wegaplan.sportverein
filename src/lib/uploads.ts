@@ -103,6 +103,28 @@ export async function saveMedicalCertificateFile(
   return saveEnrollmentDocumentFile(courseId, enrollmentId, file, "attests");
 }
 
+export async function saveSubscriptionDocumentFile(
+  planId: string,
+  subscriptionId: string,
+  file: File,
+  kindFolder = "subscription-documents",
+) {
+  return saveEnrollmentDocumentFile(planId, subscriptionId, file, kindFolder);
+}
+
+export async function saveSubscriptionMedicalCertificateFile(
+  planId: string,
+  subscriptionId: string,
+  file: File,
+) {
+  return saveSubscriptionDocumentFile(
+    planId,
+    subscriptionId,
+    file,
+    "subscription-attests",
+  );
+}
+
 const IMAGE_EXT: Record<string, string> = {
   "image/jpeg": ".jpg",
   "image/png": ".png",

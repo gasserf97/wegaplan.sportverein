@@ -9,12 +9,15 @@ import { DOCUMENT_KIND_LABELS } from "@/lib/course-documents";
 
 export function AccountDocumentUpload({
   enrollmentId,
+  uploadUrl,
   kind,
   uploadLabel,
   uploadingLabel,
   uploadFailedLabel,
 }: {
-  enrollmentId: string;
+  enrollmentId?: string;
+  /** Absolute API-Pfad; Standard: Kurs-Enrollment-Upload. */
+  uploadUrl?: string;
   kind: EnrollmentDocumentKind;
   uploadLabel?: string;
   uploadingLabel: string;
@@ -24,24 +27,28 @@ export function AccountDocumentUpload({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const label = uploadLabel ?? `${DOCUMENT_KIND_LABELS[kind]} hochladen`;
+  const endpoint =
+    uploadUrl ??
+    (enrollmentId ? `/api/enrollments/${enrollmentId}/documents` : null);
 
   return (
     <form
       className="grid w-full max-w-xs gap-2"
       onSubmit={(event) => {
         event.preventDefault();
+        if (!endpoint) {
+          setError(uploadFailedLabel);
+          return;
+        }
         const form = event.currentTarget;
         const formData = new FormData(form);
         formData.set("kind", kind);
         start(async () => {
           setError(null);
-          const response = await fetch(
-            `/api/enrollments/${enrollmentId}/documents`,
-            {
-              method: "POST",
-              body: formData,
-            },
-          );
+          const response = await fetch(endpoint, {
+            method: "POST",
+            body: formData,
+          });
           const result = (await response.json()) as
             | { ok: true; fileName: string }
             | { error: string };

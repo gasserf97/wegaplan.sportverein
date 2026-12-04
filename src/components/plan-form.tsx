@@ -64,6 +64,17 @@ type PlanValues = {
   visibleFrom: string;
   visibleUntil: string;
   sectionId: string;
+  requiresDocuments: boolean;
+  requiresMedicalCertificate: boolean;
+  requiresPassportPhoto: boolean;
+  requiresIdFront: boolean;
+  requiresIdBack: boolean;
+  requiresHealthCard: boolean;
+  passportPhotoOptional: boolean;
+  idFrontOptional: boolean;
+  idBackOptional: boolean;
+  healthCardOptional: boolean;
+  medicalCertificateOptional: boolean;
 };
 
 function mergePlanValues(
@@ -125,6 +136,33 @@ function mergePlanValues(
     visibleFrom: draft?.visibleFrom ?? defaults?.visibleFrom ?? "",
     visibleUntil: draft?.visibleUntil ?? defaults?.visibleUntil ?? "",
     sectionId: draft?.sectionId ?? defaults?.sectionId ?? "",
+    requiresDocuments:
+      draft?.requiresDocuments ??
+      defaults?.requiresDocuments ??
+      draft?.requiresMedicalCertificate ??
+      defaults?.requiresMedicalCertificate ??
+      false,
+    requiresMedicalCertificate:
+      draft?.requiresMedicalCertificate ??
+      defaults?.requiresMedicalCertificate ??
+      false,
+    requiresPassportPhoto:
+      draft?.requiresPassportPhoto ?? defaults?.requiresPassportPhoto ?? false,
+    requiresIdFront:
+      draft?.requiresIdFront ?? defaults?.requiresIdFront ?? false,
+    requiresIdBack: draft?.requiresIdBack ?? defaults?.requiresIdBack ?? false,
+    requiresHealthCard:
+      draft?.requiresHealthCard ?? defaults?.requiresHealthCard ?? false,
+    passportPhotoOptional:
+      draft?.passportPhotoOptional ?? defaults?.passportPhotoOptional ?? false,
+    idFrontOptional: draft?.idFrontOptional ?? defaults?.idFrontOptional ?? false,
+    idBackOptional: draft?.idBackOptional ?? defaults?.idBackOptional ?? false,
+    healthCardOptional:
+      draft?.healthCardOptional ?? defaults?.healthCardOptional ?? false,
+    medicalCertificateOptional:
+      draft?.medicalCertificateOptional ??
+      defaults?.medicalCertificateOptional ??
+      true,
   };
 }
 
@@ -157,8 +195,16 @@ export function PlanForm({
     setInterval(values.interval);
   }
   const formKey = draft
-    ? `plan-${draft.title}-${draft.priceEuro}-${draft.sectionId}-${draft.familyBundle}-${draft.interval}-${draft.seasonStartDay}-${draft.seasonStartMonth}-${draft.seasonEndDay}-${draft.seasonEndMonth}`
+    ? `plan-${draft.title}-${draft.priceEuro}-${draft.sectionId}-${draft.familyBundle}-${draft.interval}-${draft.seasonStartDay}-${draft.seasonStartMonth}-${draft.seasonEndDay}-${draft.seasonEndMonth}-${draft.requiresDocuments}`
     : "plan";
+  const [requiresDocuments, setRequiresDocuments] = useState(
+    values.requiresDocuments,
+  );
+  const [docsFormKey, setDocsFormKey] = useState(formKey);
+  if (docsFormKey !== formKey) {
+    setDocsFormKey(formKey);
+    setRequiresDocuments(values.requiresDocuments);
+  }
 
   const { t } = useI18n();
   const intervalOptions = SUBSCRIPTION_INTERVAL_VALUES.map((value) => ({
@@ -505,6 +551,70 @@ export function PlanForm({
         Einzahlungsbestätigung als PDF. Bei Vereinsmitgliedschaften wird
         stattdessen ausschließlich die Mitgliedskarte versendet.
       </p>
+      <div className="grid gap-3 rounded-xl border border-border/70 bg-muted/20 p-4">
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="requiresDocuments"
+            checked={requiresDocuments}
+            onChange={(event) => setRequiresDocuments(event.target.checked)}
+            className="mt-0.5 size-4 accent-primary"
+          />
+          <span>
+            <span className="font-medium">Dokumente erforderlich</span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              Für jedes Dokument wählen Sie Pflicht oder optional. Pflicht muss
+              vor der Zahlung hochgeladen werden. Optional kann später unter
+              „Mein Konto“ nachgereicht werden.
+            </span>
+          </span>
+        </label>
+        {requiresDocuments ? (
+          <div className="ml-6 grid gap-3">
+            {(
+              [
+                {
+                  name: "requiresPassportPhoto",
+                  mode: "passportPhotoMode",
+                  label: "Passfoto",
+                  checked: values.requiresPassportPhoto,
+                  optional: values.passportPhotoOptional,
+                },
+                {
+                  name: "requiresIdFront",
+                  mode: "idFrontMode",
+                  label: "Ausweis vorne",
+                  checked: values.requiresIdFront,
+                  optional: values.idFrontOptional,
+                },
+                {
+                  name: "requiresIdBack",
+                  mode: "idBackMode",
+                  label: "Ausweis hinten",
+                  checked: values.requiresIdBack,
+                  optional: values.idBackOptional,
+                },
+                {
+                  name: "requiresHealthCard",
+                  mode: "healthCardMode",
+                  label: "Sanitätskarte",
+                  checked: values.requiresHealthCard,
+                  optional: values.healthCardOptional,
+                },
+                {
+                  name: "requiresMedicalCertificate",
+                  mode: "medicalCertificateMode",
+                  label: "Ärztliches Attest",
+                  checked: values.requiresMedicalCertificate,
+                  optional: values.medicalCertificateOptional,
+                },
+              ] as const
+            ).map((item) => (
+              <DocumentChoice key={item.name} item={item} />
+            ))}
+          </div>
+        ) : null}
+      </div>
       <PlanQuestionFields initial={state?.questions ?? questions} />
       {state?.error ? (
         <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -519,6 +629,47 @@ export function PlanForm({
             : "Mitgliedschaft anlegen"}
       </Button>
     </form>
+  );
+}
+
+function DocumentChoice({
+  item,
+}: {
+  item: {
+    name: string;
+    mode: string;
+    label: string;
+    checked: boolean;
+    optional: boolean;
+  };
+}) {
+  const [enabled, setEnabled] = useState(item.checked);
+  return (
+    <div className="grid gap-2">
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          name={item.name}
+          checked={enabled}
+          onChange={(event) => setEnabled(event.target.checked)}
+          className="mt-0.5 size-4 accent-primary"
+        />
+        <span className="font-medium">{item.label}</span>
+      </label>
+      {enabled ? (
+        <label className="ml-6 grid max-w-xs gap-1 text-sm">
+          <span className="text-xs text-muted-foreground">Feld</span>
+          <select
+            name={item.mode}
+            defaultValue={item.optional ? "optional" : "required"}
+            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+          >
+            <option value="required">Pflicht</option>
+            <option value="optional">Optional</option>
+          </select>
+        </label>
+      ) : null}
+    </div>
   );
 }
 
