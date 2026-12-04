@@ -68,7 +68,7 @@ type EnrollmentRow = {
   bankTransferApprovedAt: Date | null;
   stripeSessionId: string | null;
   user: { id: string; name: string; email: string };
-  answers: { prompt: string; label: string }[];
+  answersByQuestionId: Map<string, string>;
   purchasedBy: { name: string } | null;
   payments: Array<{ amountCents: number; source: string }>;
   checkedOffAt: Date | null;
@@ -118,11 +118,20 @@ export default async function PlanEnrollmentsAdminPage({
 
   const { id } = await params;
   const { dokumente: dokumenteParam } = await searchParams;
-  const planRow = await prisma.subscriptionPlan.findUnique({ where: { id } });
+  const planRow = await prisma.subscriptionPlan.findUnique({
+    where: { id },
+    include: {
+      questions: {
+        orderBy: { sortOrder: "asc" },
+        select: { id: true, prompt: true, required: true },
+      },
+    },
+  });
   if (!planRow) notFound();
   const plan = planRow;
   if (!(await canManagePlan(manager.id, plan))) redirect("/admin/abos");
 
+  const questions = plan.questions;
   const documentRequirements = planDocumentRequirements(plan);
   const showDocuments = documentRequirements.length > 0;
   const documentsFilter = showDocuments
@@ -174,18 +183,17 @@ export default async function PlanEnrollmentsAdminPage({
   ]);
   const answerRows = await prisma.planQuestionAnswer.findMany({
     where: { question: { planId: plan.id } },
-    orderBy: { question: { sortOrder: "asc" } },
     select: {
       userId: true,
-      question: { select: { prompt: true } },
+      questionId: true,
       option: { select: { label: true } },
     },
   });
-  const answersByUser = new Map<string, { prompt: string; label: string }[]>();
+  const answersByUser = new Map<string, Map<string, string>>();
   for (const answer of answerRows) {
-    const list = answersByUser.get(answer.userId) ?? [];
-    list.push({ prompt: answer.question.prompt, label: answer.option.label });
-    answersByUser.set(answer.userId, list);
+    const byQuestion = answersByUser.get(answer.userId) ?? new Map();
+    byQuestion.set(answer.questionId, answer.option.label);
+    answersByUser.set(answer.userId, byQuestion);
   }
   function decorateRows(
     rows: Array<
@@ -197,7 +205,7 @@ export default async function PlanEnrollmentsAdminPage({
   ): EnrollmentRow[] {
     return rows.map((row) => ({
       ...row,
-      answers: answersByUser.get(row.user.id) ?? [],
+      answersByQuestionId: answersByUser.get(row.user.id) ?? new Map(),
       allDocumentsComplete: subscriptionHasAllRequiredDocuments(
         plan,
         row.documents,
@@ -254,6 +262,27 @@ export default async function PlanEnrollmentsAdminPage({
         </p>
       ) : null}
 
+      <div className="mt-6 flex flex-wrap gap-2">
+        {current.length > 0 ? (
+          <a
+            href={`/api/admin/abos/${plan.id}/export`}
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground"
+          >
+            {showDocuments
+              ? "Exportieren (Excel + Dateien)"
+              : "Excel exportieren"}
+          </a>
+        ) : null}
+        {current.length > 0 && showDocuments ? (
+          <a
+            href={`/api/admin/abos/${plan.id}/dokumente.zip`}
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+          >
+            Nur Dokumente (ZIP)
+          </a>
+        ) : null}
+      </div>
+
       {current.length === 0 ? (
         <p className="mt-8 rounded-2xl bg-card p-8 text-muted-foreground ring-1 ring-foreground/10">
           {t("admin.planEnrollmentsEmpty")}
@@ -269,6 +298,7 @@ export default async function PlanEnrollmentsAdminPage({
           planPriceCents={plan.priceCents}
           showMembershipCardActions={plan.kind === "MEMBERSHIP"}
           showCheckoff={plan.kind === "ADDON"}
+          questions={questions}
           documentRequirements={documentRequirements}
           locale={locale}
           t={t}
@@ -289,6 +319,7 @@ export default async function PlanEnrollmentsAdminPage({
             planPriceCents={plan.priceCents}
             showMembershipCardActions={plan.kind === "MEMBERSHIP"}
             showCheckoff={plan.kind === "ADDON"}
+            questions={questions}
             documentRequirements={documentRequirements}
             locale={locale}
             t={t}
@@ -313,6 +344,7 @@ function EnrollmentTable({
   planPriceCents,
   showMembershipCardActions,
   showCheckoff,
+  questions,
   documentRequirements,
   locale,
   t,
@@ -322,11 +354,13 @@ function EnrollmentTable({
   planPriceCents: number;
   showMembershipCardActions: boolean;
   showCheckoff: boolean;
+  questions: Array<{ id: string; prompt: string; required: boolean }>;
   documentRequirements: DocumentRequirement[];
   locale: Locale;
   t: TFunction;
 }) {
   const showDocuments = documentRequirements.length > 0;
+  const showQuestions = questions.length > 0;
 
   function pendingRefundCents(item: EnrollmentRow) {
     if (item.status !== "ACTIVE") return 0;
@@ -352,6 +386,20 @@ function EnrollmentTable({
             <TableHead>{t("admin.tablePayment")}</TableHead>
             <TableHead>{t("admin.tableAutoRenew")}</TableHead>
             <TableHead>{t("admin.tableValidUntil")}</TableHead>
+            {showQuestions
+              ? questions.map((question) => (
+                  <TableHead
+                    key={question.id}
+                    className="max-w-[12rem] whitespace-normal"
+                    title={question.prompt}
+                  >
+                    {question.prompt}
+                    {question.required ? (
+                      <span className="text-destructive"> *</span>
+                    ) : null}
+                  </TableHead>
+                ))
+              : null}
             {showDocuments ? (
               <TableHead className="whitespace-nowrap">
                 Alle Dateien hinterlegt
@@ -414,15 +462,6 @@ function EnrollmentTable({
                   <div className="truncate text-xs text-muted-foreground">
                     {item.user.email}
                   </div>
-                  {item.answers.length > 0 ? (
-                    <ul className="mt-1 text-xs text-muted-foreground">
-                      {item.answers.map((answer) => (
-                        <li key={answer.prompt}>
-                          {answer.prompt}: {answer.label}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
                 </TableCell>
                 <TableCell className={tableCellTruncate}>
                   {item.purchasedBy?.name ?? "—"}
@@ -452,6 +491,24 @@ function EnrollmentTable({
                 <TableCell className="text-sm">
                   {item.periodEnd ? formatDate(item.periodEnd, locale) : "—"}
                 </TableCell>
+                {showQuestions
+                  ? questions.map((question) => {
+                      const answer =
+                        item.answersByQuestionId.get(question.id) ?? null;
+                      return (
+                        <TableCell
+                          key={question.id}
+                          className={
+                            answer
+                              ? "max-w-[12rem] text-sm"
+                              : "max-w-[12rem] text-sm text-muted-foreground"
+                          }
+                        >
+                          {answer ?? "—"}
+                        </TableCell>
+                      );
+                    })
+                  : null}
                 {showDocuments ? (
                   <TableCell>
                     <span
