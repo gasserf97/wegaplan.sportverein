@@ -140,10 +140,21 @@ function ColorField({
   );
 }
 
-export function ClubBrandForm({ brand }: { brand: ClubBrand }) {
+export function ClubBrandForm({
+  brand,
+  courses,
+  plans,
+}: {
+  brand: ClubBrand;
+  courses: Array<{ id: string; title: string }>;
+  plans: Array<{ id: string; title: string }>;
+}) {
   const [state, formAction, pending] = useActionState<ClubLogoState, FormData>(
     updateClubBrandAction,
     null,
+  );
+  const [appliesToAll, setAppliesToAll] = useState(
+    brand.paymentConfirmationAppliesToAll,
   );
 
   return (
@@ -176,8 +187,9 @@ export function ClubBrandForm({ brand }: { brand: ClubBrand }) {
       <div className="grid gap-3">
         <p className="text-sm font-medium">Einzahlungsbestätigung</p>
         <p className="text-xs text-muted-foreground">
-          Layout und Betragszeilen bleiben gleich. Hier nur Überschrift,
-          optionaler Steuerhinweis und Fußnoten pro Verein.
+          Layout und Betragszeilen bleiben gleich. Überschrift, Steuerhinweis
+          und Fußnoten gelten standardmäßig für alle Kurse und Abos. Ohne
+          Auswahl für ein Angebot entfallen Steuerhinweis und Fußnoten dort.
         </p>
         <Field
           name="paymentConfirmationTitle"
@@ -215,6 +227,76 @@ export function ClubBrandForm({ brand }: { brand: ClubBrand }) {
             Leer = Standardtexte zu MwSt. und Stempelsteuer.
           </p>
         </div>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="paymentConfirmationAppliesToAll"
+            checked={appliesToAll}
+            onChange={(event) => setAppliesToAll(event.target.checked)}
+            className="mt-0.5 size-4 accent-primary"
+          />
+          <span>
+            Für alle Kurse und Abos
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              Standard. Abwählen, um Überschrift, Steuerhinweis und Fußnoten
+              nur bei ausgewählten Angeboten mitzuschicken.
+            </span>
+          </span>
+        </label>
+        {!appliesToAll ? (
+          <div className="grid gap-4 rounded-xl border border-border/70 bg-muted/20 p-4 sm:grid-cols-2">
+            <fieldset className="grid gap-2">
+              <legend className="text-sm font-medium">Kurse</legend>
+              {courses.length === 0 ? (
+                <p className="text-xs text-muted-foreground">Keine Kurse.</p>
+              ) : (
+                <ul className="grid max-h-56 gap-1.5 overflow-y-auto pr-1">
+                  {courses.map((course) => (
+                    <li key={course.id}>
+                      <label className="flex items-start gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          name="paymentConfirmationCourseId"
+                          value={course.id}
+                          defaultChecked={brand.paymentConfirmationCourseIds.includes(
+                            course.id,
+                          )}
+                          className="mt-0.5 size-4 accent-primary"
+                        />
+                        <span>{course.title}</span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </fieldset>
+            <fieldset className="grid gap-2">
+              <legend className="text-sm font-medium">Abos</legend>
+              {plans.length === 0 ? (
+                <p className="text-xs text-muted-foreground">Keine Abos.</p>
+              ) : (
+                <ul className="grid max-h-56 gap-1.5 overflow-y-auto pr-1">
+                  {plans.map((plan) => (
+                    <li key={plan.id}>
+                      <label className="flex items-start gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          name="paymentConfirmationPlanId"
+                          value={plan.id}
+                          defaultChecked={brand.paymentConfirmationPlanIds.includes(
+                            plan.id,
+                          )}
+                          className="mt-0.5 size-4 accent-primary"
+                        />
+                        <span>{plan.title}</span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </fieldset>
+          </div>
+        ) : null}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <ColorField name="colorPrimary" label="Primärfarbe der App" defaultValue={brand.colorPrimary} />

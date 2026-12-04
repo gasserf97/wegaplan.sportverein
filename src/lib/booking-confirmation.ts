@@ -141,6 +141,7 @@ async function buildEnrollmentPdfAttachment(
     courseTitle,
     amountCents,
     paidAt,
+    courseId: enrollment.courseId,
   });
   return {
     item: { memberName, courseTitle },
@@ -368,6 +369,7 @@ export async function sendSubscriptionConfirmation(
     courseTitle: planTitle,
     amountCents,
     paidAt,
+    planId: subscription.planId,
   });
   const items = [{ memberName, courseTitle: planTitle }];
   const copy = await buildCourseConfirmationMailCopy({

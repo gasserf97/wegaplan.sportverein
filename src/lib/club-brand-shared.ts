@@ -22,6 +22,12 @@ export type ClubBrand = {
    * Leer = Standard-MwSt./Stempelsteuer-Hinweise.
    */
   paymentConfirmationLegalNotes: string;
+  /** true = Texte gelten für alle Kurse und Abos. */
+  paymentConfirmationAppliesToAll: boolean;
+  /** Wenn nicht alle: Kurs-IDs mit diesen Bestätigungstexten. */
+  paymentConfirmationCourseIds: string[];
+  /** Wenn nicht alle: Abo-IDs mit diesen Bestätigungstexten. */
+  paymentConfirmationPlanIds: string[];
   colorPrimary: string;
   colorCardStart: string;
   colorCardMid: string;
@@ -37,6 +43,59 @@ export const DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES = [
 ] as const;
 
 export const DEFAULT_PAYMENT_CONFIRMATION_TITLE = "Einzahlungsbestätigung";
+
+export function paymentConfirmationAppliesTo(
+  brand: ClubBrand,
+  target: { courseId?: string | null; planId?: string | null },
+) {
+  if (brand.paymentConfirmationAppliesToAll) return true;
+  if (
+    target.courseId &&
+    brand.paymentConfirmationCourseIds.includes(target.courseId)
+  ) {
+    return true;
+  }
+  if (
+    target.planId &&
+    brand.paymentConfirmationPlanIds.includes(target.planId)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function paymentConfirmationTitleFor(brand: ClubBrand) {
+  return brand.paymentConfirmationTitle || DEFAULT_PAYMENT_CONFIRMATION_TITLE;
+}
+
+export function paymentConfirmationLegalNotesFor(brand: ClubBrand) {
+  const lines = brand.paymentConfirmationLegalNotes
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return lines.length > 0
+    ? lines
+    : [...DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES];
+}
+
+/** Überschrift, Steuerhinweis und Fußnoten für einen konkreten Kurs oder ein Abo. */
+export function paymentConfirmationCopyFor(
+  brand: ClubBrand,
+  target: { courseId?: string | null; planId?: string | null },
+) {
+  if (!paymentConfirmationAppliesTo(brand, target)) {
+    return {
+      title: DEFAULT_PAYMENT_CONFIRMATION_TITLE,
+      taxNotice: "",
+      legalNotes: [] as string[],
+    };
+  }
+  return {
+    title: paymentConfirmationTitleFor(brand),
+    taxNotice: brand.paymentConfirmationTaxNotice.trim(),
+    legalNotes: paymentConfirmationLegalNotesFor(brand),
+  };
+}
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 

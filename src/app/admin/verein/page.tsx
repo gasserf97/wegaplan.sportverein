@@ -5,6 +5,7 @@ import { ClubLogoForm } from "@/components/club-logo-form";
 import { SectionSettingsGroup } from "@/components/section-admin";
 import { getClubBrand } from "@/lib/club-brand";
 import { requireAdmin } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = { title: "Vereinverwaltung" };
 
@@ -12,7 +13,17 @@ export default async function ClubAdminPage() {
   const admin = await requireAdmin();
   if (!admin) redirect("/admin");
 
-  const brand = await getClubBrand();
+  const [brand, courses, plans] = await Promise.all([
+    getClubBrand(),
+    prisma.course.findMany({
+      orderBy: { title: "asc" },
+      select: { id: true, title: true },
+    }),
+    prisma.subscriptionPlan.findMany({
+      orderBy: { title: "asc" },
+      select: { id: true, title: true },
+    }),
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
@@ -31,7 +42,7 @@ export default async function ClubAdminPage() {
           <ClubStampForm stampUrl={brand.stampUrl} fallbackUrl={null} />
         </SectionSettingsGroup>
         <SectionSettingsGroup title="Angaben und Farben">
-          <ClubBrandForm brand={brand} />
+          <ClubBrandForm brand={brand} courses={courses} plans={plans} />
         </SectionSettingsGroup>
       </div>
     </div>

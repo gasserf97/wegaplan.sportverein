@@ -1,9 +1,9 @@
 import { cache } from "react";
 import { ASC_LAJEN } from "@/lib/brand";
 import {
-  DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES,
-  DEFAULT_PAYMENT_CONFIRMATION_TITLE,
   isHexColorValue,
+  paymentConfirmationLegalNotesFor,
+  paymentConfirmationTitleFor,
   type ClubBrand,
 } from "@/lib/club-brand-shared";
 import { getCurrentClubRecord } from "@/lib/club-settings";
@@ -14,6 +14,8 @@ export {
   DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES,
   DEFAULT_PAYMENT_CONFIRMATION_TITLE,
   isHexColor,
+  paymentConfirmationAppliesTo,
+  paymentConfirmationCopyFor,
 } from "@/lib/club-brand-shared";
 
 type BrandSettings = {
@@ -32,6 +34,9 @@ type BrandSettings = {
   paymentConfirmationTitle: string;
   paymentConfirmationTaxNotice: string;
   paymentConfirmationLegalNotes: string;
+  paymentConfirmationAppliesToAll: boolean;
+  paymentConfirmationCourseIds: string[];
+  paymentConfirmationPlanIds: string[];
   colorPrimary: string;
   colorCardStart: string;
   colorCardMid: string;
@@ -75,6 +80,14 @@ export function resolveClubBrand(
     paymentConfirmationLegalNotes: stored(
       settings?.paymentConfirmationLegalNotes,
     ),
+    paymentConfirmationAppliesToAll:
+      settings?.paymentConfirmationAppliesToAll ?? true,
+    paymentConfirmationCourseIds: [
+      ...(settings?.paymentConfirmationCourseIds ?? []),
+    ],
+    paymentConfirmationPlanIds: [
+      ...(settings?.paymentConfirmationPlanIds ?? []),
+    ],
     colorPrimary: isHexColorValue(settings?.colorPrimary, ASC_LAJEN.red),
     colorCardStart: isHexColorValue(settings?.colorCardStart, ASC_LAJEN.red),
     colorCardMid: isHexColorValue(settings?.colorCardMid, ASC_LAJEN.navy),
@@ -85,17 +98,11 @@ export function resolveClubBrand(
 }
 
 export function paymentConfirmationTitle(brand: ClubBrand) {
-  return brand.paymentConfirmationTitle || DEFAULT_PAYMENT_CONFIRMATION_TITLE;
+  return paymentConfirmationTitleFor(brand);
 }
 
 export function paymentConfirmationLegalNotes(brand: ClubBrand) {
-  const lines = brand.paymentConfirmationLegalNotes
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-  return lines.length > 0
-    ? lines
-    : [...DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES];
+  return paymentConfirmationLegalNotesFor(brand);
 }
 
 export function clubBrandAddressLine(brand: ClubBrand) {
