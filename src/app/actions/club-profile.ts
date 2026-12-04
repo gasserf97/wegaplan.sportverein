@@ -205,11 +205,43 @@ export async function updateClubBrandAction(
       formData,
       "paymentConfirmationLegalNotes",
     ),
+    paymentConfirmationAppliesToAll: formData.get(
+      "paymentConfirmationAppliesToAll",
+    ) === "on",
+    paymentConfirmationCourseIds: [] as string[],
+    paymentConfirmationPlanIds: [] as string[],
     colorPrimary,
     colorCardStart,
     colorCardMid,
     colorCardEnd,
   };
+
+  if (!data.paymentConfirmationAppliesToAll) {
+    const courseIds = formData
+      .getAll("paymentConfirmationCourseId")
+      .map((value) => String(value).trim())
+      .filter(Boolean);
+    const planIds = formData
+      .getAll("paymentConfirmationPlanId")
+      .map((value) => String(value).trim())
+      .filter(Boolean);
+    const [courses, plans] = await Promise.all([
+      courseIds.length > 0
+        ? prisma.course.findMany({
+            where: { id: { in: courseIds }, clubId: club.id },
+            select: { id: true },
+          })
+        : Promise.resolve([]),
+      planIds.length > 0
+        ? prisma.subscriptionPlan.findMany({
+            where: { id: { in: planIds }, clubId: club.id },
+            select: { id: true },
+          })
+        : Promise.resolve([]),
+    ]);
+    data.paymentConfirmationCourseIds = courses.map((item) => item.id);
+    data.paymentConfirmationPlanIds = plans.map((item) => item.id);
+  }
 
   await prisma.clubSettings.upsert({
     where: { clubId: club.id },

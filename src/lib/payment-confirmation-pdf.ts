@@ -4,9 +4,8 @@ import {
   clubBrandEmailSignatureHtml,
   clubBrandEmailSignatureText,
   getClubBrand,
-  paymentConfirmationLegalNotes,
-  paymentConfirmationTitle,
 } from "@/lib/club-brand";
+import { paymentConfirmationCopyFor } from "@/lib/club-brand-shared";
 import { getPresidentName } from "@/lib/club-profile";
 import { readPublicAsset } from "@/lib/public-asset";
 
@@ -19,6 +18,9 @@ export type CourseConfirmationLetterInput = {
   courseTitle: string;
   amountCents: number;
   paidAt: Date;
+  /** Kurs- oder Abo-Id steuert, ob Vereinestexte (Überschrift, Steuerhinweis, Fußnoten) gelten. */
+  courseId?: string | null;
+  planId?: string | null;
 };
 
 const PAGE_WIDTH = 595.28;
@@ -144,7 +146,11 @@ export async function buildCoursePaymentConfirmationPdf(
     .join(" ");
 
   const brand = await getClubBrand();
-  const letterTitle = paymentConfirmationTitle(brand);
+  const confirmationCopy = paymentConfirmationCopyFor(brand, {
+    courseId: input.courseId,
+    planId: input.planId,
+  });
+  const letterTitle = confirmationCopy.title;
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${letterTitle} ${input.courseTitle}`);
   pdf.setAuthor(brand.name);
@@ -312,7 +318,7 @@ export async function buildCoursePaymentConfirmationPdf(
     y -= 16;
   }
 
-  const taxNotice = brand.paymentConfirmationTaxNotice.trim();
+  const taxNotice = confirmationCopy.taxNotice;
   if (taxNotice) {
     y -= 12;
     for (const line of wrapLines(taxNotice, regular, 10, CONTENT_WIDTH)) {
@@ -375,9 +381,9 @@ export async function buildCoursePaymentConfirmationPdf(
     });
   }
 
-  const footnotes = paymentConfirmationLegalNotes(brand);
+  const footnotes = confirmationCopy.legalNotes;
   let footnoteY = MARGIN + 28;
-  for (const note of footnotes.reverse()) {
+  for (const note of footnotes.slice().reverse()) {
     for (const line of wrapLines(note, regular, 8, CONTENT_WIDTH).reverse()) {
       page.drawText(winAnsi(line), {
         x: MARGIN,
