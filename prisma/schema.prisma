@@ -973,12 +973,18 @@ model ClubSettings {
   paymentConfirmationTaxNotice String @default("")
   /// Fußnoten der Einzahlungsbestätigung, eine je Zeile. Leer = Standardtexte.
   paymentConfirmationLegalNotes String @default("")
-  /// true = Überschrift, Steuerhinweis und Fußnoten gelten für alle Kurse und Abos.
-  paymentConfirmationAppliesToAll Boolean @default(true)
-  /// Wenn appliesToAll false: Kurse, die die Bestätigungstexte bekommen.
-  paymentConfirmationCourseIds String[] @default([])
-  /// Wenn appliesToAll false: Abos, die die Bestätigungstexte bekommen.
-  paymentConfirmationPlanIds   String[] @default([])
+  /// true = Überschrift gilt für alle Kurse und Abos.
+  paymentConfirmationTitleAppliesToAll Boolean @default(true)
+  paymentConfirmationTitleCourseIds String[] @default([])
+  paymentConfirmationTitlePlanIds   String[] @default([])
+  /// true = Steuerhinweis gilt für alle Kurse und Abos.
+  paymentConfirmationTaxNoticeAppliesToAll Boolean @default(true)
+  paymentConfirmationTaxNoticeCourseIds String[] @default([])
+  paymentConfirmationTaxNoticePlanIds   String[] @default([])
+  /// true = Fußnoten gelten für alle Kurse und Abos.
+  paymentConfirmationLegalNotesAppliesToAll Boolean @default(true)
+  paymentConfirmationLegalNotesCourseIds String[] @default([])
+  paymentConfirmationLegalNotesPlanIds   String[] @default([])
   /// #rrggbb. Leer = Standardfarben. Sektionsfarben bleiben davon unabhängig.
   colorPrimary              String    @default("")
   colorCardStart            String    @default("")

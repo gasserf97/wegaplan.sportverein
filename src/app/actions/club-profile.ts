@@ -165,6 +165,53 @@ function brandColor(formData: FormData, name: string) {
   return value.toLowerCase();
 }
 
+async function readConfirmationScope(
+  formData: FormData,
+  prefix:
+    | "paymentConfirmationTitle"
+    | "paymentConfirmationTaxNotice"
+    | "paymentConfirmationLegalNotes",
+  clubId: string,
+) {
+  const appliesToAll = formData.get(`${prefix}AppliesToAll`) === "on";
+  if (appliesToAll) {
+    return {
+      [`${prefix}AppliesToAll`]: true,
+      [`${prefix}CourseIds`]: [] as string[],
+      [`${prefix}PlanIds`]: [] as string[],
+    };
+  }
+
+  const courseIds = formData
+    .getAll(`${prefix}CourseId`)
+    .map((value) => String(value).trim())
+    .filter(Boolean);
+  const planIds = formData
+    .getAll(`${prefix}PlanId`)
+    .map((value) => String(value).trim())
+    .filter(Boolean);
+  const [courses, plans] = await Promise.all([
+    courseIds.length > 0
+      ? prisma.course.findMany({
+          where: { id: { in: courseIds }, clubId },
+          select: { id: true },
+        })
+      : Promise.resolve([]),
+    planIds.length > 0
+      ? prisma.subscriptionPlan.findMany({
+          where: { id: { in: planIds }, clubId },
+          select: { id: true },
+        })
+      : Promise.resolve([]),
+  ]);
+
+  return {
+    [`${prefix}AppliesToAll`]: false,
+    [`${prefix}CourseIds`]: courses.map((item) => item.id),
+    [`${prefix}PlanIds`]: plans.map((item) => item.id),
+  };
+}
+
 export async function updateClubBrandAction(
   _prev: ClubLogoState,
   formData: FormData,
@@ -205,48 +252,28 @@ export async function updateClubBrandAction(
       formData,
       "paymentConfirmationLegalNotes",
     ),
-    paymentConfirmationAppliesToAll: formData.get(
-      "paymentConfirmationAppliesToAll",
-    ) === "on",
-    paymentConfirmationCourseIds: [] as string[],
-    paymentConfirmationPlanIds: [] as string[],
     colorPrimary,
     colorCardStart,
     colorCardMid,
     colorCardEnd,
   };
 
-  if (!data.paymentConfirmationAppliesToAll) {
-    const courseIds = formData
-      .getAll("paymentConfirmationCourseId")
-      .map((value) => String(value).trim())
-      .filter(Boolean);
-    const planIds = formData
-      .getAll("paymentConfirmationPlanId")
-      .map((value) => String(value).trim())
-      .filter(Boolean);
-    const [courses, plans] = await Promise.all([
-      courseIds.length > 0
-        ? prisma.course.findMany({
-            where: { id: { in: courseIds }, clubId: club.id },
-            select: { id: true },
-          })
-        : Promise.resolve([]),
-      planIds.length > 0
-        ? prisma.subscriptionPlan.findMany({
-            where: { id: { in: planIds }, clubId: club.id },
-            select: { id: true },
-          })
-        : Promise.resolve([]),
-    ]);
-    data.paymentConfirmationCourseIds = courses.map((item) => item.id);
-    data.paymentConfirmationPlanIds = plans.map((item) => item.id);
-  }
+  const [titleScope, taxNoticeScope, legalNotesScope] = await Promise.all([
+    readConfirmationScope(formData, "paymentConfirmationTitle", club.id),
+    readConfirmationScope(formData, "paymentConfirmationTaxNotice", club.id),
+    readConfirmationScope(formData, "paymentConfirmationLegalNotes", club.id),
+  ]);
+  const scopedData = {
+    ...data,
+    ...titleScope,
+    ...taxNoticeScope,
+    ...legalNotesScope,
+  };
 
   await prisma.clubSettings.upsert({
     where: { clubId: club.id },
-    create: { clubId: club.id, ...data },
-    update: data,
+    create: { clubId: club.id, ...scopedData },
+    update: scopedData,
   });
 
   revalidateClubLogo();

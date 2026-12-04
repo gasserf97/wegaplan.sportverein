@@ -1,5 +1,11 @@
 /** Client-sichere Brand-Typen und Konstanten (kein Prisma/Tenant). */
 
+export type PaymentConfirmationScope = {
+  appliesToAll: boolean;
+  courseIds: string[];
+  planIds: string[];
+};
+
 export type ClubBrand = {
   name: string;
   namePrimary: string;
@@ -22,12 +28,9 @@ export type ClubBrand = {
    * Leer = Standard-MwSt./Stempelsteuer-Hinweise.
    */
   paymentConfirmationLegalNotes: string;
-  /** true = Texte gelten für alle Kurse und Abos. */
-  paymentConfirmationAppliesToAll: boolean;
-  /** Wenn nicht alle: Kurs-IDs mit diesen Bestätigungstexten. */
-  paymentConfirmationCourseIds: string[];
-  /** Wenn nicht alle: Abo-IDs mit diesen Bestätigungstexten. */
-  paymentConfirmationPlanIds: string[];
+  paymentConfirmationTitleScope: PaymentConfirmationScope;
+  paymentConfirmationTaxNoticeScope: PaymentConfirmationScope;
+  paymentConfirmationLegalNotesScope: PaymentConfirmationScope;
   colorPrimary: string;
   colorCardStart: string;
   colorCardMid: string;
@@ -44,23 +47,19 @@ export const DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES = [
 
 export const DEFAULT_PAYMENT_CONFIRMATION_TITLE = "Einzahlungsbestätigung";
 
-export function paymentConfirmationAppliesTo(
-  brand: ClubBrand,
+export const DEFAULT_PAYMENT_CONFIRMATION_SCOPE: PaymentConfirmationScope = {
+  appliesToAll: true,
+  courseIds: [],
+  planIds: [],
+};
+
+export function paymentConfirmationScopeApplies(
+  scope: PaymentConfirmationScope,
   target: { courseId?: string | null; planId?: string | null },
 ) {
-  if (brand.paymentConfirmationAppliesToAll) return true;
-  if (
-    target.courseId &&
-    brand.paymentConfirmationCourseIds.includes(target.courseId)
-  ) {
-    return true;
-  }
-  if (
-    target.planId &&
-    brand.paymentConfirmationPlanIds.includes(target.planId)
-  ) {
-    return true;
-  }
+  if (scope.appliesToAll) return true;
+  if (target.courseId && scope.courseIds.includes(target.courseId)) return true;
+  if (target.planId && scope.planIds.includes(target.planId)) return true;
   return false;
 }
 
@@ -78,22 +77,30 @@ export function paymentConfirmationLegalNotesFor(brand: ClubBrand) {
     : [...DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES];
 }
 
-/** Überschrift, Steuerhinweis und Fußnoten für einen konkreten Kurs oder ein Abo. */
+/** Überschrift, Steuerhinweis und Fußnoten je eigener Kurs-/Abo-Geltung. */
 export function paymentConfirmationCopyFor(
   brand: ClubBrand,
   target: { courseId?: string | null; planId?: string | null },
 ) {
-  if (!paymentConfirmationAppliesTo(brand, target)) {
-    return {
-      title: DEFAULT_PAYMENT_CONFIRMATION_TITLE,
-      taxNotice: "",
-      legalNotes: [] as string[],
-    };
-  }
   return {
-    title: paymentConfirmationTitleFor(brand),
-    taxNotice: brand.paymentConfirmationTaxNotice.trim(),
-    legalNotes: paymentConfirmationLegalNotesFor(brand),
+    title: paymentConfirmationScopeApplies(
+      brand.paymentConfirmationTitleScope,
+      target,
+    )
+      ? paymentConfirmationTitleFor(brand)
+      : DEFAULT_PAYMENT_CONFIRMATION_TITLE,
+    taxNotice: paymentConfirmationScopeApplies(
+      brand.paymentConfirmationTaxNoticeScope,
+      target,
+    )
+      ? brand.paymentConfirmationTaxNotice.trim()
+      : "",
+    legalNotes: paymentConfirmationScopeApplies(
+      brand.paymentConfirmationLegalNotesScope,
+      target,
+    )
+      ? paymentConfirmationLegalNotesFor(brand)
+      : ([] as string[]),
   };
 }
 
