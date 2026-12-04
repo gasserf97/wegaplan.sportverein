@@ -15,6 +15,7 @@ export type FamilyPerson = {
   city: string;
   emailVerified: boolean;
   birthDate: Date;
+  gender: string | null;
   age: number;
   isSelf: boolean;
   hasMembership: boolean;
@@ -33,6 +34,7 @@ const familySelect = {
   city: true,
   emailVerifiedAt: true,
   birthDate: true,
+  gender: true,
   canLogin: true,
   managedById: true,
   createdAt: true,
@@ -130,6 +132,7 @@ export async function listFamily(actorId: string): Promise<FamilyPerson[]> {
       city: person.city,
       emailVerified: Boolean(person.emailVerifiedAt),
       birthDate: person.birthDate,
+      gender: person.gender,
       age: ageFromBirthDate(person.birthDate),
       isSelf: person.id === actorId,
       hasMembership: await hasActiveClubMembership(person.id),

@@ -503,6 +503,7 @@ export default async function AccountPage() {
               city={selfPerson.city}
               birthDate={toDateInputValue(selfPerson.birthDate)}
               birthDateLabel={formatBirthDate(selfPerson.birthDate, locale)}
+              gender={selfPerson.gender ?? ""}
               age={selfPerson.age}
               emailVerified={selfPerson.emailVerified}
               hasMembership={selfPerson.hasMembership}

@@ -22,6 +22,7 @@ export async function assertProfilesReadyForBooking(
       postalCode: true,
       city: true,
       birthDate: true,
+      gender: true,
       email: true,
       canLogin: true,
     },

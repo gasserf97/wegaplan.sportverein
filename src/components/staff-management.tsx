@@ -25,6 +25,7 @@ import {
   tableHeadActions,
 } from "@/components/ui/table";
 import { formatDateTime, formatShortDate } from "@/lib/format";
+import { genderLabel, parseGender } from "@/lib/gender";
 import {
   memberPassesMembershipFilters,
   type AboFilterOption,
@@ -58,6 +59,7 @@ export type StaffMember = {
   emailVerified: boolean;
   birthDate: string;
   birthDateInput: string;
+  gender: string;
   createdAt: string;
   role: "USER" | "ADMIN";
   canLogin: boolean;
@@ -115,6 +117,7 @@ function memberMatchesQuery(member: StaffMember, query: string) {
       member.street,
       member.postalCode,
       member.city,
+      genderLabel(parseGender(member.gender)),
     ].join(" "),
   );
   return tokens.every((token) => haystack.includes(token));
@@ -284,7 +287,7 @@ export function StaffManagement({
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const showClientChannel = !readOnly;
   const columnCount =
-    9 +
+    10 +
     (readOnly ? 0 : 1) +
     (showClientChannel ? 1 : 0) -
     (showTennisMembership ? 0 : 1);
@@ -432,6 +435,7 @@ export function StaffManagement({
                 direction={sortDir}
                 onSort={handleSort}
               />
+              <TableHead>Geschlecht</TableHead>
               <SortableHead
                 label="Registriert am"
                 column="createdAt"
@@ -536,6 +540,9 @@ export function StaffManagement({
                     ) : null}
                   </TableCell>
                   <TableCell>{formatBirthDate(member.birthDate)}</TableCell>
+                  <TableCell>
+                    {genderLabel(parseGender(member.gender)) || "—"}
+                  </TableCell>
                   <TableCell title={formatDateTime(new Date(member.createdAt))}>
                     {formatRegisteredAt(member.createdAt)}
                   </TableCell>
@@ -646,6 +653,7 @@ export function StaffManagement({
                         postalCode={member.postalCode}
                         city={member.city}
                         birthDate={member.birthDateInput}
+                        gender={member.gender}
                         canLogin={member.canLogin}
                         allowNoPlatformAccess={
                           member.id !== currentAdminId &&

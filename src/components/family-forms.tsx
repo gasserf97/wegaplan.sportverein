@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GenderField } from "@/components/gender-field";
 import { TaxIdField } from "@/components/tax-id-field";
 import {
   FAMILY_SELF_SAVE_ABOS,
@@ -49,7 +50,7 @@ export function AddFamilyMemberForm({
     state && "ok" in state
       ? "add-family-ok"
       : draft
-        ? `add-family-${draft.email}-${draft.useAccountAddress}-${draft.noPlatformAccess}`
+        ? `add-family-${draft.email}-${draft.gender}-${draft.useAccountAddress}-${draft.noPlatformAccess}`
         : "add-family";
 
   const addressLabel = hasAccountAddress
@@ -121,6 +122,7 @@ export function AddFamilyMemberForm({
             required
           />
         </div>
+        <GenderField id="gender" defaultValue={draft?.gender} />
         <div className="grid gap-2">
           <Label htmlFor="phone" required={!noPlatformAccess}>
             Mobiltelefon
@@ -251,6 +253,7 @@ export function EditFamilyMemberForm({
   postalCode,
   city,
   birthDate,
+  gender,
   isSelf = false,
   canLogin = true,
   showPasswordChange = true,
@@ -265,6 +268,7 @@ export function EditFamilyMemberForm({
   postalCode: string;
   city: string;
   birthDate: string;
+  gender: string;
   isSelf?: boolean;
   canLogin?: boolean;
   /** Erst nach abgeschlossener Registrierung (Stammdaten vollständig). */
@@ -296,9 +300,10 @@ export function EditFamilyMemberForm({
     postalCode: draft?.postalCode ?? postalCode,
     city: draft?.city ?? city,
     birthDate: draft?.birthDate ?? birthDate,
+    gender: draft?.gender ?? gender,
   };
   const formKey = draft
-    ? `edit-family-${memberId}-${draft.email}-${draft.noPlatformAccess}`
+    ? `edit-family-${memberId}-${draft.email}-${draft.gender}-${draft.noPlatformAccess}`
     : `edit-family-${memberId}`;
 
   return (
@@ -362,6 +367,10 @@ export function EditFamilyMemberForm({
           required
         />
       </div>
+      <GenderField
+        id={`gender-${memberId}`}
+        defaultValue={values.gender}
+      />
       <div className="grid gap-2">
         <Label htmlFor={`phone-${memberId}`} required={isSelf || !noPlatformAccess}>
           Mobiltelefon

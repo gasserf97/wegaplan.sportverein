@@ -163,6 +163,7 @@ export async function importMemberGrid(
             ...(row.postalCode ? { postalCode: row.postalCode } : {}),
             ...(row.city ? { city: row.city } : {}),
             ...(row.birthDate ? { birthDate: row.birthDate } : {}),
+            ...(row.gender ? { gender: row.gender } : {}),
             ...(row.canLogin == null ? {} : { canLogin: row.canLogin }),
           },
         });
@@ -198,6 +199,7 @@ export async function importMemberGrid(
           postalCode: row.postalCode,
           city: row.city,
           birthDate: row.birthDate!,
+          ...(row.gender ? { gender: row.gender } : {}),
           passwordHash: await hash(randomBytes(24).toString("hex"), 10),
           canLogin: wantsLogin,
           emailVerifiedAt: new Date(),

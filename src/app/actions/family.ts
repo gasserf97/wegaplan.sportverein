@@ -13,6 +13,7 @@ import {
   householdRootId,
 } from "@/lib/family";
 import { formChecked, formText } from "@/lib/form-draft";
+import { genderField } from "@/lib/gender";
 import {
   emailSchema,
   familyEmailPlaceholder,
@@ -44,6 +45,7 @@ export type FamilyDraftFields = {
   postalCode: string;
   city: string;
   birthDate: string;
+  gender: string;
   useAccountAddress?: boolean;
   noPlatformAccess?: boolean;
 };
@@ -74,6 +76,7 @@ const dependentBaseSchema = z.object({
   postalCode: z.string(),
   city: z.string(),
   birthDate: z.string().min(1, { error: "Bitte das Geburtsdatum angeben." }),
+  gender: genderField,
   useAccountAddress: z.boolean(),
   noPlatformAccess: z.boolean(),
 });
@@ -88,6 +91,7 @@ const selfMemberUpdateSchema = z.object({
   postalCode: z.string().min(1, { error: "Bitte die Postleitzahl angeben." }),
   city: z.string().min(1, { error: "Bitte den Wohnort angeben." }),
   birthDate: z.string().min(1, { error: "Bitte das Geburtsdatum angeben." }),
+  gender: genderField,
 });
 
 const dependentMemberUpdateSchema = z.object({
@@ -100,6 +104,7 @@ const dependentMemberUpdateSchema = z.object({
   postalCode: z.string().min(1, { error: "Bitte die Postleitzahl angeben." }),
   city: z.string().min(1, { error: "Bitte den Wohnort angeben." }),
   birthDate: z.string().min(1, { error: "Bitte das Geburtsdatum angeben." }),
+  gender: genderField,
 });
 
 function familyDraftFromForm(formData: FormData): FamilyDraftFields {
@@ -116,6 +121,7 @@ function familyDraftFromForm(formData: FormData): FamilyDraftFields {
     postalCode: formText(formData, "postalCode"),
     city: formText(formData, "city"),
     birthDate: formText(formData, "birthDate"),
+    gender: formText(formData, "gender"),
     useAccountAddress: formChecked(formData, "useAccountAddress"),
     noPlatformAccess: formChecked(formData, "noPlatformAccess"),
   };
@@ -195,6 +201,7 @@ export async function addFamilyMemberAction(
     postalCode: formData.get("postalCode") ?? "",
     city: formData.get("city") ?? "",
     birthDate: formData.get("birthDate"),
+    gender: formData.get("gender") ?? "",
     useAccountAddress,
     noPlatformAccess,
   });
@@ -245,6 +252,7 @@ export async function addFamilyMemberAction(
       phone: parsed.data.phone,
       taxId: parsed.data.taxId,
       birthDate: parsed.data.birthDate,
+      gender: parsed.data.gender,
       street,
       postalCode,
       city,
@@ -293,6 +301,7 @@ export async function addFamilyMemberAction(
       postalCode: profile.postalCode,
       city: profile.city,
       birthDate: profile.birthDate,
+      gender: profile.gender,
       passwordHash,
       canLogin,
       managedById: rootId,
@@ -359,6 +368,7 @@ export async function updateFamilyMemberAction(
     postalCode: formData.get("postalCode"),
     city: formData.get("city"),
     birthDate: formData.get("birthDate"),
+    gender: formData.get("gender") ?? "",
   });
   if (!parsed.success) {
     return familyError(
@@ -420,6 +430,7 @@ export async function updateFamilyMemberAction(
       postalCode: profile.postalCode,
       city: profile.city,
       birthDate: profile.birthDate,
+      gender: profile.gender,
       ...(username ? { username } : {}),
       ...(!isSelf ? { canLogin: wantsAccess } : {}),
       ...(grantingAccess

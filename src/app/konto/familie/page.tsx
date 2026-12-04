@@ -37,6 +37,7 @@ export default async function FamilyPage({
         postalCode: self.postalCode,
         city: self.city,
         birthDate: self.birthDate,
+        gender: self.gender,
         email: self.email || user.email,
         canLogin: true,
       })
@@ -100,6 +101,7 @@ export default async function FamilyPage({
               city={self.city}
               birthDate={toDateInputValue(self.birthDate)}
               birthDateLabel={formatBirthDate(self.birthDate, locale)}
+              gender={self.gender ?? ""}
               age={self.age}
               emailVerified={self.emailVerified}
               hasMembership={self.hasMembership}
@@ -129,6 +131,7 @@ export default async function FamilyPage({
                   city={person.city}
                   birthDate={toDateInputValue(person.birthDate)}
                   birthDateLabel={formatBirthDate(person.birthDate, locale)}
+                  gender={person.gender ?? ""}
                   age={person.age}
                   emailVerified={person.emailVerified}
                   hasMembership={person.hasMembership}

@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GenderField } from "@/components/gender-field";
 import { TaxIdField } from "@/components/tax-id-field";
 
 export function CreateMemberForm({
@@ -114,6 +115,7 @@ export function CreateMemberForm({
             required
           />
         </div>
+        <GenderField id="create-gender" defaultValue={draft?.gender} />
         <div className="grid gap-2">
           <Label htmlFor="create-email" required={!noPlatformAccess}>
             E-Mail

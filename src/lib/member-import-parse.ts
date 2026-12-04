@@ -1,4 +1,5 @@
 import { parseBirthDate } from "@/lib/format";
+import { parseGender, type Gender } from "@/lib/gender";
 import {
   isFamilyEmailPlaceholder,
   joinPersonName,
@@ -20,6 +21,7 @@ export const MEMBER_IMPORT_HEADERS = [
   "PLZ",
   "Ort",
   "Geburtsdatum",
+  "Geschlecht",
   "Login möglich",
 ] as const;
 
@@ -60,6 +62,7 @@ export type PreparedRow = {
   postalCode: string;
   city: string;
   birthDate: Date | null;
+  gender: Gender | null;
   canLogin: boolean | null;
 };
 
@@ -165,6 +168,18 @@ export function prepareRows(grid: string[][]) {
       notices.push({ row: i + 1, message: "Login möglich bitte mit Ja oder Nein füllen." });
       continue;
     }
+    const hasGenderColumn = indexOf.has("geschlecht");
+    const genderRaw = read("geschlecht");
+    const gender = hasGenderColumn || genderRaw ? parseGender(genderRaw) : null;
+    if ((hasGenderColumn || genderRaw) && !gender) {
+      notices.push({
+        row: i + 1,
+        message: genderRaw
+          ? `Geschlecht „${genderRaw}“ ist ungültig. Erlaubt sind weiblich, männlich und divers.`
+          : "Bitte das Geschlecht angeben (weiblich, männlich oder divers).",
+      });
+      continue;
+    }
     rows.push({
       row: i + 1,
       familyKey: read("familiennummer"),
@@ -180,6 +195,7 @@ export function prepareRows(grid: string[][]) {
       postalCode: read("plz"),
       city: read("ort"),
       birthDate,
+      gender,
       canLogin,
     });
   }
@@ -245,8 +261,8 @@ export function matchExisting(row: PreparedRow, users: ExistingUser[]) {
 
 export function memberImportTemplateBuffer() {
   const rows: XlsxCell[][] = [
-    ["1", "Ja", "Anna", "Berger", "anna.berger@example.com", "+393331110001", "BRGNNA80A41H501U", "Musterstraße 1", "39100", "Musterstadt", "1980-01-01", "Ja"],
-    ["1", "Nein", "Mia", "Berger", "", "", "BRGMIA15A41H501U", "", "", "", "2015-01-01", "Nein"],
+    ["1", "Ja", "Anna", "Berger", "anna.berger@example.com", "+393331110001", "BRGNNA80A41H501U", "Musterstraße 1", "39100", "Musterstadt", "1980-01-01", "Weiblich", "Ja"],
+    ["1", "Nein", "Mia", "Berger", "", "", "BRGMIA15A41H501U", "", "", "", "2015-01-01", "Weiblich", "Nein"],
   ];
   return buildXlsx([
     {
