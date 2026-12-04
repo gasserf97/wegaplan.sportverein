@@ -111,6 +111,17 @@ export default async function EditPlanPage({
             ? plan.visibleUntil.toISOString().slice(0, 10)
             : "",
           sectionId: plan.sectionId ?? sections[0]?.id ?? "",
+          requiresDocuments: plan.requiresDocuments,
+          requiresMedicalCertificate: plan.requiresMedicalCertificate,
+          requiresPassportPhoto: plan.requiresPassportPhoto,
+          requiresIdFront: plan.requiresIdFront,
+          requiresIdBack: plan.requiresIdBack,
+          requiresHealthCard: plan.requiresHealthCard,
+          passportPhotoOptional: plan.passportPhotoOptional,
+          idFrontOptional: plan.idFrontOptional,
+          idBackOptional: plan.idBackOptional,
+          healthCardOptional: plan.healthCardOptional,
+          medicalCertificateOptional: plan.medicalCertificateOptional,
         }}
       />
       <div className="mt-6">

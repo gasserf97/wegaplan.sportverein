@@ -39,6 +39,7 @@ import {
   missingDocumentKinds,
   missingMandatoryDocumentKinds,
 } from "@/lib/course-documents";
+import { planDocumentRequirements } from "@/lib/plan-documents";
 import { getCurrentUser } from "@/lib/auth";
 import { getClubBrand } from "@/lib/club-brand";
 import { householdRootId, listFamily } from "@/lib/family";
@@ -184,6 +185,7 @@ export default async function AccountPage() {
       where: { userId: { in: familyIds } },
       include: {
         plan: true,
+        documents: { select: { id: true, kind: true } },
         user: { select: { id: true, name: true, username: true, birthDate: true } },
       },
       orderBy: { createdAt: "desc" },
@@ -373,6 +375,19 @@ export default async function AccountPage() {
           const per = subscriptionIntervalPer(t, item.plan.interval, item.plan);
           const since = periodSince(item);
           const until = periodLabel(item);
+          const planRequirements = planDocumentRequirements(item.plan);
+          const missingKinds = missingDocumentKinds(
+            planRequirements.map((requirement) => requirement.kind),
+            item.documents,
+          );
+          const missingMandatory = missingMandatoryDocumentKinds(
+            item.plan,
+            item.documents,
+          );
+          const missingOptional = planRequirements
+            .filter((requirement) => !requirement.mandatory)
+            .map((requirement) => requirement.kind)
+            .filter((kind) => missingKinds.includes(kind));
           const line = joinMetaParts([
             `${formatEuro(item.paidCents ?? item.plan.priceCents, locale)} ${per}${
               item.creditAppliedCents > 0
@@ -418,19 +433,53 @@ export default async function AccountPage() {
                     )}
                   </p>
                 ) : null}
+                {missingKinds.length > 0 ? (
+                  <p className="mt-2 text-sm text-orange-700">
+                    {t("account.uploadAttestHint")}
+                  </p>
+                ) : null}
               </div>
                 <div className="flex flex-col items-start gap-2 sm:items-end">
-                  <Badge
-                    variant={
-                      item.status === "ACTIVE" ? "success" : "secondary"
-                    }
-                  >
-                    {item.status === "ACTIVE"
-                      ? t("subscriptions.badgeActive")
-                      : item.status === "SCHEDULED"
-                        ? t("subscriptions.badgeScheduled")
-                        : pendingPaymentLabel(t)}
-                  </Badge>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge
+                      variant={
+                        item.status === "ACTIVE" ? "success" : "secondary"
+                      }
+                    >
+                      {item.status === "ACTIVE"
+                        ? t("subscriptions.badgeActive")
+                        : item.status === "SCHEDULED"
+                          ? t("subscriptions.badgeScheduled")
+                          : pendingPaymentLabel(t)}
+                    </Badge>
+                    {missingMandatory.map((kind) => (
+                      <Badge key={kind} variant="warning">
+                        {DOCUMENT_KIND_LABELS[kind]} fehlt
+                      </Badge>
+                    ))}
+                    {missingOptional.map((kind) => (
+                      <Badge key={kind} variant="warning">
+                        {DOCUMENT_KIND_LABELS[kind]} optional
+                      </Badge>
+                    ))}
+                  </div>
+                  {missingKinds.length > 0 ? (
+                    <div className="grid w-full max-w-xs gap-3">
+                      {missingKinds.map((kind) => (
+                        <div key={kind} className="grid gap-1">
+                          <p className="text-xs font-medium text-muted-foreground">
+                            {DOCUMENT_KIND_LABELS[kind]}
+                          </p>
+                          <AccountDocumentUpload
+                            uploadUrl={`/api/subscriptions/${item.id}/documents`}
+                            kind={kind}
+                            uploadingLabel={t("courses.uploading")}
+                            uploadFailedLabel={t("errors.courses.uploadFailed")}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
                   {item.status === "ACTIVE" ? (
                     <AutoRenewToggle
                       subscriptionId={item.id}

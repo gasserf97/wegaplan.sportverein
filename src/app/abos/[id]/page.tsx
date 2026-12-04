@@ -4,8 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MembershipRequired } from "@/components/membership-required";
 import { ActivePlanSubscriptions } from "@/components/active-plan-subscriptions";
-import { FamilyPurchase } from "@/components/family-purchase";
+import { PlanRegistrationPanel } from "@/components/plan-registration-panel";
 import { PlanAnswerSave } from "@/components/plan-answer-fields";
+import { planDocumentRequirements } from "@/lib/plan-documents";
 import { getAccent, resolveAccent } from "@/lib/accents";
 import { getCurrentUser } from "@/lib/auth";
 import { listFamily } from "@/lib/family";
@@ -321,40 +322,42 @@ export default async function SubscriptionDetailPage({
                   {t("subscriptions.expiredWarning")}
                 </p>
               ) : null}
-              <FamilyPurchase
-              kind="plan"
-              itemId={plan.id}
-              people={buyers}
-              questions={publicQuestions}
-              initialAnswers={savedAnswers}
-              requireMembership={requireMembership}
-              autoRenewOffered={plan.autoRenewOffered}
-              intervalLabel={renewLabel}
-              stripeAvailable={await isSectionStripeConfigured(plan.sectionId)}
-              bankTransferAvailable={
-                plan.allowBankTransfer &&
-                (await isSectionBankConfigured(plan.sectionId))
-              }
-              creditBalanceCents={creditBalanceCents}
-              familyBundle={
-                isFamilyBundle && plan.familyPriceCents != null && bundleComposition
-                  ? {
-                      plan: {
-                        priceCents: plan.priceCents,
-                        childPriceCents: plan.childPriceCents,
-                        childMaxAge: plan.childMaxAge,
-                        pricingMode: plan.pricingMode,
-                        familyPriceCents: plan.familyPriceCents,
-                        familyAdults: plan.familyAdults,
-                        familyChildren: plan.familyChildren,
-                      },
-                      compositionLabel: familyBundleLabel(plan),
-                      childMaxAge: bundleComposition.childMaxAge,
-                    }
-                  : undefined
-              }
-              submitLabel={submitLabel}
-            />
+              <PlanRegistrationPanel
+                planId={plan.id}
+                people={buyers}
+                questions={publicQuestions}
+                initialAnswers={savedAnswers}
+                requirements={planDocumentRequirements(plan)}
+                requireMembership={requireMembership}
+                autoRenewOffered={plan.autoRenewOffered}
+                intervalLabel={renewLabel}
+                stripeAvailable={await isSectionStripeConfigured(plan.sectionId)}
+                bankTransferAvailable={
+                  plan.allowBankTransfer &&
+                  (await isSectionBankConfigured(plan.sectionId))
+                }
+                creditBalanceCents={creditBalanceCents}
+                familyBundle={
+                  isFamilyBundle &&
+                  plan.familyPriceCents != null &&
+                  bundleComposition
+                    ? {
+                        plan: {
+                          priceCents: plan.priceCents,
+                          childPriceCents: plan.childPriceCents,
+                          childMaxAge: plan.childMaxAge,
+                          pricingMode: plan.pricingMode,
+                          familyPriceCents: plan.familyPriceCents,
+                          familyAdults: plan.familyAdults,
+                          familyChildren: plan.familyChildren,
+                        },
+                        compositionLabel: familyBundleLabel(plan),
+                        childMaxAge: bundleComposition.childMaxAge,
+                      }
+                    : undefined
+                }
+                submitLabel={submitLabel}
+              />
             </>
           ) : (
             <div className="grid gap-3">

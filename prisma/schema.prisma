@@ -542,6 +542,19 @@ model SubscriptionPlan {
   visibleFrom      DateTime?
   /// Öffentliche Anzeige bis einschließlich dieses Datums (leer = unbegrenzt).
   visibleUntil     DateTime?
+  requiresMedicalCertificate Boolean @default(false)
+  /// Allgemein: für das Abo werden Teilnehmerdokumente erwartet.
+  requiresDocuments        Boolean @default(false)
+  requiresPassportPhoto    Boolean @default(false)
+  requiresIdFront          Boolean @default(false)
+  requiresIdBack           Boolean @default(false)
+  requiresHealthCard       Boolean @default(false)
+  /// false = Pflicht vor der Zahlung, true = kann nachgereicht werden.
+  passportPhotoOptional    Boolean @default(false)
+  idFrontOptional          Boolean @default(false)
+  idBackOptional           Boolean @default(false)
+  healthCardOptional       Boolean @default(false)
+  medicalCertificateOptional Boolean @default(true)
   sectionId        String?
   createdById      String?
   createdAt        DateTime              @default(now())
@@ -628,6 +641,7 @@ model Subscription {
   checkedOffBy             User?                  @relation("SubscriptionCheckedOffBy", fields: [checkedOffById], references: [id], onDelete: SetNull)
   plan                     SubscriptionPlan       @relation(fields: [planId], references: [id], onDelete: Cascade)
   payments                 SubscriptionPayment[]
+  documents                SubscriptionDocument[]
 
   @@index([userId, planId])
   @@index([stripeSubscriptionId])
@@ -636,6 +650,22 @@ model Subscription {
   @@index([paymentReference])
   @@index([bankTransferGroupId])
   @@index([checkedOffById])
+}
+
+model SubscriptionDocument {
+  id             String                 @id @default(cuid())
+  subscriptionId String
+  kind           EnrollmentDocumentKind @default(MEDICAL_CERTIFICATE)
+  originalName   String
+  mimeType       String
+  sizeBytes      Int
+  storageKey     String                 @unique
+  uploadedAt     DateTime               @default(now())
+  uploadedById   String
+  subscription   Subscription           @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@unique([subscriptionId, kind])
+  @@index([uploadedById])
 }
 
 model SubscriptionPayment {
