@@ -14,9 +14,8 @@ export function MemberImportForm() {
   );
 
   return (
-    <form action={formAction} className="mt-6 rounded-2xl border border-border bg-card p-5">
-      <h2 className="text-xl">Excel importieren</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
+    <form action={formAction}>
+      <p className="text-sm text-muted-foreground">
         Dieselbe Familiennummer gehört zu einem Haushalt. Genau eine Zeile ist
         Kontoinhaber (Ja), die übrigen werden Angehörige. Personen, die schon
         vorhanden sind, werden an der Steuernummer erkannt, sonst an der E-Mail,
