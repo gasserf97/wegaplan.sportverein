@@ -1,6 +1,7 @@
 import { isolatedClubId } from "@/lib/club-scope";
 import { clubDisplayName, clubExportStem } from "@/lib/club-settings";
 import { formatBirthDate, formatShortDate } from "@/lib/format";
+import { genderLabel } from "@/lib/gender";
 import {
   displayUserEmail,
   displayUserName,
@@ -99,6 +100,7 @@ export async function buildMembersExportWorkbook(now = new Date()) {
     "PLZ",
     "Ort",
     "Geburtsdatum",
+    "Geschlecht",
     "Rolle",
     "Login möglich",
     "E-Mail bestätigt",
@@ -167,6 +169,7 @@ export async function buildMembersExportWorkbook(now = new Date()) {
       user.postalCode,
       user.city,
       formatBirthDate(user.birthDate),
+      genderLabel(user.gender),
       user.role === "ADMIN" ? "Haupt-Admin" : "Mitglied",
       yesNo(user.canLogin),
       yesNo(Boolean(user.emailVerifiedAt)),
@@ -188,7 +191,7 @@ export async function buildMembersExportWorkbook(now = new Date()) {
     name: "Mitglieder",
     headers: memberHeaders,
     rows: memberRows,
-    numberColumns: [14],
+    numberColumns: [15],
   };
 
   const subHeaders = [

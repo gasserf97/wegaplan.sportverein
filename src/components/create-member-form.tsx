@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GenderField } from "@/components/gender-field";
 import { TaxIdField } from "@/components/tax-id-field";
 
 export function CreateMemberForm({
@@ -39,6 +40,7 @@ export function CreateMemberForm({
   const [useAccountAddress, setUseAccountAddress] = useState(
     () => draft?.useAccountAddress ?? false,
   );
+  const [open, setOpen] = useState(false);
   const hasAccountAddress = Boolean(
     accountAddress?.street.trim() &&
       accountAddress.postalCode.trim() &&
@@ -49,13 +51,32 @@ export function CreateMemberForm({
     : null;
 
   return (
+    <section className="mt-6 rounded-2xl border border-border bg-card">
+      <h2 className="text-xl">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="create-member-panel"
+          onClick={() => setOpen((value) => !value)}
+          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
+        >
+          Mitglied anlegen
+          <span
+            aria-hidden
+            className={`text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+          >
+            ▾
+          </span>
+        </button>
+      </h2>
+      {open ? (
     <form
+      id="create-member-panel"
       key={formKey}
       action={formAction}
-      className="mt-6 rounded-2xl border border-border bg-card p-5"
+      className="px-5 pb-5"
     >
-      <h2 className="text-xl">Mitglied anlegen</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         Eigenständige Person, kein Familienkonto. Ohne Zugang kann sie sich
         nicht anmelden. E-Mail ist dann optional, Bestätigungen gehen an die
         buchende Person.
@@ -114,6 +135,7 @@ export function CreateMemberForm({
             required
           />
         </div>
+        <GenderField id="create-gender" defaultValue={draft?.gender} />
         <div className="grid gap-2">
           <Label htmlFor="create-email" required={!noPlatformAccess}>
             E-Mail
@@ -214,5 +236,7 @@ export function CreateMemberForm({
         </div>
       </div>
     </form>
+      ) : null}
+    </section>
   );
 }

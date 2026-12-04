@@ -85,6 +85,7 @@ export default async function MembersAdminPage() {
     emailVerified: Boolean(user.emailVerifiedAt),
     birthDate: user.birthDate.toISOString(),
     birthDateInput: toDateInputValue(user.birthDate),
+    gender: user.gender ?? "",
     createdAt: user.createdAt.toISOString(),
     role: user.role,
     canLogin: user.canLogin,

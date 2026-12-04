@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { EditFamilyMemberForm } from "@/components/family-forms";
 import { RemoveFamilyMemberButton } from "@/components/remove-family-member-button";
 import { Badge } from "@/components/ui/badge";
+import { genderLabel, parseGender } from "@/lib/gender";
 
 type FamilyMemberCardProps = {
   memberId: string;
@@ -16,6 +17,7 @@ type FamilyMemberCardProps = {
   city: string;
   birthDate: string;
   birthDateLabel: string;
+  gender: string;
   age: number;
   emailVerified: boolean;
   hasMembership: boolean;
@@ -38,6 +40,7 @@ export function FamilyMemberCard({
   city,
   birthDate,
   birthDateLabel,
+  gender,
   age,
   emailVerified,
   hasMembership,
@@ -93,9 +96,10 @@ export function FamilyMemberCard({
             {isSelf ? " (Sie)" : ""}
           </p>
           <p className="text-sm break-words text-muted-foreground">
+            {genderLabel(parseGender(gender)) || "Geschlecht noch nicht ausgewählt"}
             {birthDate
-              ? `Geboren ${birthDateLabel} · ${age} Jahre`
-              : "Geburtsdatum noch nicht hinterlegt"}
+              ? ` · Geboren ${birthDateLabel} · ${age} Jahre`
+              : " · Geburtsdatum noch nicht hinterlegt"}
           </p>
           <p className="text-sm break-words text-muted-foreground">
             {email ? email : "Keine eigene E-Mail"}
@@ -139,6 +143,7 @@ export function FamilyMemberCard({
                 postalCode={postalCode}
                 city={city}
                 birthDate={birthDate}
+                gender={gender}
                 isSelf={isSelf}
                 canLogin={canLogin}
                 showPasswordChange={showPasswordChange}

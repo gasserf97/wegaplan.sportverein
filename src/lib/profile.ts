@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parseBirthDate } from "@/lib/format";
+import { parseGender, type Gender } from "@/lib/gender";
 
 export const emailSchema = z
   .string()
@@ -104,6 +105,7 @@ export function parseRequiredProfile(
     street: string;
     postalCode: string;
     city: string;
+    gender: string;
   },
   options?: { phoneOptional?: boolean },
 ):
@@ -116,6 +118,7 @@ export function parseRequiredProfile(
       street: string;
       postalCode: string;
       city: string;
+      gender: Gender;
     } {
   const birthDate = parseBirthDate(input.birthDate);
   if (!birthDate) {
@@ -152,7 +155,11 @@ export function parseRequiredProfile(
   if (!city) {
     return { ok: false, error: "Bitte den Wohnort angeben." };
   }
-  return { ok: true, birthDate, phone, taxId, street, postalCode, city };
+  const gender = parseGender(input.gender);
+  if (!gender) {
+    return { ok: false, error: "Bitte das Geschlecht auswählen." };
+  }
+  return { ok: true, birthDate, phone, taxId, street, postalCode, city, gender };
 }
 
 /** Anzeigename bis Stammdaten auf /konto/familie gesetzt sind. */
@@ -230,6 +237,7 @@ export function isProfileComplete(user: {
   birthDate: Date;
   email: string;
   canLogin?: boolean;
+  gender: string | null;
 }): boolean {
   if (user.name.trim() === PROFILE_INCOMPLETE_NAME || user.name.trim().length < 2) {
     return false;
@@ -252,6 +260,7 @@ export function isProfileComplete(user: {
       street: user.street,
       postalCode: user.postalCode,
       city: user.city,
+      gender: user.gender ?? "",
     },
     { phoneOptional },
   );

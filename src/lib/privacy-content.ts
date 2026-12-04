@@ -18,7 +18,7 @@ export type PrivacyContent = {
 const de: PrivacyContent = {
   title: "Datenschutz",
   updatedLabel: "Stand",
-  updatedAt: "17. Oktober 2026",
+  updatedAt: "4. Dezember 2026",
   intro: [
     "Der Verein betreibt diese Online-Plattform zur Verwaltung von Mitgliedschaften, Kursen, Tennisplatz- und Fahrzeugreservierungen sowie zugehörigen Zahlungen.",
     "Mit dieser Information erläutern wir, welche personenbezogenen Daten wir verarbeiten, zu welchen Zwecken und welche Rechte Ihnen nach der DSGVO (Verordnung (EU) 2016/679) und dem italienischen Datenschutzrecht zustehen.",
@@ -37,7 +37,7 @@ const de: PrivacyContent = {
         "Je nach Nutzung der Plattform können insbesondere folgende Daten verarbeitet werden:",
       ],
       bullets: [
-        "Stammdaten: Name, E-Mail-Adresse, Geburtsdatum, Telefonnummer, Anschrift, Steuernummer (Codice Fiscale)",
+        "Stammdaten: Name, Geschlecht, E-Mail-Adresse, Geburtsdatum, Telefonnummer, Anschrift, Steuernummer (Codice Fiscale)",
         "Kontodaten: Benutzername, Passwort (verschlüsselt gespeichert), Anmelde- und Sitzungsinformationen",
         "Familienkonto: Angaben zu Familienmitgliedern, die Sie verwalten (z. B. Kinder ohne eigenen Login)",
         "Mitgliedschaften und Kurse: Buchungen, Wartelistenplätze, Zahlungsstatus, ggf. ärztliche Atteste (Hochladen nur wenn für einen Kurs erforderlich)",
@@ -113,7 +113,7 @@ const de: PrivacyContent = {
     {
       heading: "8. Pflicht zur Angabe von Daten",
       paragraphs: [
-        "Für Registrierung, Mitgliedschaft und Buchungen sind bestimmte Angaben erforderlich (z. B. Name, E-Mail, Geburtsdatum, Steuernummer, Anschrift). Ohne diese Daten können wir die entsprechenden Leistungen nicht erbringen.",
+        "Für Registrierung, Mitgliedschaft und Buchungen sind bestimmte Angaben erforderlich (z. B. Name, Geschlecht, E-Mail, Geburtsdatum, Steuernummer, Anschrift). Ohne diese Daten können wir die entsprechenden Leistungen nicht erbringen.",
         "Optionale Angaben (z. B. Telefon) erleichtern die Erreichbarkeit, sind aber nicht immer zwingend.",
       ],
     },
@@ -135,7 +135,7 @@ const de: PrivacyContent = {
 const it: PrivacyContent = {
   title: "Privacy",
   updatedLabel: "Aggiornato al",
-  updatedAt: "17 ottobre 2026",
+  updatedAt: "4 dicembre 2026",
   intro: [
     "Il club gestisce questa piattaforma online per tesseramenti, corsi, prenotazioni dei campi da tennis e dei veicoli del club nonché i relativi pagamenti.",
     "Con la presente informativa spieghiamo quali dati personali trattiamo, per quali finalità e quali diritti Le spettano ai sensi del GDPR (Regolamento UE 2016/679) e della normativa italiana sulla protezione dei dati.",
@@ -154,7 +154,7 @@ const it: PrivacyContent = {
         "A seconda dell’uso della piattaforma possono essere trattati in particolare i seguenti dati:",
       ],
       bullets: [
-        "Dati anagrafici: nome, e-mail, data di nascita, telefono, indirizzo, codice fiscale",
+        "Dati anagrafici: nome, sesso, e-mail, data di nascita, telefono, indirizzo, codice fiscale",
         "Dati dell’account: nome utente, password (archiviata in forma cifrata), informazioni di accesso e di sessione",
         "Account familiare: dati dei familiari gestiti da Lei (ad es. minori senza login proprio)",
         "Tesseramenti e corsi: iscrizioni, liste d’attesa, stato dei pagamenti, eventuali certificati medici (caricati solo se richiesti per un corso)",
@@ -230,7 +230,7 @@ const it: PrivacyContent = {
     {
       heading: "8. Natura obbligatoria dei dati",
       paragraphs: [
-        "Per registrazione, tesseramento e prenotazioni sono necessari determinati dati (ad es. nome, e-mail, data di nascita, codice fiscale, indirizzo). Senza tali dati non possiamo erogare i relativi servizi.",
+        "Per registrazione, tesseramento e prenotazioni sono necessari determinati dati (ad es. nome, sesso, e-mail, data di nascita, codice fiscale, indirizzo). Senza tali dati non possiamo erogare i relativi servizi.",
         "Dati facoltativi (ad es. telefono) facilitano i contatti, ma non sono sempre obbligatori.",
       ],
     },

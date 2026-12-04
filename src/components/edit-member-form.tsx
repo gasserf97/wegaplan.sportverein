@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GenderField } from "@/components/gender-field";
 import { TaxIdField } from "@/components/tax-id-field";
 import { splitPersonName } from "@/lib/profile";
 
@@ -21,6 +22,7 @@ export function EditMemberForm({
   postalCode,
   city,
   birthDate,
+  gender,
   canLogin,
   allowNoPlatformAccess,
   accountAddress,
@@ -35,6 +37,7 @@ export function EditMemberForm({
   postalCode: string;
   city: string;
   birthDate: string;
+  gender: string;
   canLogin: boolean;
   allowNoPlatformAccess: boolean;
   accountAddress: {
@@ -81,6 +84,7 @@ export function EditMemberForm({
     postalCode: draft?.postalCode ?? postalCode,
     city: draft?.city ?? city,
     birthDate: draft?.birthDate ?? birthDate,
+    gender: draft?.gender ?? gender,
   };
   const hasAccountAddress = Boolean(
     accountAddress?.street.trim() &&
@@ -91,7 +95,7 @@ export function EditMemberForm({
     ? `${accountAddress!.street}, ${accountAddress!.postalCode} ${accountAddress!.city}`
     : null;
   const formKey = draft
-    ? `member-${userId}-${draft.email}-${draft.noPlatformAccess}-${draft.useAccountAddress}`
+    ? `member-${userId}-${draft.email}-${draft.gender}-${draft.noPlatformAccess}-${draft.useAccountAddress}`
     : `member-${userId}`;
 
   return (
@@ -157,6 +161,10 @@ export function EditMemberForm({
           required
         />
       </div>
+      <GenderField
+        id={`member-gender-${userId}`}
+        defaultValue={values.gender}
+      />
       <div className="grid gap-2">
         <Label
           htmlFor={`member-email-${userId}`}

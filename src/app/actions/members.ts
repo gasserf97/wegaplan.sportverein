@@ -11,6 +11,7 @@ import {
 } from "@/lib/email-verification";
 import { getCurrentClubRecord } from "@/lib/club-settings";
 import { formChecked, formText } from "@/lib/form-draft";
+import { genderField } from "@/lib/gender";
 import {
   familyEmailPlaceholder,
   joinPersonName,
@@ -46,6 +47,7 @@ export type MemberDraftFields = {
   postalCode: string;
   city: string;
   birthDate: string;
+  gender: string;
   noPlatformAccess: boolean;
   useAccountAddress: boolean;
 };
@@ -73,6 +75,7 @@ const updateMemberSchema = z.object({
   postalCode: z.string(),
   city: z.string(),
   birthDate: z.string().min(1, { error: "Bitte das Geburtsdatum angeben." }),
+  gender: genderField,
   noPlatformAccess: z.boolean(),
   useAccountAddress: z.boolean(),
   password: z
@@ -96,6 +99,7 @@ function memberDraftFromForm(formData: FormData): MemberDraftFields {
     postalCode: formText(formData, "postalCode"),
     city: formText(formData, "city"),
     birthDate: formText(formData, "birthDate"),
+    gender: formText(formData, "gender"),
     noPlatformAccess: formChecked(formData, "noPlatformAccess"),
     useAccountAddress: formChecked(formData, "useAccountAddress"),
   };
@@ -384,6 +388,7 @@ export async function createMemberAction(
     postalCode: formData.get("postalCode") ?? "",
     city: formData.get("city") ?? "",
     birthDate: formData.get("birthDate"),
+    gender: formData.get("gender") ?? "",
     noPlatformAccess: formChecked(formData, "noPlatformAccess"),
     useAccountAddress: formChecked(formData, "useAccountAddress"),
     password: "",
@@ -459,6 +464,7 @@ export async function createMemberAction(
       postalCode: profile.postalCode,
       city: profile.city,
       birthDate: profile.birthDate,
+      gender: profile.gender,
       passwordHash: await hash(randomBytes(32).toString("hex"), 10),
       canLogin: access.canLogin,
       managedById: access.managedById,
@@ -500,6 +506,7 @@ export async function updateMemberAction(
     postalCode: formData.get("postalCode") ?? "",
     city: formData.get("city") ?? "",
     birthDate: formData.get("birthDate"),
+    gender: formData.get("gender") ?? "",
     noPlatformAccess: formChecked(formData, "noPlatformAccess"),
     useAccountAddress: formChecked(formData, "useAccountAddress"),
     password: formData.get("password") ?? "",
@@ -604,6 +611,7 @@ export async function updateMemberAction(
       postalCode: profile.postalCode,
       city: profile.city,
       birthDate: profile.birthDate,
+      gender: profile.gender,
       ...(username ? { username } : {}),
       canLogin: !parsed.data.noPlatformAccess,
       emailVerifiedAt: grantingAccess ? null : new Date(),

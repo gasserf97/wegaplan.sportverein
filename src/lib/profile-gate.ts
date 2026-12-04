@@ -29,6 +29,7 @@ export async function isUserProfileComplete(userId: string) {
       postalCode: true,
       city: true,
       birthDate: true,
+      gender: true,
       email: true,
       canLogin: true,
     },

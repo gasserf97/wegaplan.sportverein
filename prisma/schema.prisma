@@ -12,6 +12,12 @@ enum Role {
   ADMIN
 }
 
+enum Gender {
+  FEMALE
+  MALE
+  DIVERSE
+}
+
 enum EnrollmentStatus {
   PENDING
   PAID
@@ -66,6 +72,8 @@ model User {
   /// Wohnort
   city                  String             @default("")
   birthDate             DateTime
+  /// Leer, bis die Person es in den Stammdaten auswählt.
+  gender                Gender?
   passwordHash          String
   /// False = Familienmitglied ohne eigenen Login (nur über Familienkonto buchbar).
   canLogin              Boolean            @default(true)
