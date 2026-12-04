@@ -7,9 +7,8 @@ import {
   moveSectionAction,
   updateSectionAccentAction,
   updateSectionCreditAllowedAction,
-  updateSectionPaymentEnvKeyAction,
+  updateSectionNameAction,
   type ActionState,
-  type SectionPaymentEnvState,
 } from "@/app/actions/sections";
 import { COURSE_ACCENTS, resolveAccent } from "@/lib/accents";
 import { Button } from "@/components/ui/button";
@@ -60,31 +59,43 @@ export function SectionCreateForm() {
     state && "ok" in state
       ? "section-ok"
       : draft
-        ? `section-${draft.name}`
+        ? `section-${draft.name}-${draft.creditAllowed ? "1" : "0"}`
         : "section";
 
   return (
-    <form
-      key={formKey}
-      action={formAction}
-      className="flex flex-col gap-3 sm:flex-row sm:items-end"
-    >
-      <div className="grid flex-1 gap-2">
-        <Label htmlFor="name">Neue Sektion</Label>
-        <Input
-          id="name"
-          name="name"
-          defaultValue={draft?.name}
-          required
-          minLength={2}
-          maxLength={80}
+    <form key={formKey} action={formAction} className="grid gap-4">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem] sm:items-end">
+        <div className="grid gap-2">
+          <Label htmlFor="name">Neue Sektion</Label>
+          <Input
+            id="name"
+            name="name"
+            defaultValue={draft?.name}
+            required
+            minLength={2}
+            maxLength={80}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="accent">Kartenfarbe</Label>
+          <AccentSelect id="accent" name="accent" defaultValue={draft?.accent} />
+        </div>
+      </div>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          name="creditAllowed"
+          className="mt-1"
+          defaultChecked={draft?.creditAllowed ?? false}
         />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="accent">Kartenfarbe</Label>
-        <AccentSelect id="accent" name="accent" defaultValue={draft?.accent} />
-      </div>
-      <Button type="submit" disabled={pending}>
+        <span>
+          <span className="font-medium">Guthaben möglich</span>
+          <span className="mt-0.5 block text-xs text-muted-foreground">
+            Fehlgeschlagene Kartenerstattungen gehen auf das Sektionsguthaben.
+          </span>
+        </span>
+      </label>
+      <Button type="submit" disabled={pending} className="w-fit">
         {pending ? "Anlegen…" : "Sektion anlegen"}
       </Button>
       {state && "error" in state ? (
@@ -92,6 +103,46 @@ export function SectionCreateForm() {
       ) : null}
       {state && "ok" in state ? (
         <p className="w-full text-sm text-primary sm:col-span-2">Sektion angelegt.</p>
+      ) : null}
+    </form>
+  );
+}
+
+export function SectionNameForm({
+  sectionId,
+  name,
+}: {
+  sectionId: string;
+  name: string;
+}) {
+  const bound = updateSectionNameAction.bind(null, sectionId);
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(
+    bound,
+    null,
+  );
+  const draft = state && "error" in state ? state.fields : undefined;
+
+  return (
+    <form action={formAction} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+      <div className="grid flex-1 gap-2">
+        <Label htmlFor={`name-${sectionId}`}>Name</Label>
+        <Input
+          id={`name-${sectionId}`}
+          name="name"
+          defaultValue={draft?.name ?? name}
+          required
+          minLength={2}
+          maxLength={80}
+        />
+      </div>
+      <Button type="submit" size="sm" disabled={pending}>
+        {pending ? "Speichern…" : "Name speichern"}
+      </Button>
+      {state && "error" in state ? (
+        <p className="w-full text-sm text-destructive">{state.error}</p>
+      ) : null}
+      {state && "ok" in state ? (
+        <p className="w-full text-sm text-primary">Gespeichert.</p>
       ) : null}
     </form>
   );
@@ -258,23 +309,6 @@ export function SectionMoveButtons({
   );
 }
 
-export function SectionStripeSetupGuide({ webhookUrl }: { webhookUrl: string }) {
-  return (
-    <div className="mt-8 rounded-2xl bg-card p-6 ring-1 ring-foreground/10">
-      <h2 className="text-lg font-medium">Stripe: ein Konto pro Sektion</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Kartenzahlungen einer Sektion gehen auf ihr eigenes Stripe-Konto. Legen
-        Sie das Konto im Stripe-Dashboard als normales Konto an und tragen Sie
-        Secret Key und Webhook-Geheimnis beim Betreiber unter der Sektion ein.
-      </p>
-      <p className="mt-3 text-sm text-muted-foreground">
-        Webhook im Stripe-Konto dieser Sektion:{" "}
-        <code className="break-all text-xs text-foreground">{webhookUrl}</code>
-      </p>
-    </div>
-  );
-}
-
 export function SectionSettingsGroup({
   title,
   children,
@@ -289,102 +323,5 @@ export function SectionSettingsGroup({
       </h3>
       <div className="mt-3">{children}</div>
     </section>
-  );
-}
-
-export function SectionPaymentsForm({
-  sectionId,
-  paymentEnvKey,
-  bankConfigured,
-  stripeCheckoutReady,
-  stripeWebhookConfigured,
-}: {
-  sectionId: string;
-  paymentEnvKey: string;
-  bankConfigured: boolean;
-  stripeCheckoutReady: boolean;
-  stripeWebhookConfigured: boolean;
-}) {
-  const [state, formAction, pending] = useActionState<
-    SectionPaymentEnvState,
-    FormData
-  >(updateSectionPaymentEnvKeyAction, null);
-  const draft = state && "error" in state ? state.fields : undefined;
-  const envKey = draft?.paymentEnvKey ?? paymentEnvKey;
-  const normalized = envKey.trim().toUpperCase();
-  const prefix = normalized ? `PAYMENT_${normalized}_` : "PAYMENT_<KEY>_";
-  const formKey =
-    state && "ok" in state
-      ? `${sectionId}-ok`
-      : draft
-        ? `${sectionId}-${draft.paymentEnvKey}`
-        : sectionId;
-
-  return (
-    <form
-      key={formKey}
-      action={formAction}
-      className="grid gap-3"
-    >
-      <input type="hidden" name="sectionId" value={sectionId} />
-      <p className="text-xs text-muted-foreground">
-        Jede Sektion hat ihr eigenes Stripe-Konto und ihre eigene IBAN. Der
-        Betreiber pflegt beides. Hier bleibt nur der optionale Env-Key als
-        Fallback für ältere Installationen.
-      </p>
-      <div className="grid gap-2 sm:max-w-xs">
-        <Label htmlFor={`payment-env-key-${sectionId}`}>Env-Key</Label>
-        <Input
-          id={`payment-env-key-${sectionId}`}
-          name="paymentEnvKey"
-          defaultValue={envKey}
-          autoCapitalize="characters"
-          maxLength={40}
-        />
-        <p className="text-xs text-muted-foreground">
-          Erlaubt: A-Z, 0-9 und _. Beispiel <code>TENNIS</code> erzeugt
-          Variablen mit Prefix <code>PAYMENT_TENNIS_</code>.
-        </p>
-      </div>
-      <ul className="grid gap-1 text-xs text-muted-foreground">
-        <li>
-          <code>{prefix}BANK_ACCOUNT_HOLDER</code>{" "}
-          {bankConfigured ? "(gesetzt)" : "(fehlt)"}
-        </li>
-        <li>
-          <code>{prefix}BANK_IBAN</code> {bankConfigured ? "(gesetzt)" : "(fehlt)"}
-        </li>
-        <li>
-          <code>{prefix}STRIPE_SECRET_KEY</code>{" "}
-          {stripeCheckoutReady ? "(gesetzt)" : "(fehlt)"}
-        </li>
-        <li>
-          <code>{prefix}STRIPE_WEBHOOK_SECRET</code>{" "}
-          {stripeWebhookConfigured ? "(gesetzt)" : "(fehlt)"}
-        </li>
-      </ul>
-      <p
-        className={
-          bankConfigured && stripeCheckoutReady && stripeWebhookConfigured
-            ? "text-xs text-emerald-700"
-            : "text-xs text-amber-700"
-        }
-      >
-        {bankConfigured && stripeCheckoutReady && stripeWebhookConfigured
-          ? "Zahlungsdaten sind hinterlegt."
-          : "Zahlungsdaten fehlen noch in den Vereinseinstellungen des Betreibers."}
-      </p>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="sm" disabled={pending}>
-          {pending ? "Speichern…" : "Env-Key speichern"}
-        </Button>
-        {state && "error" in state ? (
-          <p className="text-sm text-destructive">{state.error}</p>
-        ) : null}
-        {state && "ok" in state ? (
-          <p className="text-sm text-primary">Gespeichert.</p>
-        ) : null}
-      </div>
-    </form>
   );
 }

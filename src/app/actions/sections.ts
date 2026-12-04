@@ -6,21 +6,13 @@ import { COURSE_ACCENTS, resolveAccent } from "@/lib/accents";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { requireCurrentClubId } from "@/lib/tenant";
+import { formChecked } from "@/lib/form-draft";
 import { sectionListOrderBy } from "@/lib/section-order";
-import {
-  isValidPaymentEnvKey,
-  normalizePaymentEnvKey,
-} from "@/lib/section-payments";
 
 export type ActionState =
-  | { error: string; fields?: { name: string; accent?: string } }
-  | { ok: true }
-  | null;
-
-export type SectionPaymentEnvState =
   | {
       error: string;
-      fields?: { paymentEnvKey: string };
+      fields?: { name: string; accent?: string; creditAllowed?: boolean };
     }
   | { ok: true }
   | null;
@@ -50,9 +42,10 @@ export async function createSectionAction(
 ): Promise<ActionState> {
   const nameRaw = String(formData.get("name") ?? "");
   const accent = resolveAccent(String(formData.get("accent") ?? "red"));
+  const creditAllowed = formChecked(formData, "creditAllowed");
   const sectionError = (error: string): ActionState => ({
     error,
-    fields: { name: nameRaw, accent },
+    fields: { name: nameRaw, accent, creditAllowed },
   });
 
   const admin = await requireAdmin();
@@ -77,11 +70,53 @@ export async function createSectionAction(
       name: parsed.data,
       sortOrder: (maxOrder._max.sortOrder ?? -1) + 1,
       accent,
+      creditAllowed,
     },
   });
   revalidateSectionPaths();
   return { ok: true };
 }
+
+export async function updateSectionNameAction(
+  sectionId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const nameRaw = String(formData.get("name") ?? "");
+  const sectionError = (error: string): ActionState => ({
+    error,
+    fields: { name: nameRaw },
+  });
+
+  const admin = await requireAdmin();
+  if (!admin) return sectionError("Nur Haupt-Administratoren.");
+
+  const parsed = sectionNameSchema.safeParse(nameRaw);
+  if (!parsed.success) {
+    return sectionError(parsed.error.issues[0]?.message ?? "Ungültiger Name.");
+  }
+
+  const section = await prisma.section.findUnique({
+    where: { id: sectionId },
+    select: { id: true, name: true },
+  });
+  if (!section) return sectionError("Sektion nicht gefunden.");
+
+  if (section.name !== parsed.data) {
+    const existing = await prisma.section.findFirst({
+      where: { name: parsed.data },
+    });
+    if (existing) return sectionError("Diese Sektion existiert bereits.");
+  }
+
+  await prisma.section.update({
+    where: { id: sectionId },
+    data: { name: parsed.data },
+  });
+  revalidateSectionPaths();
+  return { ok: true };
+}
+
 export async function updateSectionAccentAction(
   sectionId: string,
   accentRaw: string,
@@ -237,56 +272,6 @@ export async function updateSectionCreditAllowedAction(
     where: { id: sectionId },
     data: { creditAllowed },
   });
-  revalidateSectionPaths();
-  return { ok: true };
-}
-
-export async function updateSectionPaymentEnvKeyAction(
-  _prev: SectionPaymentEnvState,
-  formData: FormData,
-): Promise<SectionPaymentEnvState> {
-  const admin = await requireAdmin();
-  if (!admin) return { error: "Nur Haupt-Administratoren." };
-
-  const sectionId = String(formData.get("sectionId") ?? "").trim();
-  if (!sectionId) return { error: "Sektion nicht gefunden." };
-
-  const raw = String(formData.get("paymentEnvKey") ?? "");
-  const paymentEnvKey = raw.trim() ? normalizePaymentEnvKey(raw) : "";
-  const fields = { paymentEnvKey };
-
-  if (paymentEnvKey && !isValidPaymentEnvKey(paymentEnvKey)) {
-    return {
-      error:
-        "Env-Key muss mit einem Buchstaben beginnen und darf nur A-Z, 0-9 und _ enthalten (max. 40 Zeichen).",
-      fields,
-    };
-  }
-
-  const existing = await prisma.section.findUnique({ where: { id: sectionId } });
-  if (!existing) return { error: "Sektion nicht gefunden." };
-
-  if (paymentEnvKey) {
-    const duplicate = await prisma.section.findFirst({
-      where: {
-        paymentEnvKey,
-        NOT: { id: sectionId },
-      },
-      select: { name: true },
-    });
-    if (duplicate) {
-      return {
-        error: `Dieser Env-Key wird bereits von „${duplicate.name}“ verwendet.`,
-        fields,
-      };
-    }
-  }
-
-  await prisma.section.update({
-    where: { id: sectionId },
-    data: { paymentEnvKey: paymentEnvKey || null },
-  });
-
   revalidateSectionPaths();
   return { ok: true };
 }
