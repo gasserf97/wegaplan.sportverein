@@ -14,8 +14,8 @@ export {
   DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES,
   DEFAULT_PAYMENT_CONFIRMATION_TITLE,
   isHexColor,
-  paymentConfirmationAppliesTo,
   paymentConfirmationCopyFor,
+  paymentConfirmationScopeApplies,
 } from "@/lib/club-brand-shared";
 
 type BrandSettings = {
@@ -34,9 +34,15 @@ type BrandSettings = {
   paymentConfirmationTitle: string;
   paymentConfirmationTaxNotice: string;
   paymentConfirmationLegalNotes: string;
-  paymentConfirmationAppliesToAll: boolean;
-  paymentConfirmationCourseIds: string[];
-  paymentConfirmationPlanIds: string[];
+  paymentConfirmationTitleAppliesToAll: boolean;
+  paymentConfirmationTitleCourseIds: string[];
+  paymentConfirmationTitlePlanIds: string[];
+  paymentConfirmationTaxNoticeAppliesToAll: boolean;
+  paymentConfirmationTaxNoticeCourseIds: string[];
+  paymentConfirmationTaxNoticePlanIds: string[];
+  paymentConfirmationLegalNotesAppliesToAll: boolean;
+  paymentConfirmationLegalNotesCourseIds: string[];
+  paymentConfirmationLegalNotesPlanIds: string[];
   colorPrimary: string;
   colorCardStart: string;
   colorCardMid: string;
@@ -80,14 +86,22 @@ export function resolveClubBrand(
     paymentConfirmationLegalNotes: stored(
       settings?.paymentConfirmationLegalNotes,
     ),
-    paymentConfirmationAppliesToAll:
-      settings?.paymentConfirmationAppliesToAll ?? true,
-    paymentConfirmationCourseIds: [
-      ...(settings?.paymentConfirmationCourseIds ?? []),
-    ],
-    paymentConfirmationPlanIds: [
-      ...(settings?.paymentConfirmationPlanIds ?? []),
-    ],
+    paymentConfirmationTitleScope: {
+      appliesToAll: settings?.paymentConfirmationTitleAppliesToAll ?? true,
+      courseIds: [...(settings?.paymentConfirmationTitleCourseIds ?? [])],
+      planIds: [...(settings?.paymentConfirmationTitlePlanIds ?? [])],
+    },
+    paymentConfirmationTaxNoticeScope: {
+      appliesToAll: settings?.paymentConfirmationTaxNoticeAppliesToAll ?? true,
+      courseIds: [...(settings?.paymentConfirmationTaxNoticeCourseIds ?? [])],
+      planIds: [...(settings?.paymentConfirmationTaxNoticePlanIds ?? [])],
+    },
+    paymentConfirmationLegalNotesScope: {
+      appliesToAll:
+        settings?.paymentConfirmationLegalNotesAppliesToAll ?? true,
+      courseIds: [...(settings?.paymentConfirmationLegalNotesCourseIds ?? [])],
+      planIds: [...(settings?.paymentConfirmationLegalNotesPlanIds ?? [])],
+    },
     colorPrimary: isHexColorValue(settings?.colorPrimary, ASC_LAJEN.red),
     colorCardStart: isHexColorValue(settings?.colorCardStart, ASC_LAJEN.red),
     colorCardMid: isHexColorValue(settings?.colorCardMid, ASC_LAJEN.navy),

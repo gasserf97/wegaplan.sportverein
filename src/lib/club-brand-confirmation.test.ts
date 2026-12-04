@@ -1,11 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES,
+  DEFAULT_PAYMENT_CONFIRMATION_SCOPE,
   DEFAULT_PAYMENT_CONFIRMATION_TITLE,
-  paymentConfirmationAppliesTo,
   paymentConfirmationCopyFor,
+  paymentConfirmationScopeApplies,
   type ClubBrand,
+  type PaymentConfirmationScope,
 } from "@/lib/club-brand-shared";
+
+function scope(
+  partial: Partial<PaymentConfirmationScope> = {},
+): PaymentConfirmationScope {
+  return { ...DEFAULT_PAYMENT_CONFIRMATION_SCOPE, ...partial };
+}
 
 function brand(partial: Partial<ClubBrand> = {}): ClubBrand {
   return {
@@ -24,9 +33,9 @@ function brand(partial: Partial<ClubBrand> = {}): ClubBrand {
     paymentConfirmationTitle: "Quittung Verein",
     paymentConfirmationTaxNotice: "Steuerhinweis A",
     paymentConfirmationLegalNotes: "Fußnote 1\nFußnote 2",
-    paymentConfirmationAppliesToAll: true,
-    paymentConfirmationCourseIds: [],
-    paymentConfirmationPlanIds: [],
+    paymentConfirmationTitleScope: scope(),
+    paymentConfirmationTaxNoticeScope: scope(),
+    paymentConfirmationLegalNotesScope: scope(),
     colorPrimary: "#e40000",
     colorCardStart: "#e40000",
     colorCardMid: "#003366",
@@ -38,41 +47,91 @@ function brand(partial: Partial<ClubBrand> = {}): ClubBrand {
 }
 
 test("Standard gilt für alle Kurse und Abos", () => {
-  const value = brand();
-  assert.equal(paymentConfirmationAppliesTo(value, { courseId: "c1" }), true);
-  assert.equal(paymentConfirmationAppliesTo(value, { planId: "p1" }), true);
+  assert.equal(
+    paymentConfirmationScopeApplies(scope(), { courseId: "c1" }),
+    true,
+  );
+  assert.equal(
+    paymentConfirmationScopeApplies(scope(), { planId: "p1" }),
+    true,
+  );
 });
 
 test("Auswahl gilt nur für markierte Kurse und Abos", () => {
-  const value = brand({
-    paymentConfirmationAppliesToAll: false,
-    paymentConfirmationCourseIds: ["c1"],
-    paymentConfirmationPlanIds: ["p2"],
+  const selected = scope({
+    appliesToAll: false,
+    courseIds: ["c1"],
+    planIds: ["p2"],
   });
-  assert.equal(paymentConfirmationAppliesTo(value, { courseId: "c1" }), true);
-  assert.equal(paymentConfirmationAppliesTo(value, { courseId: "c9" }), false);
-  assert.equal(paymentConfirmationAppliesTo(value, { planId: "p2" }), true);
-  assert.equal(paymentConfirmationAppliesTo(value, { planId: "p9" }), false);
+  assert.equal(
+    paymentConfirmationScopeApplies(selected, { courseId: "c1" }),
+    true,
+  );
+  assert.equal(
+    paymentConfirmationScopeApplies(selected, { courseId: "c9" }),
+    false,
+  );
+  assert.equal(
+    paymentConfirmationScopeApplies(selected, { planId: "p2" }),
+    true,
+  );
+  assert.equal(
+    paymentConfirmationScopeApplies(selected, { planId: "p9" }),
+    false,
+  );
 });
 
-test("außerhalb der Auswahl entfallen Steuerhinweis und Fußnoten", () => {
+test("Steuerhinweis kann allein ausgegrenzt werden", () => {
   const value = brand({
-    paymentConfirmationAppliesToAll: false,
-    paymentConfirmationPlanIds: ["p1"],
+    paymentConfirmationTaxNoticeScope: scope({
+      appliesToAll: false,
+      planIds: ["p1"],
+    }),
   });
-  const copy = paymentConfirmationCopyFor(value, { planId: "other" });
+  const excluded = paymentConfirmationCopyFor(value, { planId: "other" });
+  assert.equal(excluded.title, "Quittung Verein");
+  assert.equal(excluded.taxNotice, "");
+  assert.deepEqual(excluded.legalNotes, ["Fußnote 1", "Fußnote 2"]);
+
+  const included = paymentConfirmationCopyFor(value, { planId: "p1" });
+  assert.equal(included.taxNotice, "Steuerhinweis A");
+});
+
+test("Fußnoten können allein ausgegrenzt werden", () => {
+  const value = brand({
+    paymentConfirmationLegalNotesScope: scope({
+      appliesToAll: false,
+      courseIds: ["c1"],
+    }),
+  });
+  const excluded = paymentConfirmationCopyFor(value, { courseId: "other" });
+  assert.equal(excluded.title, "Quittung Verein");
+  assert.equal(excluded.taxNotice, "Steuerhinweis A");
+  assert.deepEqual(excluded.legalNotes, []);
+
+  const included = paymentConfirmationCopyFor(value, { courseId: "c1" });
+  assert.deepEqual(included.legalNotes, ["Fußnote 1", "Fußnote 2"]);
+});
+
+test("außerhalb aller Auswahl bleibt Standardüberschrift ohne Texte", () => {
+  const none = scope({ appliesToAll: false });
+  const value = brand({
+    paymentConfirmationTitleScope: none,
+    paymentConfirmationTaxNoticeScope: none,
+    paymentConfirmationLegalNotesScope: none,
+  });
+  const copy = paymentConfirmationCopyFor(value, { planId: "p1" });
   assert.equal(copy.title, DEFAULT_PAYMENT_CONFIRMATION_TITLE);
   assert.equal(copy.taxNotice, "");
   assert.deepEqual(copy.legalNotes, []);
 });
 
-test("innerhalb der Auswahl bleiben die Vereinestexte", () => {
+test("leere Fußnoten nutzen weiterhin den Standard, wenn geltung da ist", () => {
   const value = brand({
-    paymentConfirmationAppliesToAll: false,
-    paymentConfirmationPlanIds: ["p1"],
+    paymentConfirmationLegalNotes: "",
   });
   const copy = paymentConfirmationCopyFor(value, { planId: "p1" });
-  assert.equal(copy.title, "Quittung Verein");
-  assert.equal(copy.taxNotice, "Steuerhinweis A");
-  assert.deepEqual(copy.legalNotes, ["Fußnote 1", "Fußnote 2"]);
+  assert.deepEqual(copy.legalNotes, [
+    ...DEFAULT_PAYMENT_CONFIRMATION_LEGAL_NOTES,
+  ]);
 });
