@@ -254,6 +254,27 @@ export default async function PlanEnrollmentsAdminPage({
         </p>
       ) : null}
 
+      <div className="mt-6 flex flex-wrap gap-2">
+        {current.length > 0 ? (
+          <a
+            href={`/api/admin/abos/${plan.id}/export`}
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground"
+          >
+            {showDocuments
+              ? "Exportieren (Excel + Dateien)"
+              : "Excel exportieren"}
+          </a>
+        ) : null}
+        {current.length > 0 && showDocuments ? (
+          <a
+            href={`/api/admin/abos/${plan.id}/dokumente.zip`}
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+          >
+            Nur Dokumente (ZIP)
+          </a>
+        ) : null}
+      </div>
+
       {current.length === 0 ? (
         <p className="mt-8 rounded-2xl bg-card p-8 text-muted-foreground ring-1 ring-foreground/10">
           {t("admin.planEnrollmentsEmpty")}
