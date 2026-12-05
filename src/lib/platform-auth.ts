@@ -25,21 +25,52 @@ function cookieOptions() {
   };
 }
 
+function isMissingPlatformAdminTable(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: string }).code === "P2021"
+  );
+}
+
 export async function ensurePlatformAdmin() {
-  const existing = await prisma.platformAdmin.count();
-  if (existing > 0) return;
+  try {
+    const existing = await prisma.platformAdmin.count();
+    if (existing > 0) return;
+  } catch (error) {
+    if (isMissingPlatformAdminTable(error)) {
+      console.error(
+        "PlatformAdmin-Tabelle fehlt. Bitte prisma migrate deploy auf der Produktions-DB ausführen.",
+      );
+      return;
+    }
+    throw error;
+  }
   const username = process.env.PLATFORM_ADMIN_USERNAME?.trim().toLowerCase();
   const password = process.env.PLATFORM_ADMIN_PASSWORD ?? "";
-  const email = process.env.PLATFORM_ADMIN_EMAIL?.trim().toLowerCase() || `${username ?? "admin"}@platform.local`;
+  const email =
+    process.env.PLATFORM_ADMIN_EMAIL?.trim().toLowerCase() ||
+    `${username ?? "admin"}@platform.local`;
   if (!username || password.length < 8) return;
-  await prisma.platformAdmin.create({
-    data: {
-      username,
-      name: "Betreiber",
-      email,
-      passwordHash: await hash(password, 10),
-    },
-  });
+  try {
+    await prisma.platformAdmin.create({
+      data: {
+        username,
+        name: "Betreiber",
+        email,
+        passwordHash: await hash(password, 10),
+      },
+    });
+  } catch (error) {
+    if (isMissingPlatformAdminTable(error)) {
+      console.error(
+        "PlatformAdmin-Tabelle fehlt. Bitte prisma migrate deploy auf der Produktions-DB ausführen.",
+      );
+      return;
+    }
+    throw error;
+  }
 }
 
 export async function setPlatformSession(admin: PlatformAdminSession) {
@@ -69,13 +100,20 @@ export const getPlatformAdmin = cache(async (): Promise<PlatformAdminSession | n
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, getSessionSecret());
-    if (payload.kind !== "platform" || typeof payload.sub !== "string") return null;
+    if (payload.kind !== "platform" || typeof payload.sub !== "string") {
+      return null;
+    }
     const admin = await prisma.platformAdmin.findUnique({
       where: { id: payload.sub },
       select: { id: true, username: true, name: true, email: true },
     });
     return admin;
-  } catch {
+  } catch (error) {
+    if (isMissingPlatformAdminTable(error)) {
+      console.error(
+        "PlatformAdmin-Tabelle fehlt. Bitte prisma migrate deploy auf der Produktions-DB ausführen.",
+      );
+    }
     return null;
   }
 });
