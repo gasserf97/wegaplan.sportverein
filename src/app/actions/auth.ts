@@ -367,6 +367,33 @@ export async function loginAction(
   _prev: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  try {
+    return await loginActionBody(_prev, formData);
+  } catch (error) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "digest" in error &&
+      typeof (error as { digest?: unknown }).digest === "string" &&
+      String((error as { digest: string }).digest).startsWith("NEXT_REDIRECT")
+    ) {
+      throw error;
+    }
+    console.error("loginAction", error);
+    const { isShowcaseMode } = await import("@/lib/showcase");
+    if (isShowcaseMode()) {
+      const message =
+        error instanceof Error ? error.message.slice(0, 180) : "Anmeldung fehlgeschlagen.";
+      return { error: message };
+    }
+    throw error;
+  }
+}
+
+async function loginActionBody(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
   const { t } = await getServerI18n();
   const parsed = loginSchema.safeParse({
     login: formData.get("login") ?? formData.get("email") ?? formData.get("username"),

@@ -1,7 +1,9 @@
+import { compare } from "bcryptjs";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { createSessionToken } from "@/lib/session-token";
 import { isShowcaseMode, demoClubSlug } from "@/lib/showcase";
-import { resolveRequestHost } from "@/lib/tenant";
+import { resolveRequestHost, runWithClub } from "@/lib/tenant";
 
 export const dynamic = "force-dynamic";
 
@@ -15,14 +17,58 @@ export async function GET() {
   let userCount = -1;
   let adminExists = false;
   let dbError: string | null = null;
+  let loginProbe: Record<string, unknown> = {};
+
   try {
     userCount = await prisma.user.count();
-    adminExists = Boolean(
-      await prisma.user.findFirst({
-        where: { username: "admin" },
-        select: { id: true },
-      }),
-    );
+    const admin = await prisma.user.findFirst({
+      where: { username: "admin" },
+      select: {
+        id: true,
+        clubId: true,
+        passwordHash: true,
+        canLogin: true,
+        emailVerifiedAt: true,
+        role: true,
+        username: true,
+        name: true,
+        email: true,
+      },
+    });
+    adminExists = Boolean(admin);
+
+    if (admin) {
+      try {
+        const passwordOk = await compare("Admin1234", admin.passwordHash);
+        loginProbe = { ...loginProbe, passwordOk, canLogin: admin.canLogin };
+        if (passwordOk) {
+          await runWithClub(admin.clubId, async () => {
+            const token = await createSessionToken({
+              id: admin.id,
+              username: admin.username,
+              name: admin.name,
+              email: admin.email,
+              role: admin.role,
+            });
+            loginProbe = {
+              ...loginProbe,
+              sessionTokenChars: token.length,
+              clubIdPrefix: admin.clubId.slice(0, 8),
+            };
+          });
+        }
+      } catch (error) {
+        loginProbe = {
+          ...loginProbe,
+          loginError:
+            error instanceof Error
+              ? `${error.name}:${error.message.slice(0, 200)}`
+              : "unknown",
+        };
+      }
+    } else {
+      loginProbe = { adminMissing: true };
+    }
   } catch (error) {
     dbError =
       error instanceof Error
@@ -30,8 +76,13 @@ export async function GET() {
         : "unknown";
   }
 
+  const [courseCount, planCount] = await Promise.all([
+    prisma.course.count().catch(() => -1),
+    prisma.subscriptionPlan.count().catch(() => -1),
+  ]);
+
   return NextResponse.json({
-    ok: !dbError,
+    ok: !dbError && !("loginError" in loginProbe),
     showcase: true,
     demoClubSlug: demoClubSlug(),
     hostKind: host.kind,
@@ -41,6 +92,9 @@ export async function GET() {
     renderHost: process.env.RENDER_EXTERNAL_HOSTNAME ?? "",
     userCount,
     adminExists,
+    courseCount,
+    planCount,
+    loginProbe,
     dbError,
   });
 }
