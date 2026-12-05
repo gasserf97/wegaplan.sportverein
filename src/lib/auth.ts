@@ -182,24 +182,39 @@ export const getImpersonationContext = cache(
     if (!claims) return null;
 
     if (claims.platformImpersonatorId) {
-      const [admin, target] = await Promise.all([
-        prisma.platformAdmin.findUnique({
-          where: { id: claims.platformImpersonatorId },
-          select: { id: true, name: true },
-        }),
-        prisma.user.findUnique({
-          where: { id: claims.userId },
-          select: { id: true, name: true },
-        }),
-      ]);
-      if (!admin || !target) return null;
-      return {
-        mode: "platform" as const,
-        adminId: admin.id,
-        adminName: admin.name,
-        targetId: target.id,
-        targetName: target.name,
-      };
+      try {
+        const [admin, target] = await Promise.all([
+          prisma.platformAdmin.findUnique({
+            where: { id: claims.platformImpersonatorId },
+            select: { id: true, name: true },
+          }),
+          prisma.user.findUnique({
+            where: { id: claims.userId },
+            select: { id: true, name: true },
+          }),
+        ]);
+        if (!admin || !target) return null;
+        return {
+          mode: "platform" as const,
+          adminId: admin.id,
+          adminName: admin.name,
+          targetId: target.id,
+          targetName: target.name,
+        };
+      } catch (error) {
+        if (
+          typeof error === "object" &&
+          error !== null &&
+          "code" in error &&
+          (error as { code?: string }).code === "P2021"
+        ) {
+          console.error(
+            "PlatformAdmin-Tabelle fehlt. Bitte prisma migrate deploy auf der Produktions-DB ausführen.",
+          );
+          return null;
+        }
+        throw error;
+      }
     }
 
     if (!claims.impersonatorId) return null;
