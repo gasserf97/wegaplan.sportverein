@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   platformLoginAction,
   platformLogoutAction,
@@ -11,6 +12,8 @@ import { prisma } from "@/lib/prisma";
 import { clubPublicUrlLabel, requestHostHeader, supportsClubSubdomains } from "@/lib/tenant";
 import { PlatformDeleteClubButton } from "@/components/platform-delete-club-button";
 import { PlatformForm } from "@/components/platform-form";
+import { publicDatabaseErrorCode } from "@/lib/database-error";
+import { isShowcaseMode } from "@/lib/showcase";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +22,12 @@ export default async function ClubsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await ensurePlatformAdmin();
+  try {
+    await ensurePlatformAdmin();
+  } catch (error) {
+    console.error("Vereine: Datenbank nicht bereit", error);
+    return <DatabaseUnavailable code={publicDatabaseErrorCode(error)} />;
+  }
   const admin = await getPlatformAdmin();
   const host = await requestHostHeader().catch(() => "");
   const params = await searchParams;
@@ -38,6 +46,15 @@ export default async function ClubsPage({
             Nur für den Super-Admin. Der erste Zugang kommt aus
             PLATFORM_ADMIN_USERNAME und PLATFORM_ADMIN_PASSWORD.
           </p>
+          {isShowcaseMode() ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Interessenten sehen die Vereins-Demo unter{" "}
+              <Link href="/" className="text-primary underline-offset-4 hover:underline">
+                der Startseite
+              </Link>
+              , nicht hier.
+            </p>
+          ) : null}
         </div>
         <PlatformForm
           action={platformLoginAction}
@@ -233,6 +250,20 @@ export default async function ClubsPage({
           />
         </div>
       </section>
+    </main>
+  );
+}
+
+function DatabaseUnavailable({ code }: { code: string }) {
+  return (
+    <main className="mx-auto grid min-h-full w-full max-w-md gap-4 px-4 py-16">
+      <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
+        Betreiber
+      </p>
+      <h1 className="text-4xl">Vereine</h1>
+      <p className="text-sm text-muted-foreground">
+        Die Datenbank dieses Servers ist nicht bereit ({code}).
+      </p>
     </main>
   );
 }

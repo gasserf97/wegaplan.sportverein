@@ -436,9 +436,10 @@ export async function loginAction(
   redirect(await resolvePostAuthPath(user.id, formData.get("next")));
 }
 
-/** Ein Klick auf einen Beispielzugang. Nur mit SHOWCASE_MODE=1 (lokal). */
+/** Ein Klick auf einen Beispielzugang. Nur im Showcase-/Demo-Betrieb. */
 export async function demoLoginAction(formData: FormData): Promise<void> {
-  if (process.env.SHOWCASE_MODE?.trim() !== "1") {
+  const { isShowcaseMode } = await import("@/lib/showcase");
+  if (!isShowcaseMode()) {
     redirect("/anmelden");
   }
   const account = findDemoAccount(String(formData.get("username") ?? ""));
