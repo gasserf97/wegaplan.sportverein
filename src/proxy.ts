@@ -15,12 +15,26 @@ import {
   publicUrlFromRequest,
   slugFromHost,
 } from "@/lib/host";
+import { demoClubSlug, isShowcaseMode } from "@/lib/showcase";
+
+/** Gleicher Name wie PLATFORM_COOKIE – hier ohne Prisma/bcrypt importieren. */
+const PLATFORM_SESSION_COOKIE = "platform_session";
 
 function clubSlugFromQuery(request: NextRequest) {
   const raw = request.nextUrl.searchParams.get("club")?.trim().toLowerCase() ?? "";
   if (!raw || raw.includes(".") || raw.includes("/")) return "";
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(raw)) return "";
   return raw;
+}
+
+function previewCookieOptions(maxAge: number) {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    path: "/",
+    secure: sessionCookieSecure(),
+    maxAge,
+  };
 }
 
 /** Forward pathname so the root layout can enforce the Stammdaten gate. */
@@ -34,10 +48,8 @@ export async function proxy(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
   const onPlatform = isPlatformHost(host);
-  const queryClub =
-    path.startsWith("/bestaetigen") || path.startsWith("/passwort-zuruecksetzen")
-      ? clubSlugFromQuery(request)
-      : "";
+  const showcase = isShowcaseMode();
+  const queryClub = clubSlugFromQuery(request);
   const cookiePreview =
     request.cookies.get(CLUB_PREVIEW_COOKIE)?.value?.trim().toLowerCase() ?? "";
   const preview =
@@ -50,17 +62,24 @@ export async function proxy(request: NextRequest) {
   }
 
   if (request.method === "GET" && onPlatform && path.startsWith("/vereine")) {
+    const wantOperator =
+      request.nextUrl.searchParams.get("betreiber") === "1" ||
+      Boolean(request.cookies.get(PLATFORM_SESSION_COOKIE)?.value);
+    // Showcase-Kundenlink /vereine → Demo-Verein, Betreiber bleibt über ?betreiber=1.
+    if (showcase && !wantOperator) {
+      const response = NextResponse.redirect(publicUrlFromRequest(request, "/"));
+      response.cookies.set(
+        CLUB_PREVIEW_COOKIE,
+        demoClubSlug(),
+        previewCookieOptions(60 * 60 * 12),
+      );
+      return withSessionRenewal(request, response);
+    }
     const response = NextResponse.next({
       request: { headers: requestHeaders },
     });
     // Plattform-UI: Vorschau-Cookie löschen, damit /vereine wieder Betreiber ist.
-    response.cookies.set(CLUB_PREVIEW_COOKIE, "", {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: sessionCookieSecure(),
-      maxAge: 0,
-    });
+    response.cookies.set(CLUB_PREVIEW_COOKIE, "", previewCookieOptions(0));
     return withSessionRenewal(request, response);
   }
 
@@ -71,6 +90,18 @@ export async function proxy(request: NextRequest) {
     !path.startsWith("/vereine") &&
     !path.startsWith("/api")
   ) {
+    if (showcase) {
+      requestHeaders.set(CLUB_PREVIEW_HEADER, demoClubSlug());
+      const response = NextResponse.next({
+        request: { headers: requestHeaders },
+      });
+      response.cookies.set(
+        CLUB_PREVIEW_COOKIE,
+        demoClubSlug(),
+        previewCookieOptions(60 * 60 * 12),
+      );
+      return withSessionRenewal(request, response);
+    }
     return NextResponse.redirect(publicUrlFromRequest(request, "/vereine"));
   }
   if (request.method === "GET" && slugFromHost(host) && path.startsWith("/vereine")) {
@@ -80,13 +111,11 @@ export async function proxy(request: NextRequest) {
     request: { headers: requestHeaders },
   });
   if (queryClub) {
-    response.cookies.set(CLUB_PREVIEW_COOKIE, queryClub, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: sessionCookieSecure(),
-      maxAge: 60 * 60 * 12,
-    });
+    response.cookies.set(
+      CLUB_PREVIEW_COOKIE,
+      queryClub,
+      previewCookieOptions(60 * 60 * 12),
+    );
   }
   return withSessionRenewal(request, response);
 }

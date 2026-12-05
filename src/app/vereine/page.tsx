@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   platformLoginAction,
   platformLogoutAction,
@@ -12,6 +13,7 @@ import { clubPublicUrlLabel, requestHostHeader, supportsClubSubdomains } from "@
 import { PlatformDeleteClubButton } from "@/components/platform-delete-club-button";
 import { PlatformForm } from "@/components/platform-form";
 import { publicDatabaseErrorCode } from "@/lib/database-error";
+import { isShowcaseMode } from "@/lib/showcase";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +46,15 @@ export default async function ClubsPage({
             Nur für den Super-Admin. Der erste Zugang kommt aus
             PLATFORM_ADMIN_USERNAME und PLATFORM_ADMIN_PASSWORD.
           </p>
+          {isShowcaseMode() ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Interessenten sehen die Vereins-Demo unter{" "}
+              <Link href="/" className="text-primary underline-offset-4 hover:underline">
+                der Startseite
+              </Link>
+              , nicht hier.
+            </p>
+          ) : null}
         </div>
         <PlatformForm
           action={platformLoginAction}

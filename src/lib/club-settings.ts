@@ -213,7 +213,7 @@ export async function stripeFeeSetting(): Promise<{
 export async function clubShowcaseMode(): Promise<boolean | null> {
   const club = await getCurrentClubRecord();
   if (!club) return null;
-  return false;
+  return club.settings?.showcaseMode ?? null;
 }
 
 export async function clubImpressumUrl() {

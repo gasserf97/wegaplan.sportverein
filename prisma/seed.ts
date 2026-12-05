@@ -13,7 +13,15 @@ const SEED_EXAMPLES_MARKER = "examples-initialized";
 async function main() {
   const club = await prisma.club.upsert({
     where: { slug: "lajen" },
-    update: {},
+    update: {
+      name: "Demo-Verein",
+      settings: {
+        upsert: {
+          create: { showcaseMode: true },
+          update: { showcaseMode: true },
+        },
+      },
+    },
     create: {
       id: "club_lajen",
       name: "Demo-Verein",
@@ -21,7 +29,7 @@ async function main() {
       hosts: {
         create: { id: "host_app_asclajen", host: "localhost" },
       },
-      settings: { create: {} },
+      settings: { create: { showcaseMode: true } },
     },
   });
   const clubId = club.id;
