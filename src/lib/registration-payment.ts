@@ -20,7 +20,9 @@ export function registrationPaymentLabel(
   const external = Math.max(0, booked - credit);
 
   let channel: string | null = null;
-  if (item.paymentMethod === "BANK_TRANSFER") {
+  if (item.paymentMethod === "FREE_ASSIGN") {
+    channel = t("accounting.channelFreeAssign");
+  } else if (item.paymentMethod === "BANK_TRANSFER") {
     channel =
       item.settled || item.bankTransferApprovedAt
         ? t("admin.paymentTransferConfirmed")

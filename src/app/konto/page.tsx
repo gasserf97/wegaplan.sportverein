@@ -804,7 +804,7 @@ type AccountEnrollmentItem = {
   creditAppliedCents: number;
   waitlistOfferToken: string | null;
   offerExpiresAt: Date | null;
-  paymentMethod: "STRIPE" | "BANK_TRANSFER" | null;
+  paymentMethod: "STRIPE" | "BANK_TRANSFER" | "FREE_ASSIGN" | null;
   stripeSessionId: string | null;
   confirmationEmailSentAt: Date | null;
   documents: Array<{ id: string; kind: import("@/generated/prisma/client").EnrollmentDocumentKind }>;

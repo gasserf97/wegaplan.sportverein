@@ -18,7 +18,7 @@ export function CancelEnrollmentButton({
   enrollmentId: string;
   courseTitle: string;
   refundCents?: number;
-  paymentMethod?: "STRIPE" | "BANK_TRANSFER" | null;
+  paymentMethod?: "STRIPE" | "BANK_TRANSFER" | "FREE_ASSIGN" | null;
   paidByCard?: boolean;
   waitlisted?: boolean;
   canCancel?: boolean;

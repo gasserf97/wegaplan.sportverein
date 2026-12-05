@@ -1215,6 +1215,7 @@ export const it = {
     channelCredit: "Credito",
     channelMixed: "{channel} + credito",
     channelFree: "Gratuito",
+    channelFreeAssign: "Assegnazione gratuita",
     channelFamilyBundle: "Abbonamento famiglia",
     personFor: "{payer} per {member}",
     tableDate: "Data",

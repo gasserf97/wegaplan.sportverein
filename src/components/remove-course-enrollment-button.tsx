@@ -15,7 +15,7 @@ export function RemoveCourseEnrollmentButton({
   enrollmentId: string;
   memberName: string;
   refundCents?: number;
-  paymentMethod?: "STRIPE" | "BANK_TRANSFER" | null;
+  paymentMethod?: "STRIPE" | "BANK_TRANSFER" | "FREE_ASSIGN" | null;
   paidByCard?: boolean;
 }) {
   const [pending, start] = useTransition();

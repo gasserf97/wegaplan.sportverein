@@ -139,7 +139,8 @@ export async function adminBulkFreeGrantAction(
           paidAt: new Date(),
           paidCents: 0,
           creditAppliedCents: 0,
-          paymentMethod: null,
+          paymentMethod: "FREE_ASSIGN",
+          purchasedById: admin.id,
           paymentReference: null,
           bankTransferGroupId: null,
           bankTransferApprovedAt: null,
@@ -182,6 +183,8 @@ export async function adminBulkFreeGrantAction(
       await activateSubscription(result.subscription.id, {
         paidCents: 0,
         skipPaymentRecord: true,
+        paymentMethod: "FREE_ASSIGN",
+        purchasedById: admin.id,
       });
       added += 1;
     }
