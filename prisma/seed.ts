@@ -9,6 +9,169 @@ function daysFromNow(offsetDays: number, hourUtc = 17) {
 }
 
 const SEED_EXAMPLES_MARKER = "examples-initialized";
+const FREIZEIT_PLACEHOLDER_ID = "cmfreizeitaktivrest01";
+
+function isShowcaseSeed() {
+  if (process.env.SHOWCASE_MODE?.trim() === "1") return true;
+  const host = (process.env.RENDER_EXTERNAL_HOSTNAME ?? "").trim().toLowerCase();
+  return host === "asclajen-6y0m.onrender.com";
+}
+
+/** Demo-Logins (admin/max/…), auch wenn der volle Beispiel-Seed schon abgehakt ist. */
+async function ensureDemoLoginUsers(clubId: string) {
+  const adminHash = await hash("Admin1234", 10);
+  const userHash = await hash("User1234", 10);
+  const tennisHash = await hash("Tennis1234", 10);
+  const footballHash = await hash("Fussball1", 10);
+  const annaHash = await hash("Anna1234", 10);
+
+  await prisma.user.upsert({
+    where: { clubId_username: { clubId, username: "admin" } },
+    update: {
+      passwordHash: adminHash,
+      role: "ADMIN",
+      name: "Klara Leitner",
+      email: "klara.leitner@example.com",
+      canLogin: true,
+      emailVerifiedAt: new Date(),
+      gender: "FEMALE",
+    },
+    create: {
+      clubId,
+      username: "admin",
+      name: "Klara Leitner",
+      email: "klara.leitner@example.com",
+      phone: "+393470000001",
+      taxId: "LTNKLR80A01H620X",
+      street: "Musterweg 1",
+      postalCode: "39040",
+      city: "Lajen",
+      birthDate: new Date("1985-03-15T12:00:00.000Z"),
+      gender: "FEMALE",
+      emailVerifiedAt: new Date(),
+      passwordHash: adminHash,
+      role: "ADMIN",
+      canLogin: true,
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { clubId_username: { clubId, username: "max" } },
+    update: {
+      passwordHash: userHash,
+      role: "USER",
+      name: "Max Berger",
+      email: "max@example.com",
+      canLogin: true,
+      emailVerifiedAt: new Date(),
+      gender: "MALE",
+    },
+    create: {
+      clubId,
+      username: "max",
+      name: "Max Berger",
+      email: "max@example.com",
+      phone: "+393471000002",
+      taxId: "BRGMAX98L22H620B",
+      street: "Dorfstraße 12",
+      postalCode: "39040",
+      city: "Lajen",
+      birthDate: new Date("1998-07-22T12:00:00.000Z"),
+      gender: "MALE",
+      emailVerifiedAt: new Date(),
+      passwordHash: userHash,
+      role: "USER",
+      canLogin: true,
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { clubId_username: { clubId, username: "tennis" } },
+    update: {
+      passwordHash: tennisHash,
+      name: "Lena Gruber",
+      email: "lena.gruber@example.com",
+      canLogin: true,
+      emailVerifiedAt: new Date(),
+      gender: "FEMALE",
+    },
+    create: {
+      clubId,
+      username: "tennis",
+      name: "Lena Gruber",
+      email: "lena.gruber@example.com",
+      phone: "+393472000003",
+      taxId: "GRBLNE90A41H620X",
+      street: "Waldweg 3",
+      postalCode: "39040",
+      city: "Lajen",
+      birthDate: new Date("1990-01-01T12:00:00.000Z"),
+      gender: "FEMALE",
+      emailVerifiedAt: new Date(),
+      passwordHash: tennisHash,
+      role: "USER",
+      canLogin: true,
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { clubId_username: { clubId, username: "fussball" } },
+    update: {
+      passwordHash: footballHash,
+      name: "Paul Hofer",
+      email: "paul.hofer@example.com",
+      canLogin: true,
+      emailVerifiedAt: new Date(),
+      gender: "MALE",
+    },
+    create: {
+      clubId,
+      username: "fussball",
+      name: "Paul Hofer",
+      email: "paul.hofer@example.com",
+      phone: "+393473000004",
+      taxId: "HFRPLA85C12H620Y",
+      street: "Sportplatz 1",
+      postalCode: "39040",
+      city: "Lajen",
+      birthDate: new Date("1985-03-12T12:00:00.000Z"),
+      gender: "MALE",
+      emailVerifiedAt: new Date(),
+      passwordHash: footballHash,
+      role: "USER",
+      canLogin: true,
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { clubId_username: { clubId, username: "anna" } },
+    update: {
+      passwordHash: annaHash,
+      name: "Anna Kofler",
+      email: "anna.kofler@example.com",
+      canLogin: true,
+      emailVerifiedAt: new Date(),
+      gender: "FEMALE",
+    },
+    create: {
+      clubId,
+      username: "anna",
+      name: "Anna Kofler",
+      email: "anna.kofler@example.com",
+      phone: "+393474000005",
+      taxId: "KFLNNA92E45H620Z",
+      street: "Birkenweg 8",
+      postalCode: "39040",
+      city: "Lajen",
+      birthDate: new Date("1992-05-05T12:00:00.000Z"),
+      gender: "FEMALE",
+      emailVerifiedAt: new Date(),
+      passwordHash: annaHash,
+      role: "USER",
+      canLogin: true,
+    },
+  });
+}
 
 async function main() {
   const club = await prisma.club.upsert({
@@ -34,18 +197,36 @@ async function main() {
   });
   const clubId = club.id;
 
+  if (isShowcaseSeed()) {
+    await ensureDemoLoginUsers(clubId);
+  }
+
   const marker = await prisma.seedMarker.findUnique({
     where: { key: SEED_EXAMPLES_MARKER },
   });
   if (marker) return;
 
-  const [userCount, courseCount, planCount, sectionCount] = await Promise.all([
-    prisma.user.count(),
-    prisma.course.count(),
-    prisma.subscriptionPlan.count(),
-    prisma.section.count(),
-  ]);
-  if (userCount > 0 || courseCount > 0 || planCount > 0 || sectionCount > 0) {
+  const [userCount, courseCount, planCount, sectionCount, restoredSection] =
+    await Promise.all([
+      prisma.user.count(),
+      prisma.course.count(),
+      prisma.subscriptionPlan.count(),
+      prisma.section.count(),
+      prisma.section.findUnique({
+        where: { id: FREIZEIT_PLACEHOLDER_ID },
+        select: { name: true },
+      }),
+    ]);
+  // migrate deploy legt oft nur den Freizeit-Aktiv-Platzhalter an – das ist noch kein Vereinsinhalt.
+  const onlyRestoredPlaceholder =
+    sectionCount === 0 ||
+    (sectionCount === 1 && restoredSection?.name === "Freizeit Aktiv");
+  if (
+    (userCount > 0 && !isShowcaseSeed()) ||
+    courseCount > 0 ||
+    planCount > 0 ||
+    !onlyRestoredPlaceholder
+  ) {
     await prisma.seedMarker.create({ data: { key: SEED_EXAMPLES_MARKER } });
     return;
   }
