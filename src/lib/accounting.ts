@@ -47,7 +47,7 @@ export type AccountingPayment = {
   status: "PAID" | "PENDING" | "CANCELLED" | "REFUNDED";
   paidAt: Date | null;
   createdAt: Date;
-  paymentMethod: "STRIPE" | "BANK_TRANSFER" | null;
+  paymentMethod: "STRIPE" | "BANK_TRANSFER" | "FREE_ASSIGN" | null;
   paymentReference: string | null;
   bankTransferApprovedAt: Date | null;
   approveKind: "course" | "subscription" | null;
@@ -118,7 +118,7 @@ export type PendingRefundAccountingRow = {
   sectionName: string;
   memberName: string;
   payerName: string | null;
-  paymentMethod: "STRIPE" | "BANK_TRANSFER" | null;
+  paymentMethod: "STRIPE" | "BANK_TRANSFER" | "FREE_ASSIGN" | null;
   externalCents: number;
   stripeFeeCents: number;
   payoutCents: number;
@@ -764,7 +764,7 @@ export async function loadAccountingReport(
   const approverNames = new Map(approvers.map((user) => [user.id, user.name]));
 
   function resolveConfirmedBy(
-    paymentMethod: "STRIPE" | "BANK_TRANSFER" | null,
+    paymentMethod: "STRIPE" | "BANK_TRANSFER" | "FREE_ASSIGN" | null,
     approverId: string | null | undefined,
     paid: boolean,
     source?: string,

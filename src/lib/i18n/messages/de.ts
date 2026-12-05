@@ -1245,6 +1245,7 @@ export const de = {
     channelCredit: "Guthaben",
     channelMixed: "{channel} + Guthaben",
     channelFree: "Kostenlos",
+    channelFreeAssign: "Kostenlos zuweisen",
     channelFamilyBundle: "Familienmitgliedschaft",
     personFor: "{payer} für {member}",
     tableDate: "Datum",

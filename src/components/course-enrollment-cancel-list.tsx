@@ -17,7 +17,7 @@ type CourseEnrollmentRow = {
   status: string;
   paidCents: number | null;
   creditAppliedCents: number;
-  paymentMethod: "STRIPE" | "BANK_TRANSFER" | null;
+  paymentMethod: "STRIPE" | "BANK_TRANSFER" | "FREE_ASSIGN" | null;
   stripeSessionId: string | null;
   paidAt: Date | null;
   userId: string;

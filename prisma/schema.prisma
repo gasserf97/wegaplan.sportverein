@@ -28,6 +28,8 @@ enum EnrollmentStatus {
 enum PaymentMethod {
   STRIPE
   BANK_TRANSFER
+  /// Admin hat über „Kostenlos zuweisen“ freigeschaltet.
+  FREE_ASSIGN
 }
 
 enum ReservationStatus {

@@ -1053,7 +1053,9 @@ function PendingRefundTable({
                     ? t("accounting.channelCard")
                     : row.paymentMethod === "BANK_TRANSFER"
                       ? t("accounting.channelTransfer")
-                      : "—";
+                      : row.paymentMethod === "FREE_ASSIGN"
+                        ? t("accounting.channelFreeAssign")
+                        : "—";
                 const kindLabel =
                   row.kind === "course"
                     ? t("accounting.kindCourse")

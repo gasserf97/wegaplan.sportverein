@@ -41,6 +41,7 @@ function paymentMethodLabel(
   method: string | null,
   stripeSessionId: string | null,
 ) {
+  if (method === "FREE_ASSIGN") return "Kostenlos zuweisen";
   if (method === "BANK_TRANSFER") return "Überweisung";
   if (method === "STRIPE" || stripeSessionId) return "Kreditkarte";
   return "";

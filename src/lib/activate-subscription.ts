@@ -40,7 +40,8 @@ export type ActivateSubscriptionExtra = {
   paymentSource?: "checkout" | "stripe_invoice" | "bank_transfer";
   stripePaymentId?: string;
   stripeFeeCents?: number | null;
-  paymentMethod?: "STRIPE" | "BANK_TRANSFER";
+  paymentMethod?: "STRIPE" | "BANK_TRANSFER" | "FREE_ASSIGN";
+  purchasedById?: string | null;
   skipPaymentRecord?: boolean;
   /** Override period (e.g. bundled course → Mitgliedschaft for course year). */
   periodStart?: Date;
@@ -93,6 +94,9 @@ export async function activateSubscription(
           : {}),
         ...(extra?.paidCents != null ? { paidCents: extra.paidCents } : {}),
         ...(extra?.paymentMethod ? { paymentMethod: extra.paymentMethod } : {}),
+        ...(extra?.purchasedById !== undefined
+          ? { purchasedById: extra.purchasedById }
+          : {}),
       },
       include: { plan: true },
     });
@@ -148,6 +152,9 @@ export async function activateSubscription(
         : {}),
       ...(extra?.paidCents != null ? { paidCents: extra.paidCents } : {}),
       ...(extra?.paymentMethod ? { paymentMethod: extra.paymentMethod } : {}),
+      ...(extra?.purchasedById !== undefined
+        ? { purchasedById: extra.purchasedById }
+        : {}),
     },
     include: { plan: true },
   });

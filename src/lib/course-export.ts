@@ -149,7 +149,9 @@ function paymentChannelLabel(item: {
   const booked = item.paidCents ?? (item.settled ? item.listPriceCents : 0);
   const external = Math.max(0, booked - credit);
   let channel: string | null = null;
-  if (item.paymentMethod === "BANK_TRANSFER") {
+  if (item.paymentMethod === "FREE_ASSIGN") {
+    channel = "Kostenlos zuweisen";
+  } else if (item.paymentMethod === "BANK_TRANSFER") {
     channel =
       item.settled || item.bankTransferApprovedAt
         ? "Überweisung bestätigt"
