@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { headers } from "next/headers";
 import {
@@ -38,7 +40,14 @@ export default async function OpenGraphImage() {
             fontFamily: "sans-serif",
           }}
         >
-          <div style={{ fontSize: 28, color: "#e40000", letterSpacing: "0.18em", textTransform: "uppercase" }}>
+          <div
+            style={{
+              fontSize: 28,
+              color: "#e40000",
+              letterSpacing: "0.18em",
+              textTransform: "uppercase",
+            }}
+          >
             Sportverein
           </div>
           <div style={{ marginTop: 24, fontSize: 72, fontWeight: 700 }}>
@@ -50,6 +59,11 @@ export default async function OpenGraphImage() {
     );
   }
 
+  const logoData = await readFile(
+    join(process.cwd(), "public/wegaclub-logo-on-dark.png"),
+  );
+  const logoSrc = `data:image/png;base64,${logoData.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -60,8 +74,7 @@ export default async function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px",
-          background:
-            "linear-gradient(145deg, #14261f 0%, #1f1e43 48%, #0f766e 100%)",
+          background: "linear-gradient(145deg, #05080a 0%, #08181c 48%, #1a2e08 100%)",
           color: "#ffffff",
           fontFamily: "sans-serif",
         }}
@@ -77,10 +90,9 @@ export default async function OpenGraphImage() {
         >
           Vereinssoftware
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ fontSize: 96, fontWeight: 700, letterSpacing: -2 }}>
-            {MARKETING_BRAND}
-          </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logoSrc} alt="" width={640} height={152} />
           <div
             style={{
               fontSize: 34,

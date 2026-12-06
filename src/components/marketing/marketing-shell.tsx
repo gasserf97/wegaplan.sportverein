@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MarketingLogo } from "@/components/marketing/marketing-logo";
 import {
   MARKETING_BRAND,
   MARKETING_COMPANY,
@@ -21,14 +22,18 @@ export function MarketingShell({
       >
         Zum Inhalt springen
       </a>
-      <header className="relative z-20 border-b border-[color:color-mix(in_oklab,var(--wc-ink)_12%,transparent)]">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
+      <header className="relative z-20 border-b border-[color:color-mix(in_oklab,var(--wc-ink)_12%,transparent)] bg-[var(--wc-panel)]/90 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link
             href="/"
-            className="font-[family-name:var(--font-marketing)] text-3xl font-bold tracking-tight text-[var(--wc-ink)]"
+            className="inline-flex items-center"
             aria-label={`${MARKETING_BRAND} Startseite`}
           >
-            {MARKETING_BRAND}
+            <MarketingLogo
+              variant="light"
+              className="h-8 w-auto sm:h-10"
+              priority
+            />
           </Link>
           <nav aria-label="Hauptnavigation" className="hidden items-center gap-7 md:flex">
             {MARKETING_NAV.map((item) => {
@@ -69,10 +74,8 @@ export function MarketingShell({
       <footer className="border-t border-[color:color-mix(in_oklab,var(--wc-ink)_12%,transparent)] bg-[var(--wc-panel)]">
         <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <p className="font-[family-name:var(--font-marketing)] text-3xl font-bold">
-              {MARKETING_BRAND}
-            </p>
-            <p className="mt-3 max-w-sm text-base leading-7 text-[color:color-mix(in_oklab,var(--wc-ink)_65%,transparent)]">
+            <MarketingLogo variant="light" className="h-9 w-auto" />
+            <p className="mt-4 max-w-sm text-base leading-7 text-[color:color-mix(in_oklab,var(--wc-ink)_65%,transparent)]">
               Vereinssoftware von {MARKETING_COMPANY}. Für Sportvereine, die
               Mitglieder, Kurse und Plätze digital statt in Excel organisieren.
             </p>

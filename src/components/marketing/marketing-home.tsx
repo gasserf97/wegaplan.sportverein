@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { MarketingJsonLd } from "@/components/marketing/marketing-json-ld";
+import { MarketingLogo } from "@/components/marketing/marketing-logo";
 import { MarketingShell } from "@/components/marketing/marketing-shell";
 import {
-  MARKETING_BRAND,
   MARKETING_FAQS,
   MARKETING_FEATURES,
   MARKETING_STEPS,
@@ -19,9 +19,11 @@ export function MarketingHome() {
         <div className="marketing-hero-grain" aria-hidden />
         <div className="relative mx-auto grid min-h-[calc(100svh-5rem)] w-full max-w-6xl items-end gap-10 px-4 pb-16 pt-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-20 lg:pt-10">
           <div className="marketing-reveal space-y-7">
-            <p className="font-[family-name:var(--font-marketing)] text-6xl font-bold tracking-tight text-white sm:text-7xl lg:text-8xl">
-              {MARKETING_BRAND}
-            </p>
+            <MarketingLogo
+              variant="dark"
+              className="h-14 w-auto sm:h-20 lg:h-24"
+              priority
+            />
             <h1 className="max-w-xl text-3xl leading-snug font-medium text-white/95 sm:text-4xl">
               Vereinssoftware, die den Sportverein digital führt.
             </h1>
@@ -59,7 +61,7 @@ export function MarketingHome() {
                 <div className="space-y-4 p-5">
                   <div className="flex items-end justify-between gap-4">
                     <div>
-                      <p className="text-sm font-semibold tracking-[0.18em] text-[var(--wc-signal)] uppercase">
+                      <p className="text-sm font-semibold tracking-[0.18em] text-[var(--wc-pine)] uppercase">
                         ASC Lajen
                       </p>
                       <p className="mt-1 font-[family-name:var(--font-marketing)] text-3xl font-bold text-[var(--wc-ink)]">

@@ -72,8 +72,8 @@ export async function generateMetadata(): Promise<Metadata> {
       description: MARKETING_DESCRIPTION,
       applicationName: MARKETING_BRAND,
       icons: {
-        icon: [{ url: "/icon-192.png" }],
-        apple: [{ url: "/icon-192.png" }],
+        icon: [{ url: "/wegaclub-logo-mark.png" }],
+        apple: [{ url: "/wegaclub-logo-mark.png" }],
       },
     };
   }
