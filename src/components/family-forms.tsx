@@ -123,35 +123,37 @@ export function AddFamilyMemberForm({
           />
         </div>
         <GenderField id="gender" defaultValue={draft?.gender} />
-        <div className="grid gap-2">
-          <Label htmlFor="phone" required={!noPlatformAccess}>
-            Mobiltelefon
-          </Label>
-          <Input
-            id="phone"
-            name="phone"
-            type="tel"
-            defaultValue={draft?.phone}
-            required={!noPlatformAccess}
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="email" required={!noPlatformAccess}>
-            E-Mail
-          </Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            defaultValue={draft?.email}
-            required={!noPlatformAccess}
-          />
-          <p className="text-xs text-muted-foreground">
-            {noPlatformAccess
-              ? "Optional – ohne E-Mail gehen Bestätigungen an Ihr Familienkonto."
-              : "Pflicht für den Zugang. Die Person erhält eine Einladungs-E-Mail."}
-          </p>
-        </div>
+        {!noPlatformAccess ? (
+          <>
+            <div className="grid gap-2">
+              <Label htmlFor="phone" required>
+                Mobiltelefon
+              </Label>
+              <Input
+                id="phone"
+                name="phone"
+                type="tel"
+                defaultValue={draft?.phone}
+                required
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="email" required>
+                E-Mail
+              </Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                defaultValue={draft?.email}
+                required
+              />
+              <p className="text-xs text-muted-foreground">
+                Pflicht für den Zugang. Die Person erhält eine Einladungs-E-Mail.
+              </p>
+            </div>
+          </>
+        ) : null}
         <div className="sm:col-span-2">
           <TaxIdField
             id="taxId"

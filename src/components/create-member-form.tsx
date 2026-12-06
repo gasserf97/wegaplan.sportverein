@@ -111,30 +111,34 @@ export function CreateMemberForm({
           />
         </div>
         <GenderField id="create-gender" defaultValue={draft?.gender} />
-        <div className="grid gap-2">
-          <Label htmlFor="create-email" required={!noPlatformAccess}>
-            E-Mail
-          </Label>
-          <Input
-            id="create-email"
-            name="email"
-            type="email"
-            defaultValue={draft?.email}
-            required={!noPlatformAccess}
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="create-phone" required={!noPlatformAccess}>
-            Mobiltelefon
-          </Label>
-          <Input
-            id="create-phone"
-            name="phone"
-            type="tel"
-            defaultValue={draft?.phone}
-            required={!noPlatformAccess}
-          />
-        </div>
+        {!noPlatformAccess ? (
+          <>
+            <div className="grid gap-2">
+              <Label htmlFor="create-email" required>
+                E-Mail
+              </Label>
+              <Input
+                id="create-email"
+                name="email"
+                type="email"
+                defaultValue={draft?.email}
+                required
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="create-phone" required>
+                Mobiltelefon
+              </Label>
+              <Input
+                id="create-phone"
+                name="phone"
+                type="tel"
+                defaultValue={draft?.phone}
+                required
+              />
+            </div>
+          </>
+        ) : null}
         <div className="sm:col-span-2">
           <TaxIdField
             id="create-tax"
