@@ -3,6 +3,10 @@ import { MarketingJsonLd } from "@/components/marketing/marketing-json-ld";
 import { MarketingLogo } from "@/components/marketing/marketing-logo";
 import { MarketingShell } from "@/components/marketing/marketing-shell";
 import {
+  MARKETING_DEMO_CLUB_HOST,
+  MARKETING_DEMO_CLUB_LABEL,
+  MARKETING_DEMO_CLUB_NAME,
+  MARKETING_DEMO_CLUB_URL,
   MARKETING_FAQS,
   MARKETING_FEATURES,
   MARKETING_STEPS,
@@ -32,44 +36,58 @@ export function MarketingHome() {
               und buchen Kurse sowie Plätze – der Vorstand behält den Überblick.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
-              <Link
-                href="/kontakt"
+              <a
+                href={MARKETING_DEMO_CLUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex h-14 items-center rounded-md bg-[var(--wc-signal)] px-6 text-base font-semibold text-white transition-transform hover:-translate-y-0.5 sm:text-lg"
               >
-                Demo anfragen
-              </Link>
+                {MARKETING_DEMO_CLUB_LABEL}
+              </a>
               <Link
                 href="/funktionen"
                 className="inline-flex h-14 items-center rounded-md border border-white/30 bg-white/10 px-6 text-base font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 sm:text-lg"
               >
                 Funktionen ansehen
               </Link>
+              <Link
+                href="/kontakt"
+                className="inline-flex h-14 items-center rounded-md border border-white/20 px-6 text-base font-semibold text-white/90 transition-colors hover:bg-white/10 sm:text-lg"
+              >
+                Demo anfragen
+              </Link>
             </div>
           </div>
 
-          <div className="marketing-reveal marketing-reveal-delay relative hidden lg:block" aria-hidden>
-            <div className="marketing-product-stage">
+          <div className="marketing-reveal marketing-reveal-delay relative hidden lg:block">
+            <a
+              href={MARKETING_DEMO_CLUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="marketing-product-stage block transition-transform hover:-translate-y-1"
+              aria-label={`${MARKETING_DEMO_CLUB_NAME} öffnen`}
+            >
               <div className="marketing-product-window">
                 <div className="flex items-center gap-2 border-b border-black/5 px-4 py-3">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
                   <span className="ml-3 text-sm text-[var(--wc-ink)]/50">
-                    lajen.wegaclub.com
+                    {MARKETING_DEMO_CLUB_HOST}
                   </span>
                 </div>
                 <div className="space-y-4 p-5">
                   <div className="flex items-end justify-between gap-4">
                     <div>
                       <p className="text-sm font-semibold tracking-[0.18em] text-[var(--wc-pine)] uppercase">
-                        ASC Lajen
+                        {MARKETING_DEMO_CLUB_NAME}
                       </p>
                       <p className="mt-1 font-[family-name:var(--font-marketing)] text-3xl font-bold text-[var(--wc-ink)]">
                         Kurse & Mitgliedschaften
                       </p>
                     </div>
                     <span className="rounded-md bg-[var(--wc-ink)] px-3 py-2 text-sm font-semibold text-white">
-                      Mitglied werden
+                      Öffnen
                     </span>
                   </div>
                   <div className="grid gap-3">
@@ -100,7 +118,7 @@ export function MarketingHome() {
                   </div>
                 </div>
               </div>
-            </div>
+            </a>
           </div>
         </div>
       </section>
@@ -179,16 +197,27 @@ export function MarketingHome() {
               Bereit für den digitalen Verein?
             </h2>
             <p className="mt-5 text-lg leading-8 text-white/80 sm:text-xl">
-              Wir zeigen euch wegaClub in einer kurzen Demo – abgestimmt auf
-              eure Sektionen, Kurse und Plätze.
+              Schaut euch den Beispielverein {MARKETING_DEMO_CLUB_NAME} live an
+              oder schreibt uns für eine Demo mit euren Sektionen, Kursen und
+              Plätzen.
             </p>
           </div>
-          <Link
-            href="/kontakt"
-            className="inline-flex h-14 shrink-0 items-center rounded-md bg-white px-6 text-lg font-semibold text-[var(--wc-ink)] transition-transform hover:-translate-y-0.5"
-          >
-            Kontakt aufnehmen
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={MARKETING_DEMO_CLUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-14 shrink-0 items-center rounded-md bg-white px-6 text-lg font-semibold text-[var(--wc-ink)] transition-transform hover:-translate-y-0.5"
+            >
+              {MARKETING_DEMO_CLUB_LABEL}
+            </a>
+            <Link
+              href="/kontakt"
+              className="inline-flex h-14 shrink-0 items-center rounded-md border border-white/40 px-6 text-lg font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              Kontakt aufnehmen
+            </Link>
+          </div>
         </div>
       </section>
 

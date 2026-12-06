@@ -16,6 +16,12 @@ export const MARKETING_ADDRESS_LINES = [
   "Deutschland",
 ] as const;
 
+/** Öffentlicher Beispiel-Sportverein zum Ausprobieren. */
+export const MARKETING_DEMO_CLUB_URL = "https://lajen.wegaclub.com";
+export const MARKETING_DEMO_CLUB_LABEL = "Beispielverein ansehen";
+export const MARKETING_DEMO_CLUB_NAME = "ASC Lajen Raiffeisen";
+export const MARKETING_DEMO_CLUB_HOST = "lajen.wegaclub.com";
+
 /** Öffentliche Origin der Marketing-Site (ohne Request-Header). */
 export function marketingOrigin() {
   const domain = platformDomain();
@@ -172,6 +178,11 @@ export const MARKETING_FAQS = [
     question: "Braucht der Verein eine eigene Website?",
     answer:
       "Jeder Verein erhält eine eigene Adresse unter wegaplan (z. B. verein.wegaclub.com) und kann optional eine eigene Domain anbinden. Die Mitglieder-App läuft direkt im Browser und als PWA.",
+  },
+  {
+    question: "Kann man wegaClub vorher ausprobieren?",
+    answer:
+      "Ja. Den Beispiel-Sportverein ASC Lajen Raiffeisen erreicht ihr unter lajen.wegaclub.com – mit Demozugängen auf der Startseite. Für euren eigenen Verein schreibt kurz an info@wegaplan.com.",
   },
   {
     question: "Wie starten wir?",
