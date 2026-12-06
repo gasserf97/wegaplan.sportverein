@@ -15,6 +15,7 @@ import {
   publicUrlFromRequest,
   slugFromHost,
 } from "@/lib/host";
+import { isPlatformPublicPath } from "@/lib/marketing";
 import { demoClubSlug, isShowcaseMode } from "@/lib/showcase";
 
 /** Gleicher Name wie PLATFORM_COOKIE – hier ohne Prisma/bcrypt importieren. */
@@ -49,6 +50,20 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const onPlatform = isPlatformHost(host);
   const showcase = isShowcaseMode();
+
+  // Marketing-Favicon auf der Betreiber-Domain (nicht Vereinslogo).
+  if (
+    request.method === "GET" &&
+    onPlatform &&
+    (path === "/favicon.ico" || path === "/apple-touch-icon.png")
+  ) {
+    const target =
+      path === "/apple-touch-icon.png"
+        ? "/wegaclub-apple-touch-icon.png"
+        : "/wegaclub-favicon.ico";
+    return NextResponse.rewrite(new URL(target, request.url));
+  }
+
   const queryClub = clubSlugFromQuery(request);
   const cookiePreview =
     request.cookies.get(CLUB_PREVIEW_COOKIE)?.value?.trim().toLowerCase() ?? "";
@@ -102,7 +117,14 @@ export async function proxy(request: NextRequest) {
       );
       return withSessionRenewal(request, response);
     }
-    return NextResponse.redirect(publicUrlFromRequest(request, "/vereine"));
+    // Öffentliche Marketing-Website auf der Betreiber-Domain.
+    if (isPlatformPublicPath(path)) {
+      return withSessionRenewal(
+        request,
+        NextResponse.next({ request: { headers: requestHeaders } }),
+      );
+    }
+    return NextResponse.redirect(publicUrlFromRequest(request, "/"));
   }
   if (request.method === "GET" && slugFromHost(host) && path.startsWith("/vereine")) {
     return NextResponse.redirect(publicUrlFromRequest(request, "/"));

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Montserrat } from "next/font/google";
+import { Geist, League_Spartan, Montserrat } from "next/font/google";
 import { getCurrentUser, getImpersonationContext } from "@/lib/auth";
 import { clubImpressumUrl } from "@/lib/club-settings";
 import { resolveRequestHost } from "@/lib/tenant";
@@ -7,6 +7,11 @@ import { SESSION_REFRESH_AFTER_SECONDS } from "@/lib/session-token";
 import { getLocale } from "@/lib/i18n/locale";
 import { localeToIntlTag } from "@/lib/i18n/intl";
 import { getServerI18n } from "@/lib/i18n";
+import {
+  MARKETING_BRAND,
+  MARKETING_DESCRIPTION,
+  marketingOrigin,
+} from "@/lib/marketing";
 import { getLoggedInHomePath } from "@/lib/membership";
 import { currentClubModules } from "@/lib/club-modules";
 import { loadCourtNavFlags } from "@/lib/court-sport";
@@ -41,6 +46,12 @@ const montserrat = Montserrat({
   weight: ["500", "600", "700"],
 });
 
+const leagueSpartan = League_Spartan({
+  variable: "--font-marketing",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
 export const viewport: Viewport = {
   themeColor: "#e40000",
   width: "device-width",
@@ -51,6 +62,26 @@ export const viewport: Viewport = {
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getServerI18n();
   const host = await resolveRequestHost();
+  if (host.kind === "platform") {
+    return {
+      metadataBase: new URL(marketingOrigin()),
+      title: {
+        default: `${MARKETING_BRAND} – Vereinssoftware für Sportvereine`,
+        template: `%s · ${MARKETING_BRAND}`,
+      },
+      description: MARKETING_DESCRIPTION,
+      applicationName: MARKETING_BRAND,
+      icons: {
+        icon: [
+          { url: "/wegaclub-icon-48.png", sizes: "48x48", type: "image/png" },
+          { url: "/wegaclub-icon-192.png", sizes: "192x192", type: "image/png" },
+          { url: "/wegaclub-icon-512.png", sizes: "512x512", type: "image/png" },
+        ],
+        shortcut: [{ url: "/wegaclub-favicon.ico" }],
+        apple: [{ url: "/wegaclub-apple-touch-icon.png", sizes: "180x180" }],
+      },
+    };
+  }
   const name = host.kind === "club" ? host.name : "Vereine";
   const brand = host.kind === "club" ? await getClubBrand() : null;
   const icon = brand?.logoUrl;
@@ -87,7 +118,7 @@ export default async function RootLayout({
     return (
       <html
         lang={localeToIntlTag(locale)}
-        className={`${geistSans.variable} ${montserrat.variable} h-full antialiased`}
+        className={`${geistSans.variable} ${montserrat.variable} ${leagueSpartan.variable} h-full antialiased`}
       >
         <body className="min-h-full bg-background text-foreground">
           <LocaleProvider locale={locale}>{children}</LocaleProvider>

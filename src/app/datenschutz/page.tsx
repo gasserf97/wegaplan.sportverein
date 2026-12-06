@@ -1,9 +1,24 @@
 import type { Metadata } from "next";
+import { MarketingShell } from "@/components/marketing/marketing-shell";
 import { getClubBrand } from "@/lib/club-brand";
-import { getPrivacyContent } from "@/lib/privacy-content";
 import { getServerI18n } from "@/lib/i18n";
+import {
+  marketingMetadata,
+} from "@/lib/marketing-page";
+import { getMarketingPrivacyContent } from "@/lib/marketing-privacy";
+import { getPrivacyContent } from "@/lib/privacy-content";
+import { resolveRequestHost } from "@/lib/tenant";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const host = await resolveRequestHost();
+  if (host.kind === "platform") {
+    const content = getMarketingPrivacyContent();
+    return marketingMetadata({
+      title: content.title,
+      description: content.intro[0],
+      path: "/datenschutz",
+    });
+  }
   const { locale } = await getServerI18n();
   const content = getPrivacyContent(locale, await getClubBrand());
   return {
@@ -13,6 +28,45 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PrivacyPage() {
+  const host = await resolveRequestHost();
+  if (host.kind === "platform") {
+    const content = getMarketingPrivacyContent();
+    return (
+      <MarketingShell activePath="/datenschutz">
+        <main className="mx-auto w-full max-w-3xl px-4 py-20 sm:px-6">
+          <p className="text-sm font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
+            {content.updatedLabel}: {content.updatedAt}
+          </p>
+          <h1 className="mt-3 font-[family-name:var(--font-marketing)] text-5xl font-bold tracking-tight sm:text-6xl">
+            {content.title}
+          </h1>
+          <div className="mt-6 space-y-4 text-lg leading-8 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)]">
+            {content.intro.map((paragraph) => (
+              <p key={paragraph.slice(0, 48)}>{paragraph}</p>
+            ))}
+          </div>
+          <div className="mt-10 space-y-10">
+            {content.sections.map((section) => (
+              <section key={section.heading} className="space-y-3">
+                <h2 className="font-heading text-2xl text-[var(--wc-ink)] sm:text-3xl">
+                  {section.heading}
+                </h2>
+                {section.paragraphs.map((paragraph) => (
+                  <p
+                    key={paragraph.slice(0, 48)}
+                    className="text-base leading-8 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)] sm:text-lg"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </section>
+            ))}
+          </div>
+        </main>
+      </MarketingShell>
+    );
+  }
+
   const { locale } = await getServerI18n();
   const content = getPrivacyContent(locale, await getClubBrand());
 

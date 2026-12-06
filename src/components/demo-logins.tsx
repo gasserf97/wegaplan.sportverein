@@ -1,6 +1,5 @@
 "use client";
 
-import { demoLoginAction } from "@/app/actions/auth";
 import { useI18n } from "@/components/locale-provider";
 import { rememberClientChannel } from "@/lib/client-channel";
 import { DEMO_ACCOUNTS } from "@/lib/demo-accounts";
@@ -17,7 +16,8 @@ export function DemoLogins({ nextPath = "/" }: { nextPath?: string }) {
         {DEMO_ACCOUNTS.map((account) => (
           <li key={account.username}>
             <form
-              action={demoLoginAction}
+              action="/api/demo-login"
+              method="post"
               onSubmit={() => {
                 rememberClientChannel();
                 markPwaInstallPromptPending();

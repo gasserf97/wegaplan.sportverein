@@ -11,7 +11,8 @@ export function WegaClubMark({
   className?: string;
   height?: number;
 }) {
-  const width = Math.round((height * 167) / 40);
+  // Same aspect as marketing wordmark (1509×359).
+  const width = Math.round((height * 1509) / 359);
   return (
     <a
       href={WEGACLUB_URL}
@@ -24,12 +25,11 @@ export function WegaClubMark({
       aria-label="wegaClub"
     >
       <Image
-        src="/wegaclub-logo-footer.png"
+        src="/wegaclub-logo-on-dark.png"
         alt="wegaClub"
         width={width}
         height={height}
         className="h-[1.25rem] w-auto"
-        unoptimized
       />
     </a>
   );

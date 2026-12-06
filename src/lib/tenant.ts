@@ -1,6 +1,8 @@
 import { cache } from "react";
 import { headers } from "next/headers";
+import { cookies } from "next/headers";
 import {
+  CLUB_PREVIEW_COOKIE,
   CLUB_PREVIEW_HEADER,
   hostWithoutPort,
   isPlatformHost,
@@ -82,8 +84,20 @@ async function lookupClub(host: string) {
 
 async function previewSlugFromHeaders() {
   const headerList = await headers();
-  const raw = headerList.get(CLUB_PREVIEW_HEADER)?.trim().toLowerCase() ?? "";
-  if (!raw || raw.includes(".") || raw.includes("/")) return null;
+  let raw = headerList.get(CLUB_PREVIEW_HEADER)?.trim().toLowerCase() ?? "";
+  if (!raw || raw.includes(".") || raw.includes("/")) {
+    // Server Actions bekommen Middleware-Header nicht immer – Cookie direkt lesen.
+    try {
+      raw = (await cookies()).get(CLUB_PREVIEW_COOKIE)?.value?.trim().toLowerCase() ?? "";
+    } catch {
+      raw = "";
+    }
+  }
+  if (!raw || raw.includes(".") || raw.includes("/")) {
+    const { isShowcaseMode, demoClubSlug } = await import("@/lib/showcase");
+    if (isShowcaseMode()) return demoClubSlug();
+    return null;
+  }
   return raw;
 }
 
