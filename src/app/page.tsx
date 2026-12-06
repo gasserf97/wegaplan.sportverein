@@ -1,8 +1,9 @@
 import Link from "next/link";
-import type { SubscriptionInterval } from "@/generated/prisma/client";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CourseCard } from "@/components/course-card";
 import { DemoLogins } from "@/components/demo-logins";
+import { MarketingHome } from "@/components/marketing/marketing-home";
 import { buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth";
 import { isShowcaseMode } from "@/lib/showcase";
@@ -12,8 +13,9 @@ import {
   getPublishedMembershipPlan,
   shouldShowMembershipNotices,
 } from "@/lib/membership";
+import { marketingMetadata } from "@/lib/marketing-page";
 import { prisma } from "@/lib/prisma";
-import { intervalMeta, publiclyVisiblePlanWhere, sortPlansForCatalog } from "@/lib/subscriptions";
+import { publiclyVisiblePlanWhere, sortPlansForCatalog } from "@/lib/subscriptions";
 import { planCardDisplay } from "@/lib/pricing";
 import {
   catalogCardGridClass,
@@ -24,15 +26,27 @@ import { expireStalePendingEnrollments } from "@/lib/expire-pending";
 import { CourseCheckoutCleanup } from "@/components/court-checkout-cleanup";
 import { clubDisplayName } from "@/lib/club-settings";
 import { getServerI18n } from "@/lib/i18n";
-import type { TFunction } from "@/lib/i18n/types";
 import { loadCourtNavFlags } from "@/lib/court-sport";
+import { resolveRequestHost } from "@/lib/tenant";
 import { cn } from "@/lib/utils";
 
-function intervalPerLabel(interval: SubscriptionInterval, t: TFunction): string {
-  return intervalMeta(interval, t).per;
+export async function generateMetadata(): Promise<Metadata> {
+  const host = await resolveRequestHost();
+  if (host.kind === "platform") {
+    return marketingMetadata({
+      title: "Vereinssoftware für Sportvereine",
+      path: "/",
+    });
+  }
+  return {};
 }
 
 export default async function HomePage() {
+  const host = await resolveRequestHost();
+  if (host.kind === "platform") {
+    return <MarketingHome />;
+  }
+
   const { t } = await getServerI18n();
   const clubName = await clubDisplayName();
   const user = await getCurrentUser();
