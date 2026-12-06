@@ -29,7 +29,7 @@ export default async function KontaktPage() {
   return (
     <MarketingShell activePath="/kontakt">
       <MarketingJsonLd page="kontakt" />
-      <main className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[0.9fr_1.1fr]">
+      <main className="marketing-width grid gap-12 py-20 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <p className="text-sm font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
             Kontakt

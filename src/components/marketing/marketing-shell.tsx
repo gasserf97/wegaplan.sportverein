@@ -32,7 +32,7 @@ export function MarketingShell({
             : "relative z-20 border-b border-[color:color-mix(in_oklab,var(--wc-ink)_12%,transparent)] bg-[var(--wc-panel)]/90 backdrop-blur"
         }
       >
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="marketing-width flex items-center justify-between gap-4 py-4">
           <Link
             href="/"
             className="inline-flex items-center"
@@ -90,7 +90,7 @@ export function MarketingShell({
       <div id="inhalt">{children}</div>
 
       <footer className="border-t border-[color:color-mix(in_oklab,var(--wc-ink)_12%,transparent)] bg-[var(--wc-panel)]">
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="marketing-width grid gap-8 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <MarketingLogo variant="light" className="h-9 w-auto" />
             <p className="mt-4 max-w-sm text-base leading-7 text-[color:color-mix(in_oklab,var(--wc-ink)_65%,transparent)]">
@@ -147,7 +147,7 @@ export function MarketingShell({
           </div>
         </div>
         <div className="border-t border-[color:color-mix(in_oklab,var(--wc-ink)_10%,transparent)]">
-          <p className="mx-auto max-w-6xl px-4 py-4 text-sm text-[color:color-mix(in_oklab,var(--wc-ink)_50%,transparent)] sm:px-6">
+          <p className="marketing-width py-4 text-sm text-[color:color-mix(in_oklab,var(--wc-ink)_50%,transparent)]">
             © {new Date().getFullYear()} {MARKETING_COMPANY}. {MARKETING_BRAND}{" "}
             ist Teil der wegaPlan-Produktfamilie.
           </p>

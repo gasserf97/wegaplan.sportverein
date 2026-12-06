@@ -185,8 +185,28 @@
   --wc-pine: #609c14;
   --wc-signal: #609c14;
   --wc-field: #08181c;
+  --wc-page-max: 100rem; /* ~1600px – nutzt breite Screens besser */
   font-size: 1.125rem;
   line-height: 1.65;
+}
+
+.marketing-width {
+  width: 100%;
+  max-width: var(--wc-page-max);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .marketing-width {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .marketing-width {
+    padding-inline: 3rem;
+  }
 }
 
 .marketing-hero {
@@ -227,6 +247,16 @@
 .marketing-product-stage {
   position: relative;
   min-height: 420px;
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 1280px) {
+  .marketing-product-stage {
+    max-width: 46rem;
+    min-height: 480px;
+  }
 }
 
 .marketing-product-window {

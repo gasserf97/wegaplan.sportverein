@@ -17,17 +17,17 @@ export function MarketingHome() {
       <section className="marketing-hero relative isolate min-h-svh overflow-hidden">
         <div className="marketing-hero-atmosphere" aria-hidden />
         <div className="marketing-hero-grain" aria-hidden />
-        <div className="relative mx-auto grid min-h-svh w-full max-w-6xl items-center gap-10 px-4 pb-16 pt-28 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:pb-20 lg:pt-24">
+        <div className="relative marketing-width grid min-h-svh items-center gap-10 pb-16 pt-28 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-20 lg:pt-24">
           <div className="marketing-reveal space-y-7">
             <MarketingLogo
               variant="dark"
               className="h-16 w-auto sm:h-20 lg:h-24"
               priority
             />
-            <h1 className="max-w-xl text-3xl leading-snug font-medium text-white/95 sm:text-4xl">
+            <h1 className="max-w-3xl text-3xl leading-snug font-medium text-white/95 sm:text-4xl lg:text-5xl">
               Vereinssoftware, die den Sportverein digital führt.
             </h1>
-            <p className="max-w-xl text-lg leading-8 text-white/80 sm:text-xl">
+            <p className="max-w-2xl text-lg leading-8 text-white/80 sm:text-xl">
               {MARKETING_TAGLINE} Mitglieder melden sich selbst an, zahlen online
               und buchen Kurse sowie Plätze – der Vorstand behält den Überblick.
             </p>
@@ -105,7 +105,7 @@ export function MarketingHome() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
+      <section className="marketing-width py-24">
         <p className="text-sm font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
           Warum wegaClub
         </p>
@@ -120,7 +120,7 @@ export function MarketingHome() {
       </section>
 
       <section className="border-y border-[color:color-mix(in_oklab,var(--wc-ink)_10%,transparent)] bg-[var(--wc-panel)]">
-        <div className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
+        <div className="marketing-width py-24">
           <p className="text-sm font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
             Funktionen
           </p>
@@ -148,7 +148,7 @@ export function MarketingHome() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
+      <section className="marketing-width py-24">
         <p className="text-sm font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
           So läuft der Start
         </p>
@@ -172,7 +172,7 @@ export function MarketingHome() {
 
       <section className="marketing-cta-band relative overflow-hidden">
         <div className="marketing-cta-glow" aria-hidden />
-        <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-24 sm:px-6 md:flex-row md:items-end md:justify-between">
+        <div className="relative marketing-width flex flex-col gap-6 py-24 md:flex-row md:items-end md:justify-between">
           <div className="max-w-xl">
             <h2 className="font-[family-name:var(--font-marketing)] text-4xl font-bold tracking-tight text-white sm:text-5xl">
               Bereit für den digitalen Verein?
@@ -191,7 +191,7 @@ export function MarketingHome() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
+      <section className="marketing-width py-24">
         <p className="text-sm font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
           FAQ
         </p>

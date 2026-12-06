@@ -24,7 +24,7 @@ export default async function FunktionenPage() {
   return (
     <MarketingShell activePath="/funktionen">
       <MarketingJsonLd page="funktionen" />
-      <main className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
+      <main className="marketing-width py-20">
         <p className="text-sm font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
           Funktionen
         </p>
