@@ -115,7 +115,8 @@ export function MarketingHome() {
         <p className="mt-5 max-w-2xl text-lg leading-8 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)] sm:text-xl">
           Anmeldungen per Chat, Beiträge auf Papier, Platzbuchungen im Kopf des
           Platzwarts – wegaClub ersetzt das Stückwerk durch eine Plattform, die
-          Mitglieder und Vorstand gemeinsam nutzen.
+          Mitglieder und Vorstand gemeinsam nutzen. Belege für die Steuererklärung
+          und Mitgliedskarten gehen automatisch an die Mitglieder.
         </p>
       </section>
 

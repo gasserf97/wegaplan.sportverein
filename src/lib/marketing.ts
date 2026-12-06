@@ -5,7 +5,7 @@ export const MARKETING_COMPANY = "wegaPlan GmbH";
 export const MARKETING_TAGLINE =
   "Vereinssoftware für Sportvereine – Mitglieder, Kurse und Plätze online.";
 export const MARKETING_DESCRIPTION =
-  "wegaClub ist die Vereinssoftware für Sportvereine: Mitgliederverwaltung, Kursanmeldungen, Mitgliedschaften, Platzbuchung und Zahlungen – online, ohne Excel-Chaos.";
+  "wegaClub ist die Vereinssoftware für Sportvereine: Mitgliederverwaltung, Kursanmeldungen, Mitgliedschaften, Platzbuchung und Zahlungen – inkl. automatischer Einzahlungsbestätigungen und Mitgliedskarten per E-Mail.";
 export const MARKETING_CONTACT_EMAIL = "info@wegaplan.com";
 export const MARKETING_CONTACT_PHONE_IT = "+39 366 123 7571";
 export const MARKETING_CONTACT_PHONE_DE = "+49 151 24051882";
@@ -97,8 +97,8 @@ export const MARKETING_FEATURES = [
     slug: "mitgliedschaften",
     title: "Mitgliedschaften & Beiträge",
     summary:
-      "Vereinsbeitrag, Saisonkarten und Zusatzmitgliedschaften inkl. Verlängerung und Belegexport.",
-    keywords: ["Mitgliedsbeitrag online", "Saisonkarte Verein"],
+      "Vereinsbeitrag, Saisonkarten und Zusatzmitgliedschaften inkl. Verlängerung – Mitgliedskarte und Beitragsbestätigung gehen automatisch an die Mitglieder.",
+    keywords: ["Mitgliedsbeitrag online", "Saisonkarte Verein", "Mitgliedskarte E-Mail"],
   },
   {
     slug: "plaetze",
@@ -111,8 +111,19 @@ export const MARKETING_FEATURES = [
     slug: "zahlungen",
     title: "Zahlungen mit Stripe",
     summary:
-      "Kartenzahlung und Überweisung pro Sektion, Auszahlungen über Stripe Connect aufs Vereinskonto.",
-    keywords: ["Vereinsbeitrag Stripe", "Online-Zahlung Sportverein"],
+      "Kartenzahlung und Überweisung pro Sektion, Auszahlungen über Stripe Connect – nach Freischaltung erhält jedes Mitglied automatisch die Einzahlungsbestätigung.",
+    keywords: ["Vereinsbeitrag Stripe", "Online-Zahlung Sportverein", "Einzahlungsbestätigung"],
+  },
+  {
+    slug: "belege",
+    title: "Automatische Belege & Karten",
+    summary:
+      "Einzahlungsbestätigungen für die Steuererklärung, Kursbestätigungen und digitale Mitgliedskarten werden den Mitgliedern per E-Mail zugestellt – ohne manuellen Versand im Vorstand.",
+    keywords: [
+      "Einzahlungsbestätigung Verein",
+      "Mitgliedskarte per E-Mail",
+      "Steuererklärung Vereinsbeitrag",
+    ],
   },
   {
     slug: "mehrsprachig",
@@ -151,6 +162,11 @@ export const MARKETING_FAQS = [
     question: "Für wen eignet sich wegaClub?",
     answer:
       "Für Sportvereine mit Sektionen, Kursbetrieb und Platzbuchung – besonders in Südtirol und im deutsch-italienischen Raum. Ob Tennis, Volleyball oder Mehrspartenverein.",
+  },
+  {
+    question: "Erhalten Mitglieder automatisch Belege und Mitgliedskarten?",
+    answer:
+      "Ja. Nach Zahlung bzw. Freischaltung versendet wegaClub Einzahlungsbestätigungen (z. B. für die Steuererklärung), Kursbestätigungen und digitale Mitgliedskarten per E-Mail an die Mitglieder. Bei Familienmitgliedern ohne eigene E-Mail gehen die Dokumente an das Familienkonto. Der Vorstand muss nichts einzeln verschicken.",
   },
   {
     question: "Braucht der Verein eine eigene Website?",
