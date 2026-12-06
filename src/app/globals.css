@@ -176,3 +176,110 @@
     -webkit-print-color-adjust: exact !important;
   }
 }
+
+/* WegaClub Marketing-Website (Betreiber-Domain) */
+.marketing-site {
+  --wc-ink: #1f1e43;
+  --wc-bg: #f3f6fa;
+  --wc-panel: #ffffff;
+  --wc-pine: #0f766e;
+  --wc-signal: #e85d04;
+  --wc-field: #14261f;
+}
+
+.marketing-hero-atmosphere {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 20%, rgba(15, 118, 110, 0.45), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 15% 80%, rgba(232, 93, 4, 0.28), transparent 50%),
+    linear-gradient(145deg, #14261f 0%, #1f1e43 52%, #0b3b36 100%);
+  animation: marketing-atmosphere 18s ease-in-out infinite alternate;
+}
+
+.marketing-hero-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+}
+
+.marketing-reveal {
+  animation: marketing-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.marketing-reveal-delay {
+  animation-delay: 0.18s;
+}
+
+.marketing-product-stage {
+  position: relative;
+  min-height: 420px;
+}
+
+.marketing-product-window {
+  position: relative;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.2);
+  transform: perspective(1200px) rotateY(-8deg) rotateX(4deg);
+  animation: marketing-float 7s ease-in-out infinite;
+}
+
+.marketing-cta-band {
+  background: linear-gradient(120deg, #14261f, #1f1e43 55%, #0f766e);
+}
+
+.marketing-cta-glow {
+  position: absolute;
+  inset: auto -10% -40% 40%;
+  height: 220px;
+  background: radial-gradient(circle, rgba(232, 93, 4, 0.35), transparent 65%);
+  animation: marketing-atmosphere 12s ease-in-out infinite alternate;
+}
+
+@keyframes marketing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes marketing-float {
+  0%,
+  100% {
+    transform: perspective(1200px) rotateY(-8deg) rotateX(4deg) translateY(0);
+  }
+  50% {
+    transform: perspective(1200px) rotateY(-6deg) rotateX(3deg) translateY(-10px);
+  }
+}
+
+@keyframes marketing-atmosphere {
+  from {
+    filter: saturate(1);
+  }
+  to {
+    filter: saturate(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketing-reveal,
+  .marketing-reveal-delay,
+  .marketing-product-window,
+  .marketing-hero-atmosphere,
+  .marketing-cta-glow {
+    animation: none !important;
+  }
+}

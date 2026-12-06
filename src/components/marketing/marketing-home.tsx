@@ -1,0 +1,219 @@
+import Link from "next/link";
+import { MarketingJsonLd } from "@/components/marketing/marketing-json-ld";
+import { MarketingShell } from "@/components/marketing/marketing-shell";
+import {
+  MARKETING_BRAND,
+  MARKETING_FAQS,
+  MARKETING_FEATURES,
+  MARKETING_STEPS,
+  MARKETING_TAGLINE,
+} from "@/lib/marketing";
+
+export function MarketingHome() {
+  return (
+    <MarketingShell activePath="/">
+      <MarketingJsonLd page="home" />
+
+      <section className="marketing-hero relative isolate min-h-[calc(100svh-4.5rem)] overflow-hidden">
+        <div className="marketing-hero-atmosphere" aria-hidden />
+        <div className="marketing-hero-grain" aria-hidden />
+        <div className="relative mx-auto grid min-h-[calc(100svh-4.5rem)] w-full max-w-6xl items-end gap-10 px-4 pb-16 pt-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-20 lg:pt-10">
+          <div className="marketing-reveal space-y-6">
+            <p className="font-[family-name:var(--font-marketing)] text-5xl font-bold tracking-tight text-white sm:text-6xl lg:text-7xl">
+              {MARKETING_BRAND}
+            </p>
+            <h1 className="max-w-xl text-2xl leading-snug font-medium text-white/95 sm:text-3xl">
+              Vereinssoftware, die den Sportverein digital führt.
+            </h1>
+            <p className="max-w-lg text-base leading-7 text-white/75">
+              {MARKETING_TAGLINE} Mitglieder melden sich selbst an, zahlen online
+              und buchen Kurse sowie Plätze – der Vorstand behält den Überblick.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                href="/kontakt"
+                className="inline-flex h-12 items-center rounded-md bg-[var(--wc-signal)] px-5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
+              >
+                Demo anfragen
+              </Link>
+              <Link
+                href="/funktionen"
+                className="inline-flex h-12 items-center rounded-md border border-white/30 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+              >
+                Funktionen ansehen
+              </Link>
+            </div>
+          </div>
+
+          <div className="marketing-reveal marketing-reveal-delay relative hidden lg:block" aria-hidden>
+            <div className="marketing-product-stage">
+              <div className="marketing-product-window">
+                <div className="flex items-center gap-2 border-b border-black/5 px-4 py-3">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+                  <span className="ml-3 text-xs text-[var(--wc-ink)]/50">
+                    lajen.wegaclub.com
+                  </span>
+                </div>
+                <div className="space-y-4 p-5">
+                  <div className="flex items-end justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold tracking-[0.18em] text-[var(--wc-signal)] uppercase">
+                        ASC Lajen
+                      </p>
+                      <p className="mt-1 font-[family-name:var(--font-marketing)] text-2xl font-bold text-[var(--wc-ink)]">
+                        Kurse & Mitgliedschaften
+                      </p>
+                    </div>
+                    <span className="rounded-md bg-[var(--wc-ink)] px-3 py-1.5 text-xs font-semibold text-white">
+                      Mitglied werden
+                    </span>
+                  </div>
+                  <div className="grid gap-3">
+                    {["Tennis Saisonkarte", "Kinderturnen Frühling", "Volleyball Platz 2"].map(
+                      (title, index) => (
+                        <div
+                          key={title}
+                          className="flex items-center justify-between gap-3 border-b border-[var(--wc-ink)]/8 py-3 last:border-0"
+                        >
+                          <div>
+                            <p className="text-sm font-medium text-[var(--wc-ink)]">
+                              {title}
+                            </p>
+                            <p className="text-xs text-[var(--wc-ink)]/55">
+                              {index === 0
+                                ? "Mitgliedschaft · online zahlbar"
+                                : index === 1
+                                  ? "Kurs · Warteliste aktiv"
+                                  : "Platz · freie Slots"}
+                            </p>
+                          </div>
+                          <span className="text-xs font-semibold text-[var(--wc-pine)]">
+                            Öffnen
+                          </span>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
+        <p className="text-xs font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
+          Warum WegaClub
+        </p>
+        <h2 className="mt-3 max-w-2xl font-[family-name:var(--font-marketing)] text-3xl font-bold tracking-tight sm:text-4xl">
+          Weniger Verwaltung. Mehr Verein.
+        </h2>
+        <p className="mt-4 max-w-2xl text-base leading-7 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)]">
+          Anmeldungen per Chat, Beiträge auf Papier, Platzbuchungen im Kopf des
+          Platzwarts – WegaClub ersetzt das Stückwerk durch eine Plattform, die
+          Mitglieder und Vorstand gemeinsam nutzen.
+        </p>
+      </section>
+
+      <section className="border-y border-[color:color-mix(in_oklab,var(--wc-ink)_10%,transparent)] bg-[var(--wc-panel)]">
+        <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
+          <p className="text-xs font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
+            Funktionen
+          </p>
+          <h2 className="mt-3 max-w-2xl font-[family-name:var(--font-marketing)] text-3xl font-bold tracking-tight sm:text-4xl">
+            Alles für den Sportverein – in einem System.
+          </h2>
+          <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {MARKETING_FEATURES.map((feature) => (
+              <li key={feature.slug} className="border-t border-[var(--wc-ink)]/10 pt-5">
+                <h3 className="font-[family-name:var(--font-marketing)] text-xl font-bold">
+                  {feature.title}
+                </h3>
+                <p className="mt-3 text-sm leading-6 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)]">
+                  {feature.summary}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/funktionen"
+            className="mt-10 inline-flex text-sm font-semibold text-[var(--wc-pine)] underline-offset-4 hover:underline"
+          >
+            Alle Funktionen im Detail
+          </Link>
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
+        <p className="text-xs font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
+          So läuft der Start
+        </p>
+        <h2 className="mt-3 max-w-2xl font-[family-name:var(--font-marketing)] text-3xl font-bold tracking-tight sm:text-4xl">
+          In drei Schritten live.
+        </h2>
+        <ol className="mt-12 grid gap-8 md:grid-cols-3">
+          {MARKETING_STEPS.map((item) => (
+            <li key={item.step} className="relative">
+              <p className="font-[family-name:var(--font-marketing)] text-4xl font-bold text-[var(--wc-signal)]">
+                {item.step}
+              </p>
+              <h3 className="mt-3 text-lg font-semibold">{item.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)]">
+                {item.text}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="marketing-cta-band relative overflow-hidden">
+        <div className="marketing-cta-glow" aria-hidden />
+        <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-20 sm:px-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-xl">
+            <h2 className="font-[family-name:var(--font-marketing)] text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Bereit für den digitalen Verein?
+            </h2>
+            <p className="mt-4 text-base leading-7 text-white/75">
+              Wir zeigen euch WegaClub in einer kurzen Demo – abgestimmt auf
+              eure Sektionen, Kurse und Plätze.
+            </p>
+          </div>
+          <Link
+            href="/kontakt"
+            className="inline-flex h-12 shrink-0 items-center rounded-md bg-white px-5 text-sm font-semibold text-[var(--wc-ink)] transition-transform hover:-translate-y-0.5"
+          >
+            Kontakt aufnehmen
+          </Link>
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
+        <p className="text-xs font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
+          FAQ
+        </p>
+        <h2 className="mt-3 font-[family-name:var(--font-marketing)] text-3xl font-bold tracking-tight sm:text-4xl">
+          Häufige Fragen zur Vereinssoftware
+        </h2>
+        <div className="mt-10 divide-y divide-[var(--wc-ink)]/10 border-y border-[var(--wc-ink)]/10">
+          {MARKETING_FAQS.map((item) => (
+            <details key={item.question} className="group py-5">
+              <summary className="cursor-pointer list-none font-semibold marker:content-none [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center justify-between gap-4">
+                  {item.question}
+                  <span className="text-[var(--wc-pine)] transition-transform group-open:rotate-45">
+                    +
+                  </span>
+                </span>
+              </summary>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)]">
+                {item.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </MarketingShell>
+  );
+}

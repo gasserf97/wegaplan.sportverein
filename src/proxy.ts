@@ -15,6 +15,7 @@ import {
   publicUrlFromRequest,
   slugFromHost,
 } from "@/lib/host";
+import { isPlatformPublicPath } from "@/lib/marketing";
 import { demoClubSlug, isShowcaseMode } from "@/lib/showcase";
 
 /** Gleicher Name wie PLATFORM_COOKIE – hier ohne Prisma/bcrypt importieren. */
@@ -102,7 +103,14 @@ export async function proxy(request: NextRequest) {
       );
       return withSessionRenewal(request, response);
     }
-    return NextResponse.redirect(publicUrlFromRequest(request, "/vereine"));
+    // Öffentliche Marketing-Website auf der Betreiber-Domain.
+    if (isPlatformPublicPath(path)) {
+      return withSessionRenewal(
+        request,
+        NextResponse.next({ request: { headers: requestHeaders } }),
+      );
+    }
+    return NextResponse.redirect(publicUrlFromRequest(request, "/"));
   }
   if (request.method === "GET" && slugFromHost(host) && path.startsWith("/vereine")) {
     return NextResponse.redirect(publicUrlFromRequest(request, "/"));

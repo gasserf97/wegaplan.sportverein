@@ -1,0 +1,76 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { MarketingJsonLd } from "@/components/marketing/marketing-json-ld";
+import { MarketingShell } from "@/components/marketing/marketing-shell";
+import { MARKETING_FEATURES } from "@/lib/marketing";
+import {
+  marketingMetadata,
+  requireMarketingHost,
+} from "@/lib/marketing-page";
+
+export async function generateMetadata(): Promise<Metadata> {
+  await requireMarketingHost();
+  return marketingMetadata({
+    title: "Funktionen der Vereinssoftware",
+    description:
+      "Mitgliederverwaltung, Kursanmeldungen, Mitgliedschaften, Platzbuchung und Stripe-Zahlungen: alle Funktionen von WegaClub im Überblick.",
+    path: "/funktionen",
+  });
+}
+
+export default async function FunktionenPage() {
+  await requireMarketingHost();
+
+  return (
+    <MarketingShell activePath="/funktionen">
+      <MarketingJsonLd page="funktionen" />
+      <main className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+        <p className="text-xs font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
+          Funktionen
+        </p>
+        <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-marketing)] text-4xl font-bold tracking-tight sm:text-5xl">
+          Vereinssoftware mit Fokus auf den Sportalltag
+        </h1>
+        <p className="mt-4 max-w-2xl text-base leading-7 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)]">
+          WegaClub verbindet Verwaltung und Mitgliederportal. Admins pflegen
+          Sektionen und Angebote, Mitglieder erledigen Anmeldung, Zahlung und
+          Buchung selbst.
+        </p>
+
+        <div className="mt-14 space-y-14">
+          {MARKETING_FEATURES.map((feature) => (
+            <article
+              key={feature.slug}
+              id={feature.slug}
+              className="grid gap-4 border-t border-[var(--wc-ink)]/10 pt-8 md:grid-cols-[0.9fr_1.1fr]"
+            >
+              <h2 className="font-[family-name:var(--font-marketing)] text-2xl font-bold sm:text-3xl">
+                {feature.title}
+              </h2>
+              <div>
+                <p className="text-base leading-7 text-[color:color-mix(in_oklab,var(--wc-ink)_72%,transparent)]">
+                  {feature.summary}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-16 flex flex-wrap gap-3">
+          <Link
+            href="/kontakt"
+            className="inline-flex h-12 items-center rounded-md bg-[var(--wc-signal)] px-5 text-sm font-semibold text-white"
+          >
+            Demo anfragen
+          </Link>
+          <Link
+            href="/preise"
+            className="inline-flex h-12 items-center rounded-md border border-[var(--wc-ink)]/15 px-5 text-sm font-semibold"
+          >
+            Zu den Preisen
+          </Link>
+        </div>
+      </main>
+    </MarketingShell>
+  );
+}
