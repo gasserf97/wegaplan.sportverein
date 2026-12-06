@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return marketingMetadata({
     title: "Funktionen der Vereinssoftware",
     description:
-      "Mitgliederverwaltung, Kursanmeldungen, Mitgliedschaften, Platzbuchung und Stripe-Zahlungen: alle Funktionen von wegaClub im Überblick.",
+      "Mitgliederverwaltung, Kursanmeldungen, Mitgliedschaften, Platzbuchung, Stripe-Zahlungen sowie automatische Einzahlungsbestätigungen und Mitgliedskarten per E-Mail: alle Funktionen von wegaClub im Überblick.",
     path: "/funktionen",
   });
 }
@@ -34,7 +34,8 @@ export default async function FunktionenPage() {
         <p className="mt-5 max-w-2xl text-lg leading-8 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)] sm:text-xl">
           wegaClub verbindet Verwaltung und Mitgliederportal. Admins pflegen
           Sektionen und Angebote, Mitglieder erledigen Anmeldung, Zahlung und
-          Buchung selbst.
+          Buchung selbst – und erhalten automatisch Einzahlungsbestätigungen,
+          Kursbestätigungen und digitale Mitgliedskarten per E-Mail.
         </p>
 
         <div className="mt-14 space-y-14">
