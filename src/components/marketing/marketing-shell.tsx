@@ -10,9 +10,12 @@ import {
 export function MarketingShell({
   children,
   activePath = "/",
+  overlayHeader = false,
 }: {
   children: React.ReactNode;
   activePath?: string;
+  /** Startseite: Header liegt über dem vollflächigen Hero. */
+  overlayHeader?: boolean;
 }) {
   return (
     <div className="marketing-site min-h-full bg-[var(--wc-bg)] text-[var(--wc-ink)]">
@@ -22,7 +25,13 @@ export function MarketingShell({
       >
         Zum Inhalt springen
       </a>
-      <header className="relative z-20 border-b border-[color:color-mix(in_oklab,var(--wc-ink)_12%,transparent)] bg-[var(--wc-panel)]/90 backdrop-blur">
+      <header
+        className={
+          overlayHeader
+            ? "absolute inset-x-0 top-0 z-30 border-b border-white/10 bg-transparent"
+            : "relative z-20 border-b border-[color:color-mix(in_oklab,var(--wc-ink)_12%,transparent)] bg-[var(--wc-panel)]/90 backdrop-blur"
+        }
+      >
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link
             href="/"
@@ -30,7 +39,7 @@ export function MarketingShell({
             aria-label={`${MARKETING_BRAND} Startseite`}
           >
             <MarketingLogo
-              variant="light"
+              variant={overlayHeader ? "dark" : "light"}
               className="h-8 w-auto sm:h-10"
               priority
             />
@@ -43,9 +52,13 @@ export function MarketingShell({
                   key={item.href}
                   href={item.href}
                   className={
-                    active
-                      ? "text-base font-semibold text-[var(--wc-ink)]"
-                      : "text-base text-[color:color-mix(in_oklab,var(--wc-ink)_65%,transparent)] transition-colors hover:text-[var(--wc-ink)]"
+                    overlayHeader
+                      ? active
+                        ? "text-base font-semibold text-white"
+                        : "text-base text-white/75 transition-colors hover:text-white"
+                      : active
+                        ? "text-base font-semibold text-[var(--wc-ink)]"
+                        : "text-base text-[color:color-mix(in_oklab,var(--wc-ink)_65%,transparent)] transition-colors hover:text-[var(--wc-ink)]"
                   }
                   aria-current={active ? "page" : undefined}
                 >

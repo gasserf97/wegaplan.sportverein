@@ -11,17 +11,17 @@ import {
 
 export function MarketingHome() {
   return (
-    <MarketingShell activePath="/">
+    <MarketingShell activePath="/" overlayHeader>
       <MarketingJsonLd page="home" />
 
-      <section className="marketing-hero relative isolate min-h-[calc(100svh-5rem)] overflow-hidden">
+      <section className="marketing-hero relative isolate min-h-svh overflow-hidden">
         <div className="marketing-hero-atmosphere" aria-hidden />
         <div className="marketing-hero-grain" aria-hidden />
-        <div className="relative mx-auto grid min-h-[calc(100svh-5rem)] w-full max-w-6xl items-end gap-10 px-4 pb-16 pt-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-20 lg:pt-10">
+        <div className="relative mx-auto grid min-h-svh w-full max-w-6xl items-center gap-10 px-4 pb-16 pt-28 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:pb-20 lg:pt-24">
           <div className="marketing-reveal space-y-7">
             <MarketingLogo
               variant="dark"
-              className="h-14 w-auto sm:h-20 lg:h-24"
+              className="h-16 w-auto sm:h-20 lg:h-24"
               priority
             />
             <h1 className="max-w-xl text-3xl leading-snug font-medium text-white/95 sm:text-4xl">

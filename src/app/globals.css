@@ -189,6 +189,12 @@
   line-height: 1.65;
 }
 
+.marketing-hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
 .marketing-hero-atmosphere {
   position: absolute;
   inset: 0;
