@@ -57,6 +57,8 @@ export function isPlatformPublicPath(pathname: string) {
   if (path === "/icon" || path.startsWith("/icon/")) return true;
   if (path === "/apple-icon" || path.startsWith("/apple-icon")) return true;
   if (path === "/favicon.ico") return true;
+  if (path === "/apple-touch-icon.png") return true;
+  if (path.startsWith("/wegaclub-")) return true;
   return false;
 }
 

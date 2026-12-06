@@ -39,8 +39,13 @@ export function MarketingShell({
             aria-label={`${MARKETING_BRAND} Startseite`}
           >
             <MarketingLogo
+              variant="mark"
+              className="h-9 w-9 sm:hidden"
+              priority
+            />
+            <MarketingLogo
               variant={overlayHeader ? "dark" : "light"}
-              className="h-8 w-auto sm:h-10"
+              className="hidden h-8 w-auto sm:block sm:h-10"
               priority
             />
           </Link>

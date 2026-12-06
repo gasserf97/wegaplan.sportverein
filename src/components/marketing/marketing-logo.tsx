@@ -2,7 +2,7 @@ import Image from "next/image";
 import { MARKETING_BRAND } from "@/lib/marketing";
 
 type MarketingLogoProps = {
-  variant?: "light" | "dark";
+  variant?: "light" | "dark" | "mark";
   className?: string;
   priority?: boolean;
 };
@@ -17,6 +17,11 @@ const SOURCES = {
     src: "/wegaclub-logo-on-dark.png",
     width: 1509,
     height: 359,
+  },
+  mark: {
+    src: "/wegaclub-icon.png",
+    width: 584,
+    height: 584,
   },
 } as const;
 

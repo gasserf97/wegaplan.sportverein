@@ -72,8 +72,13 @@ export async function generateMetadata(): Promise<Metadata> {
       description: MARKETING_DESCRIPTION,
       applicationName: MARKETING_BRAND,
       icons: {
-        icon: [{ url: "/wegaclub-logo-mark.png" }],
-        apple: [{ url: "/wegaclub-logo-mark.png" }],
+        icon: [
+          { url: "/wegaclub-icon-48.png", sizes: "48x48", type: "image/png" },
+          { url: "/wegaclub-icon-192.png", sizes: "192x192", type: "image/png" },
+          { url: "/wegaclub-icon-512.png", sizes: "512x512", type: "image/png" },
+        ],
+        shortcut: [{ url: "/wegaclub-favicon.ico" }],
+        apple: [{ url: "/wegaclub-apple-touch-icon.png", sizes: "180x180" }],
       },
     };
   }
