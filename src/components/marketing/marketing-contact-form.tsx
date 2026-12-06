@@ -17,17 +17,17 @@ export function MarketingContactForm() {
   return (
     <form action={formAction} className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="grid gap-1.5 text-sm">
+        <label className="grid gap-1.5 text-base">
           <span className="font-medium">Name</span>
           <input
             name="name"
             required
             maxLength={120}
             autoComplete="name"
-            className="h-11 rounded-md border border-[var(--wc-ink)]/15 bg-white px-3 outline-none ring-[var(--wc-pine)] focus:ring-2"
+            className="h-12 rounded-md border border-[var(--wc-ink)]/15 bg-white px-3 outline-none ring-[var(--wc-pine)] focus:ring-2"
           />
         </label>
-        <label className="grid gap-1.5 text-sm">
+        <label className="grid gap-1.5 text-base">
           <span className="font-medium">E-Mail</span>
           <input
             name="email"
@@ -35,19 +35,19 @@ export function MarketingContactForm() {
             required
             maxLength={200}
             autoComplete="email"
-            className="h-11 rounded-md border border-[var(--wc-ink)]/15 bg-white px-3 outline-none ring-[var(--wc-pine)] focus:ring-2"
+            className="h-12 rounded-md border border-[var(--wc-ink)]/15 bg-white px-3 outline-none ring-[var(--wc-pine)] focus:ring-2"
           />
         </label>
       </div>
-      <label className="grid gap-1.5 text-sm">
+      <label className="grid gap-1.5 text-base">
         <span className="font-medium">Verein (optional)</span>
         <input
           name="club"
           maxLength={160}
-          className="h-11 rounded-md border border-[var(--wc-ink)]/15 bg-white px-3 outline-none ring-[var(--wc-pine)] focus:ring-2"
+          className="h-12 rounded-md border border-[var(--wc-ink)]/15 bg-white px-3 outline-none ring-[var(--wc-pine)] focus:ring-2"
         />
       </label>
-      <label className="grid gap-1.5 text-sm">
+      <label className="grid gap-1.5 text-base">
         <span className="font-medium">Nachricht</span>
         <textarea
           name="message"
@@ -70,8 +70,8 @@ export function MarketingContactForm() {
         <p
           className={
             state.ok
-              ? "text-sm text-[var(--wc-pine)]"
-              : "text-sm text-[var(--wc-signal)]"
+              ? "text-base text-[var(--wc-pine)]"
+              : "text-base text-[var(--wc-signal)]"
           }
           role="status"
         >
@@ -81,7 +81,7 @@ export function MarketingContactForm() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-12 w-fit items-center rounded-md bg-[var(--wc-signal)] px-5 text-sm font-semibold text-white disabled:opacity-60"
+        className="inline-flex h-14 w-fit items-center rounded-md bg-[var(--wc-signal)] px-6 text-lg font-semibold text-white disabled:opacity-60"
       >
         {pending ? "Wird gesendet…" : "Nachricht senden"}
       </button>

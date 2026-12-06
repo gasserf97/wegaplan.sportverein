@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return marketingMetadata({
     title: "Preise für Sportvereine",
     description:
-      "Transparente Preise für WegaClub: persönliches Angebot je nach Vereinsgröße, Modulen und Zahlungsvolumen – ohne versteckte Setup-Fallen.",
+      "Transparente Preise für wegaClub: persönliches Angebot je nach Vereinsgröße, Modulen und Zahlungsvolumen – ohne versteckte Setup-Fallen.",
     path: "/preise",
   });
 }
@@ -23,14 +23,14 @@ export default async function PreisePage() {
   return (
     <MarketingShell activePath="/preise">
       <MarketingJsonLd page="preise" />
-      <main className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-        <p className="text-xs font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
+      <main className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
+        <p className="text-sm font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
           Preise
         </p>
-        <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-marketing)] text-4xl font-bold tracking-tight sm:text-5xl">
+        <h1 className="mt-3 max-w-3xl font-[family-name:var(--font-marketing)] text-5xl font-bold tracking-tight sm:text-6xl">
           Fairer Preis für euren Verein
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)]">
+        <p className="mt-5 max-w-2xl text-lg leading-8 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)] sm:text-xl">
           Jeder Sportverein ist anders: Mitgliederzahl, Sektionen, Platzbuchung,
           Kursvolumen. Deshalb gibt es kein Einheitsabo von der Stange – sondern
           ein klares Angebot nach einem kurzen Gespräch.
@@ -52,10 +52,10 @@ export default async function PreisePage() {
             },
           ].map((item) => (
             <li key={item.title}>
-              <h2 className="font-[family-name:var(--font-marketing)] text-xl font-bold">
+              <h2 className="font-[family-name:var(--font-marketing)] text-2xl font-bold">
                 {item.title}
               </h2>
-              <p className="mt-3 text-sm leading-6 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)]">
+              <p className="mt-3 text-base leading-7 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)] sm:text-lg sm:leading-8">
                 {item.text}
               </p>
             </li>
@@ -63,10 +63,10 @@ export default async function PreisePage() {
         </ul>
 
         <section className="mt-16 max-w-2xl">
-          <h2 className="font-[family-name:var(--font-marketing)] text-2xl font-bold">
+          <h2 className="font-[family-name:var(--font-marketing)] text-3xl font-bold">
             So entsteht euer Angebot
           </h2>
-          <ol className="mt-6 space-y-4 text-sm leading-6 text-[color:color-mix(in_oklab,var(--wc-ink)_72%,transparent)]">
+          <ol className="mt-6 space-y-4 text-base leading-7 text-[color:color-mix(in_oklab,var(--wc-ink)_72%,transparent)] sm:text-lg sm:leading-8">
             <li>
               <strong className="text-[var(--wc-ink)]">1.</strong> Kurz euren
               Verein und die gewünschten Module schildern.
@@ -84,7 +84,7 @@ export default async function PreisePage() {
 
         <Link
           href="/kontakt"
-          className="mt-10 inline-flex h-12 items-center rounded-md bg-[var(--wc-signal)] px-5 text-sm font-semibold text-white"
+          className="mt-10 inline-flex h-14 items-center rounded-md bg-[var(--wc-signal)] px-6 text-lg font-semibold text-white"
         >
           Angebot anfragen
         </Link>

@@ -33,14 +33,14 @@ export default async function PrivacyPage() {
     const content = getMarketingPrivacyContent();
     return (
       <MarketingShell activePath="/datenschutz">
-        <main className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
-          <p className="text-xs font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
+        <main className="mx-auto w-full max-w-3xl px-4 py-20 sm:px-6">
+          <p className="text-sm font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
             {content.updatedLabel}: {content.updatedAt}
           </p>
-          <h1 className="mt-3 font-[family-name:var(--font-marketing)] text-4xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="mt-3 font-[family-name:var(--font-marketing)] text-5xl font-bold tracking-tight sm:text-6xl">
             {content.title}
           </h1>
-          <div className="mt-6 space-y-4 text-base leading-7 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)]">
+          <div className="mt-6 space-y-4 text-lg leading-8 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)]">
             {content.intro.map((paragraph) => (
               <p key={paragraph.slice(0, 48)}>{paragraph}</p>
             ))}
@@ -48,13 +48,13 @@ export default async function PrivacyPage() {
           <div className="mt-10 space-y-10">
             {content.sections.map((section) => (
               <section key={section.heading} className="space-y-3">
-                <h2 className="font-heading text-xl text-[var(--wc-ink)] sm:text-2xl">
+                <h2 className="font-heading text-2xl text-[var(--wc-ink)] sm:text-3xl">
                   {section.heading}
                 </h2>
                 {section.paragraphs.map((paragraph) => (
                   <p
                     key={paragraph.slice(0, 48)}
-                    className="text-sm leading-7 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)] sm:text-base"
+                    className="text-base leading-8 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)] sm:text-lg"
                   >
                     {paragraph}
                   </p>

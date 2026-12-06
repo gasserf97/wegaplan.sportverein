@@ -177,7 +177,7 @@
   }
 }
 
-/* WegaClub Marketing-Website (Betreiber-Domain) */
+/* wegaClub Marketing-Website (Betreiber-Domain) */
 .marketing-site {
   --wc-ink: #1f1e43;
   --wc-bg: #f3f6fa;
@@ -185,6 +185,8 @@
   --wc-pine: #0f766e;
   --wc-signal: #e85d04;
   --wc-field: #14261f;
+  font-size: 1.125rem;
+  line-height: 1.65;
 }
 
 .marketing-hero-atmosphere {

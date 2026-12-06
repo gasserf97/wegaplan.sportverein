@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return marketingMetadata({
     title: "Kontakt & Demo",
     description:
-      "Demo von WegaClub anfragen: schreibt an info@wegaplan.com oder nutzt das Kontaktformular – wir melden uns persönlich.",
+      "Demo von wegaClub anfragen: schreibt an info@wegaplan.com oder nutzt das Kontaktformular – wir melden uns persönlich.",
     path: "/kontakt",
   });
 }
@@ -29,20 +29,20 @@ export default async function KontaktPage() {
   return (
     <MarketingShell activePath="/kontakt">
       <MarketingJsonLd page="kontakt" />
-      <main className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr]">
+      <main className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
-          <p className="text-xs font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
+          <p className="text-sm font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
             Kontakt
           </p>
-          <h1 className="mt-3 font-[family-name:var(--font-marketing)] text-4xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="mt-3 font-[family-name:var(--font-marketing)] text-5xl font-bold tracking-tight sm:text-6xl">
             Lass uns euren Verein digital aufsetzen
           </h1>
-          <p className="mt-4 text-base leading-7 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)]">
+          <p className="mt-5 text-lg leading-8 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)] sm:text-xl">
             Erzähl kurz von Mitgliedern, Sektionen und was euch heute Zeit
             kostet. Wir melden uns mit Terminvorschlag für eine Demo.
           </p>
 
-          <dl className="mt-10 space-y-5 text-sm">
+          <dl className="mt-10 space-y-5 text-base">
             <div>
               <dt className="font-semibold">E-Mail</dt>
               <dd className="mt-1">
@@ -85,10 +85,10 @@ export default async function KontaktPage() {
         </div>
 
         <div className="rounded-xl border border-[var(--wc-ink)]/10 bg-[var(--wc-panel)] p-6 sm:p-8">
-          <h2 className="font-[family-name:var(--font-marketing)] text-2xl font-bold">
+          <h2 className="font-[family-name:var(--font-marketing)] text-3xl font-bold">
             Nachricht senden
           </h2>
-          <p className="mt-2 text-sm text-[color:color-mix(in_oklab,var(--wc-ink)_65%,transparent)]">
+          <p className="mt-2 text-base text-[color:color-mix(in_oklab,var(--wc-ink)_65%,transparent)]">
             Pflichtfelder reichen – wir brauchen keine langen Briefings.
           </p>
           <div className="mt-6">

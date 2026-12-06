@@ -27,17 +27,17 @@ export default async function ImpressumPage() {
 
   return (
     <MarketingShell activePath="/impressum">
-      <main className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
-        <p className="text-xs font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
+      <main className="mx-auto w-full max-w-3xl px-4 py-20 sm:px-6">
+        <p className="text-sm font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
           Rechtliches
         </p>
-        <h1 className="mt-3 font-[family-name:var(--font-marketing)] text-4xl font-bold tracking-tight sm:text-5xl">
+        <h1 className="mt-3 font-[family-name:var(--font-marketing)] text-5xl font-bold tracking-tight sm:text-6xl">
           Impressum
         </h1>
 
-        <div className="mt-10 space-y-8 text-sm leading-7 text-[color:color-mix(in_oklab,var(--wc-ink)_75%,transparent)]">
+        <div className="mt-10 space-y-8 text-base leading-8 text-[color:color-mix(in_oklab,var(--wc-ink)_75%,transparent)]">
           <section>
-            <h2 className="font-heading text-xl text-[var(--wc-ink)]">
+            <h2 className="font-heading text-2xl text-[var(--wc-ink)]">
               Angaben gemäß § 5 TMG
             </h2>
             <p className="mt-3">
@@ -50,7 +50,7 @@ export default async function ImpressumPage() {
           </section>
 
           <section>
-            <h2 className="font-heading text-xl text-[var(--wc-ink)]">Kontakt</h2>
+            <h2 className="font-heading text-2xl text-[var(--wc-ink)]">Kontakt</h2>
             <p className="mt-3">
               E-Mail:{" "}
               <a
@@ -67,7 +67,7 @@ export default async function ImpressumPage() {
           </section>
 
           <section>
-            <h2 className="font-heading text-xl text-[var(--wc-ink)]">
+            <h2 className="font-heading text-2xl text-[var(--wc-ink)]">
               Produkt
             </h2>
             <p className="mt-3">
@@ -80,7 +80,7 @@ export default async function ImpressumPage() {
           </section>
 
           <section>
-            <h2 className="font-heading text-xl text-[var(--wc-ink)]">
+            <h2 className="font-heading text-2xl text-[var(--wc-ink)]">
               Haftung für Inhalte
             </h2>
             <p className="mt-3">

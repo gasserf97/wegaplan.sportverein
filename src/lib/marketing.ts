@@ -1,11 +1,11 @@
 import { platformDomain } from "@/lib/host";
 
-export const MARKETING_BRAND = "WegaClub";
+export const MARKETING_BRAND = "wegaClub";
 export const MARKETING_COMPANY = "wegaPlan GmbH";
 export const MARKETING_TAGLINE =
   "Vereinssoftware für Sportvereine – Mitglieder, Kurse und Plätze online.";
 export const MARKETING_DESCRIPTION =
-  "WegaClub ist die Vereinssoftware für Sportvereine: Mitgliederverwaltung, Kursanmeldungen, Mitgliedschaften, Platzbuchung und Zahlungen – online, ohne Excel-Chaos.";
+  "wegaClub ist die Vereinssoftware für Sportvereine: Mitgliederverwaltung, Kursanmeldungen, Mitgliedschaften, Platzbuchung und Zahlungen – online, ohne Excel-Chaos.";
 export const MARKETING_CONTACT_EMAIL = "info@wegaplan.com";
 export const MARKETING_CONTACT_PHONE_IT = "+39 366 123 7571";
 export const MARKETING_CONTACT_PHONE_DE = "+49 151 24051882";
@@ -141,12 +141,12 @@ export const MARKETING_STEPS = [
 
 export const MARKETING_FAQS = [
   {
-    question: "Was ist WegaClub?",
+    question: "Was ist wegaClub?",
     answer:
-      "WegaClub ist die Vereinssoftware von wegaPlan für Sportvereine. Mitglieder verwalten, Kurse und Mitgliedschaften verkaufen, Plätze reservieren und online bezahlen – in einer Plattform.",
+      "wegaClub ist die Vereinssoftware von wegaPlan für Sportvereine. Mitglieder verwalten, Kurse und Mitgliedschaften verkaufen, Plätze reservieren und online bezahlen – in einer Plattform.",
   },
   {
-    question: "Für wen eignet sich WegaClub?",
+    question: "Für wen eignet sich wegaClub?",
     answer:
       "Für Sportvereine mit Sektionen, Kursbetrieb und Platzbuchung – besonders in Südtirol und im deutsch-italienischen Raum. Ob Tennis, Volleyball oder Mehrspartenverein.",
   },
