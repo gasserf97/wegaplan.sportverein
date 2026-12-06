@@ -16,11 +16,11 @@ export const MARKETING_ADDRESS_LINES = [
   "Deutschland",
 ] as const;
 
-/** Öffentlicher Beispiel-Sportverein zum Ausprobieren. */
-export const MARKETING_DEMO_CLUB_URL = "https://lajen.wegaclub.com";
-export const MARKETING_DEMO_CLUB_LABEL = "Beispielverein ansehen";
+/** Öffentlicher Demo-Sportverein zum Ausprobieren. */
+export const MARKETING_DEMO_CLUB_URL = "https://asclajen-6y0m.onrender.com";
+export const MARKETING_DEMO_CLUB_LABEL = "Demo-Verein ansehen";
 export const MARKETING_DEMO_CLUB_NAME = "ASC Lajen Raiffeisen";
-export const MARKETING_DEMO_CLUB_HOST = "lajen.wegaclub.com";
+export const MARKETING_DEMO_CLUB_HOST = "asclajen-6y0m.onrender.com";
 
 /** Öffentliche Origin der Marketing-Site (ohne Request-Header). */
 export function marketingOrigin() {
@@ -182,7 +182,7 @@ export const MARKETING_FAQS = [
   {
     question: "Kann man wegaClub vorher ausprobieren?",
     answer:
-      "Ja. Den Beispiel-Sportverein ASC Lajen Raiffeisen erreicht ihr unter lajen.wegaclub.com – mit Demozugängen auf der Startseite. Für euren eigenen Verein schreibt kurz an info@wegaplan.com.",
+      "Ja. Den Demo-Verein ASC Lajen Raiffeisen erreicht ihr unter asclajen-6y0m.onrender.com – mit Demozugängen auf der Startseite. Für euren eigenen Verein schreibt kurz an info@wegaplan.com.",
   },
   {
     question: "Wie starten wir?",
