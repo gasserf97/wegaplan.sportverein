@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { MarketingJsonLd } from "@/components/marketing/marketing-json-ld";
 import { MarketingLogo } from "@/components/marketing/marketing-logo";
@@ -136,6 +137,38 @@ export function MarketingHome() {
           Mitglieder und Vorstand gemeinsam nutzen. Belege für die Steuererklärung
           und Mitgliedskarten gehen automatisch an die Mitglieder.
         </p>
+      </section>
+
+      <section className="marketing-width pb-24">
+        <div className="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14">
+          <div>
+            <p className="text-sm font-semibold tracking-[0.2em] text-[var(--wc-pine)] uppercase">
+              Familie
+            </p>
+            <h2 className="mt-3 font-[family-name:var(--font-marketing)] text-4xl font-bold tracking-tight sm:text-5xl">
+              Eine Buchung. Mehrere Familienmitglieder.
+            </h2>
+            <p className="mt-5 text-lg leading-8 text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)] sm:text-xl">
+              Eltern wählen im Familienkonto einfach aus, für wen gebucht wird –
+              Kinder und Partner inklusive. Ein Checkout, eine Zahlung, alle
+              Bestätigungen und Belege landen automatisch bei den richtigen
+              Personen.
+            </p>
+          </div>
+          <figure className="overflow-hidden rounded-2xl border border-[var(--wc-ink)]/10 bg-white shadow-[0_24px_60px_-28px_rgba(16,30,38,0.35)]">
+            <Image
+              src="/wegaclub-family-booking.jpg"
+              alt="Buchung für mehrere Familienmitglieder: Personen auswählen und in einem Schritt bezahlen"
+              width={1280}
+              height={720}
+              className="h-auto w-full"
+              sizes="(min-width: 1024px) 560px, 100vw"
+            />
+            <figcaption className="border-t border-[var(--wc-ink)]/8 px-5 py-3 text-sm text-[color:color-mix(in_oklab,var(--wc-ink)_55%,transparent)]">
+              Beispiel: Kurs für Elternteil und Kinder in einer Zahlung buchen
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
       <section className="border-y border-[color:color-mix(in_oklab,var(--wc-ink)_10%,transparent)] bg-[var(--wc-panel)]">
