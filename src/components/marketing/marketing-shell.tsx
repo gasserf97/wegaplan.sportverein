@@ -4,6 +4,8 @@ import {
   MARKETING_BRAND,
   MARKETING_COMPANY,
   MARKETING_CONTACT_EMAIL,
+  MARKETING_DEMO_CLUB_LABEL,
+  MARKETING_DEMO_CLUB_URL,
   MARKETING_NAV,
 } from "@/lib/marketing";
 
@@ -71,19 +73,23 @@ export function MarketingShell({
                 </Link>
               );
             })}
-            <Link
-              href="/kontakt"
+            <a
+              href={MARKETING_DEMO_CLUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex h-11 items-center rounded-md bg-[var(--wc-signal)] px-5 text-base font-semibold text-white transition-transform hover:-translate-y-0.5"
             >
-              Demo anfragen
-            </Link>
+              {MARKETING_DEMO_CLUB_LABEL}
+            </a>
           </nav>
-          <Link
-            href="/kontakt"
+          <a
+            href={MARKETING_DEMO_CLUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex h-11 items-center rounded-md bg-[var(--wc-signal)] px-4 text-base font-semibold text-white md:hidden"
           >
-            Demo
-          </Link>
+            Beispiel
+          </a>
         </div>
       </header>
 
@@ -110,6 +116,16 @@ export function MarketingShell({
                   </Link>
                 </li>
               ))}
+              <li>
+                <a
+                  href={MARKETING_DEMO_CLUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline"
+                >
+                  {MARKETING_DEMO_CLUB_LABEL}
+                </a>
+              </li>
             </ul>
           </div>
           <div>

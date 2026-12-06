@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingJsonLd } from "@/components/marketing/marketing-json-ld";
 import { MarketingShell } from "@/components/marketing/marketing-shell";
-import { MARKETING_FEATURES } from "@/lib/marketing";
+import {
+  MARKETING_DEMO_CLUB_LABEL,
+  MARKETING_DEMO_CLUB_URL,
+  MARKETING_FEATURES,
+} from "@/lib/marketing";
 import {
   marketingMetadata,
   requireMarketingHost,
@@ -58,17 +62,25 @@ export default async function FunktionenPage() {
         </div>
 
         <div className="mt-16 flex flex-wrap gap-3">
-          <Link
-            href="/kontakt"
+          <a
+            href={MARKETING_DEMO_CLUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex h-14 items-center rounded-md bg-[var(--wc-signal)] px-6 text-lg font-semibold text-white"
           >
-            Demo anfragen
-          </Link>
+            {MARKETING_DEMO_CLUB_LABEL}
+          </a>
           <Link
             href="/preise"
             className="inline-flex h-14 items-center rounded-md border border-[var(--wc-ink)]/15 px-6 text-lg font-semibold"
           >
             Zu den Preisen
+          </Link>
+          <Link
+            href="/kontakt"
+            className="inline-flex h-14 items-center rounded-md border border-[var(--wc-ink)]/15 px-6 text-lg font-semibold"
+          >
+            Demo anfragen
           </Link>
         </div>
       </main>
