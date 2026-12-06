@@ -197,7 +197,7 @@ export function MarketingHome() {
               Bereit für den digitalen Verein?
             </h2>
             <p className="mt-5 text-lg leading-8 text-white/80 sm:text-xl">
-              Schaut euch den Beispielverein {MARKETING_DEMO_CLUB_NAME} live an
+              Schaut euch den Demo-Verein {MARKETING_DEMO_CLUB_NAME} live an
               oder schreibt uns für eine Demo mit euren Sektionen, Kursen und
               Plätzen.
             </p>
