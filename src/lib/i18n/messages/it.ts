@@ -24,6 +24,7 @@ export const it = {
     mainNavAria: "Navigazione principale",
     footerClub: "",
     footerServices: "Corsi · Abbonamenti · Pagamento tramite Stripe",
+    poweredBy: "Powered by",
     privacy: "Privacy",
     impressum: "Note legali",
     adminCourses: "Corsi",

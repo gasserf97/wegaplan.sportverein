@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ClubLogo } from "@/components/club-logo";
 import { useI18n } from "@/components/locale-provider";
+import { WegaClubMark } from "@/components/wegaclub-mark";
 
 export function SiteFooter({
   reserveTabBar = false,
@@ -58,15 +59,16 @@ export function SiteFooter({
           </div>
         </div>
       </div>
-      <p
+      <div
         className={
           reserveTabBar
-            ? "border-t border-white/10 py-3 text-center text-xs text-white/50 pb-[calc(1rem+4.5rem+env(safe-area-inset-bottom,0px))] md:pb-3"
-            : "border-t border-white/10 py-3 text-center text-xs text-white/50"
+            ? "flex items-center justify-center gap-2 border-t border-white/10 py-3 text-xs text-white/50 pb-[calc(1rem+4.5rem+env(safe-area-inset-bottom,0px))] md:pb-3"
+            : "flex items-center justify-center gap-2 border-t border-white/10 py-3 text-xs text-white/50"
         }
       >
-        Powered by Fabian Gasser - wegaPlan
-      </p>
+        <span>{t("nav.poweredBy")}</span>
+        <WegaClubMark />
+      </div>
     </footer>
   );
 }
