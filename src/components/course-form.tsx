@@ -497,9 +497,7 @@ export function CourseForm({
           className="mt-0.5 size-4 accent-primary"
         />
         <span>
-          Zahlung per Überweisung erlauben. Kreditkarte / Online (Stripe) ist
-          immer verfügbar, sobald die Sektion Stripe eingerichtet hat. Standard:
-          aus.
+          Zahlung per Überweisung erlauben. Kreditkarte ist immer verfügbar.
         </span>
       </label>
       <label className="flex items-center gap-2 text-sm">

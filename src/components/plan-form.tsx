@@ -541,9 +541,8 @@ export function PlanForm({
           className="mt-0.5 size-4 accent-primary"
         />
         <span>
-          Zahlung per Überweisung erlauben. Kreditkarte / Online (Stripe) ist
-          immer verfügbar, sobald die Sektion Stripe eingerichtet hat. Standard:
-          aus. Automatische Verlängerung per Karte braucht kein Extra-Häkchen.
+          Zahlung per Überweisung erlauben. Kreditkarte ist immer verfügbar.
+          Automatische Verlängerung per Karte braucht kein Extra-Häkchen.
         </span>
       </label>
       <p className="text-sm text-muted-foreground">
