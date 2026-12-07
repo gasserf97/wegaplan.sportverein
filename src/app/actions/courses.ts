@@ -12,7 +12,7 @@ import { canManageCourse, canManageSection } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { requireCurrentClubId } from "@/lib/tenant";
 import { bundledMembershipPlanError } from "@/lib/course-bundled-plan";
-import { parseClock } from "@/lib/course-schedule";
+import { parseOptionalCourseSchedule } from "@/lib/course-schedule";
 import { sectionListOrderBy } from "@/lib/section-order";
 
 export type CourseDraftFields = {
@@ -174,40 +174,14 @@ function parseOptionalInt(
   return { ok: true, value: parsed };
 }
 
-function parseCourseSchedule(formData: FormData):
-  | { ok: true; weekdays: number[]; startMinute: number | null; endMinute: number | null }
-  | { ok: false; error: string } {
-  const weekdays = [
-    ...new Set(
-      formData
-        .getAll("scheduleWeekday")
-        .map((value) => Number.parseInt(String(value), 10))
-        .filter((day) => day >= 1 && day <= 7),
-    ),
-  ].sort((a, b) => a - b);
-  const startRaw = formText(formData, "scheduleStart").trim();
-  const endRaw = formText(formData, "scheduleEnd").trim();
-  if (weekdays.length === 0 && !startRaw && !endRaw) {
-    return { ok: true, weekdays: [], startMinute: null, endMinute: null };
-  }
-  if (weekdays.length === 0 || !startRaw || !endRaw) {
-    return {
-      ok: false,
-      error: "Bitte Wochentag sowie Beginn und Ende der Kurszeit angeben.",
-    };
-  }
-  const startMinute = parseClock(startRaw);
-  const endMinute = parseClock(endRaw);
-  if (startMinute == null || endMinute == null) {
-    return { ok: false, error: "Bitte eine gültige Kurszeit angeben." };
-  }
-  if (endMinute <= startMinute) {
-    return {
-      ok: false,
-      error: "Das Ende der Kurszeit muss nach dem Beginn liegen.",
-    };
-  }
-  return { ok: true, weekdays, startMinute, endMinute };
+function parseCourseSchedule(formData: FormData) {
+  return parseOptionalCourseSchedule({
+    weekdays: formData
+      .getAll("scheduleWeekday")
+      .map((value) => Number.parseInt(String(value), 10)),
+    start: formText(formData, "scheduleStart"),
+    end: formText(formData, "scheduleEnd"),
+  });
 }
 
 async function accentForSection(sectionId: string) {

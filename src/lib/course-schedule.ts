@@ -38,6 +38,65 @@ export function parseClock(value: string): number | null {
   return hours * 60 + minutes;
 }
 
+function isVisuallyEmptyClock(value: string) {
+  const trimmed = value.trim();
+  return !trimmed || !/\d/.test(trimmed);
+}
+
+/**
+ * Kurszeit ist optional. Ohne Wochentag wird nichts gespeichert,
+ * auch wenn das Zeitfeld einen Wert mitschickt.
+ * Mit Wochentag brauchen Beginn und Ende eine gültige Spanne.
+ */
+export function parseOptionalCourseSchedule(input: {
+  weekdays: number[];
+  start: string;
+  end: string;
+}):
+  | {
+      ok: true;
+      weekdays: number[];
+      startMinute: number | null;
+      endMinute: number | null;
+    }
+  | { ok: false; error: string } {
+  const weekdays = [
+    ...new Set(input.weekdays.filter((day) => day >= 1 && day <= 7)),
+  ].sort((a, b) => a - b);
+
+  if (weekdays.length === 0) {
+    return { ok: true, weekdays: [], startMinute: null, endMinute: null };
+  }
+
+  function readClock(value: string): "empty" | "invalid" | number {
+    if (isVisuallyEmptyClock(value)) return "empty";
+    const minute = parseClock(value);
+    if (minute == null) return "invalid";
+    return minute;
+  }
+
+  const start = readClock(input.start);
+  const end = readClock(input.end);
+  if (start === "invalid" || end === "invalid") {
+    return { ok: false, error: "Bitte eine gültige Kurszeit angeben." };
+  }
+  const startMinute = start === "empty" ? null : start;
+  const endMinute = end === "empty" ? null : end;
+  if (startMinute == null || endMinute == null) {
+    return {
+      ok: false,
+      error: "Bitte Beginn und Ende der Kurszeit angeben.",
+    };
+  }
+  if (endMinute <= startMinute) {
+    return {
+      ok: false,
+      error: "Das Ende der Kurszeit muss nach dem Beginn liegen.",
+    };
+  }
+  return { ok: true, weekdays, startMinute, endMinute };
+}
+
 export function formatCourseSchedule(
   weekdays: number[] | null | undefined,
   startMinute: number | null | undefined,
