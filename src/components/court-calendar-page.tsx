@@ -4,6 +4,7 @@ import { CourtBookingCalendar } from "@/components/court-booking";
 import { CourtCheckoutCleanup } from "@/components/court-checkout-cleanup";
 import { expireStalePendingCourtReservations } from "@/app/actions/court-checkout";
 import { getCurrentUser } from "@/lib/auth";
+import { isolatedClubId } from "@/lib/club-scope";
 import { BOOKING, parseDateParam, toDateParam } from "@/lib/booking";
 import {
   courtCheckoutHoldSince,
@@ -65,7 +66,7 @@ export async function CourtCalendarPage({
     }),
     prisma.courtReservation.findMany({
       where: {
-        court: { sport },
+        court: { sport, ...(await isolatedClubId()) },
         startsAt: { lt: dayEnd },
         endsAt: { gt: day },
         OR: [

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminDevicesPanel } from "@/components/admin-devices";
 import { requireAdmin } from "@/lib/auth";
+import { isolatedClubId } from "@/lib/club-scope";
 import { clubModuleEnabled } from "@/lib/club-modules";
 import { addDays } from "@/lib/booking";
 import { formatEuro } from "@/lib/format";
@@ -19,11 +20,12 @@ export default async function AdminDevicesPage() {
 
   const now = new Date();
   const weekEnd = addDays(now, 7);
+  const deviceClub = { device: await isolatedClubId() };
 
   const [devices, reservations, weekCounts, upcomingCounts, sections] = await Promise.all([
     prisma.device.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.deviceReservation.findMany({
-      where: { status: { in: ["PENDING", "CONFIRMED"] }, startsAt: { gte: now } },
+      where: { status: { in: ["PENDING", "CONFIRMED"] }, startsAt: { gte: now }, ...deviceClub },
       include: { device: true, user: { select: { name: true } } },
       orderBy: { startsAt: "asc" },
       take: 40,
@@ -33,6 +35,7 @@ export default async function AdminDevicesPage() {
       where: {
         status: { in: ["PENDING", "CONFIRMED"] },
         startsAt: { gte: now, lte: weekEnd },
+        ...deviceClub,
       },
       _count: { _all: true },
     }),
@@ -41,6 +44,7 @@ export default async function AdminDevicesPage() {
       where: {
         status: { in: ["PENDING", "CONFIRMED"] },
         startsAt: { gte: now },
+        ...deviceClub,
       },
       _count: { _all: true },
     }),

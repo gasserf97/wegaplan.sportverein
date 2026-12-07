@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import test from "node:test";
-import { getAdminCourseRegistrations } from "@/lib/admin-all-registrations";
+import { getAdminCourseRegistrations, getAdminSubscriptionRegistrations } from "@/lib/admin-all-registrations";
+import { isolatedClubId } from "@/lib/club-scope";
+import { expireStalePendingEnrollments } from "@/lib/expire-pending";
 import { prisma } from "@/lib/prisma";
 import { runWithClub } from "@/lib/tenant-context";
 import { dueAutoRenewWhere } from "@/lib/subscription-renewal";
@@ -88,6 +90,8 @@ test("Jobs und Berichte eines Vereins sehen den anderen Verein nicht", async () 
           status: "ACTIVE",
           autoRenew: true,
           periodEnd: new Date("2026-06-01T00:00:00.000Z"),
+          paidCents: 100,
+          paidAt: new Date("2026-06-02T00:00:00.000Z"),
         },
       }),
       prisma.subscription.create({
@@ -97,6 +101,8 @@ test("Jobs und Berichte eines Vereins sehen den anderen Verein nicht", async () 
           status: "ACTIVE",
           autoRenew: true,
           periodEnd: new Date("2026-06-01T00:00:00.000Z"),
+          paidCents: 100,
+          paidAt: new Date("2026-06-02T00:00:00.000Z"),
         },
       }),
       prisma.enrollment.create({
@@ -190,6 +196,74 @@ test("Jobs und Berichte eines Vereins sehen den anderen Verein nicht", async () 
       registrationsB.map((item) => item.title),
       [`${tag}-b`],
     );
+
+    const membershipsA = await runWithClub(clubA.id, () =>
+      getAdminSubscriptionRegistrations({
+        subscriptionWhere: {},
+        locale: "de",
+        t,
+      }),
+    );
+    const membershipsB = await runWithClub(clubB.id, () =>
+      getAdminSubscriptionRegistrations({
+        subscriptionWhere: {},
+        locale: "de",
+        t,
+      }),
+    );
+    assert.deepEqual(
+      membershipsA.map((item) => item.title),
+      [`${tag}-a`],
+    );
+    assert.deepEqual(
+      membershipsB.map((item) => item.title),
+      [`${tag}-b`],
+    );
+
+    const courtsSeenByA = await runWithClub(clubA.id, async () => {
+      const club = await isolatedClubId();
+      return prisma.courtReservation.count({
+        where: { status: "CONFIRMED", court: { sport: "TENNIS", ...club } },
+      });
+    });
+    const courtsSeenByB = await runWithClub(clubB.id, async () => {
+      const club = await isolatedClubId();
+      return prisma.courtReservation.count({
+        where: { status: "CONFIRMED", court: { sport: "TENNIS", ...club } },
+      });
+    });
+    assert.equal(courtsSeenByA, 0);
+    assert.equal(courtsSeenByB, 1);
+
+    const extraCourse = await prisma.course.create({
+      data: {
+        clubId: clubB.id,
+        title: `${tag}-b-offen`,
+        description: "",
+        priceCents: 100,
+      },
+    });
+    const stale = await prisma.enrollment.create({
+      data: {
+        userId: userB.id,
+        courseId: extraCourse.id,
+        status: "PENDING",
+        paymentMethod: "STRIPE",
+        createdAt: new Date("2020-01-01T00:00:00.000Z"),
+      },
+    });
+    await runWithClub(clubA.id, () => expireStalePendingEnrollments());
+    const untouched = await prisma.enrollment.findUnique({
+      where: { id: stale.id },
+      select: { status: true },
+    });
+    assert.equal(untouched?.status, "PENDING");
+    await runWithClub(clubB.id, () => expireStalePendingEnrollments());
+    const expired = await prisma.enrollment.findUnique({
+      where: { id: stale.id },
+      select: { status: true },
+    });
+    assert.equal(expired?.status, "CANCELLED");
 
     const reportA = await runWithClub(clubA.id, () => loadTennisSeasonReport(2026));
     const reportB = await runWithClub(clubB.id, () => loadTennisSeasonReport(2026));

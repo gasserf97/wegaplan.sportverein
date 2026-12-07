@@ -5,6 +5,7 @@ import { DeviceBookingCalendar } from "@/components/device-booking";
 import { DeviceCheckoutCleanup } from "@/components/court-checkout-cleanup";
 import { expireStalePendingDeviceReservationsAction } from "@/app/actions/devices";
 import { getCurrentUser } from "@/lib/auth";
+import { isolatedClubId } from "@/lib/club-scope";
 import {
   addDays,
   endOfDay,
@@ -66,7 +67,7 @@ export default async function AutosPage({
         ],
         startsAt: { lt: rangeEnd },
         endsAt: { gt: rangeStart },
-        device: { category: "Fahrzeug" },
+        device: { category: "Fahrzeug", ...(await isolatedClubId()) },
       },
       include: { user: { select: { id: true, name: true } } },
     }),
