@@ -42,10 +42,6 @@ export default async function ClubsPage({
             Betreiber
           </p>
           <h1 className="mt-2 text-4xl">Vereine</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Nur für den Super-Admin. Der erste Zugang kommt aus
-            PLATFORM_ADMIN_USERNAME und PLATFORM_ADMIN_PASSWORD.
-          </p>
           {isShowcaseMode() ? (
             <p className="mt-3 text-sm text-muted-foreground">
               Interessenten sehen die Vereins-Demo unter{" "}
