@@ -1,11 +1,25 @@
 import type { AdminRecentRegistrationItem } from "@/components/admin-recent-registrations";
 import { getAdminRecentSubscriptionTransactionRows } from "@/lib/admin-recent-subscription-transactions";
+import { isolatedClubId } from "@/lib/club-scope";
 import { formatDateTime, formatEuro } from "@/lib/format";
 import type { Locale, TFunction } from "@/lib/i18n/types";
 import { accountingAmountCents } from "@/lib/payment-amounts";
 import { prisma } from "@/lib/prisma";
 import { registrationPaymentLabel } from "@/lib/registration-payment";
 import type { Prisma } from "@/generated/prisma/client";
+
+/**
+ * Kursfilter plus Verein der Anfrage.
+ * Enrollment hat kein eigenes clubId; ein leerer Kursfilter darf deshalb
+ * nicht alle Vereine liefern.
+ */
+export async function courseInCurrentClub(
+  courseWhere?: Prisma.CourseWhereInput,
+): Promise<Prisma.CourseWhereInput> {
+  const club = await isolatedClubId();
+  if (!courseWhere || Object.keys(courseWhere).length === 0) return club;
+  return { AND: [courseWhere, club] };
+}
 
 function enrollmentStatusLabel(
   status: "PENDING" | "PAID" | "CANCELLED" | "WAITLISTED",
@@ -29,7 +43,7 @@ async function getAdminCourseEnrollmentRows(
   t: TFunction,
 ): Promise<Array<{ at: Date; item: AdminRecentRegistrationItem }>> {
   const enrollments = await prisma.enrollment.findMany({
-    where: courseWhere ? { course: courseWhere } : {},
+    where: { course: await courseInCurrentClub(courseWhere) },
     include: { user: true, course: true },
     orderBy: [
       { paidAt: { sort: "desc", nulls: "last" } },

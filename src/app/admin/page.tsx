@@ -17,7 +17,10 @@ import {
   tableCellTruncate,
   tableHeadActions,
 } from "@/components/ui/table";
-import { getAdminCourseRegistrations } from "@/lib/admin-all-registrations";
+import {
+  courseInCurrentClub,
+  getAdminCourseRegistrations,
+} from "@/lib/admin-all-registrations";
 import { getCurrentUser, requireCourseManager } from "@/lib/auth";
 import { activeCourseEnrollmentWhere } from "@/lib/course-export";
 import { formatEuro } from "@/lib/format";
@@ -105,10 +108,10 @@ export default async function AdminPage({
     prisma.enrollment.findMany({
       where: {
         status: "PAID",
-        course: {
+        course: await courseInCurrentClub({
           bundledPlanId: null,
           ...courseFilter,
-        },
+        }),
       },
       select: {
         paidCents: true,

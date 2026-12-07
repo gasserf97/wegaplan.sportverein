@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import test from "node:test";
+import { getAdminCourseRegistrations } from "@/lib/admin-all-registrations";
 import { prisma } from "@/lib/prisma";
 import { runWithClub } from "@/lib/tenant-context";
 import { dueAutoRenewWhere } from "@/lib/subscription-renewal";
@@ -74,9 +75,10 @@ test("Jobs und Berichte eines Vereins sehen den anderen Verein nicht", async () 
     const userB = clubB.users[0];
     const planA = clubA.plans[0];
     const planB = clubB.plans[0];
+    const courseA = clubA.courses[0];
     const courseB = clubB.courses[0];
     const courtB = clubB.courts[0];
-    assert.ok(userA && userB && planA && planB && courseB && courtB);
+    assert.ok(userA && userB && planA && planB && courseA && courseB && courtB);
 
     const [subscriptionB] = await Promise.all([
       prisma.subscription.create({
@@ -104,6 +106,26 @@ test("Jobs und Berichte eines Vereins sehen den anderen Verein nicht", async () 
           status: "PENDING",
           waitlistOfferToken: `${tag}-token`,
           offerExpiresAt: new Date("2026-06-01T00:00:00.000Z"),
+        },
+      }),
+      prisma.enrollment.create({
+        data: {
+          userId: userA.id,
+          courseId: courseA.id,
+          status: "PAID",
+          paymentMethod: "BANK_TRANSFER",
+          paidAt: new Date("2026-06-02T00:00:00.000Z"),
+          paidCents: 100,
+        },
+      }),
+      prisma.enrollment.create({
+        data: {
+          userId: userA.id,
+          courseId: courseB.id,
+          status: "PAID",
+          paymentMethod: "BANK_TRANSFER",
+          paidAt: new Date("2026-06-02T00:00:00.000Z"),
+          paidCents: 100,
         },
       }),
       prisma.courtReservation.create({
@@ -151,6 +173,22 @@ test("Jobs und Berichte eines Vereins sehen den anderen Verein nicht", async () 
     assert.equal(
       ownWaitlist.some((row) => row.courseId === courseB.id),
       true,
+    );
+
+    const t = (key: string) => key;
+    const registrationsA = await runWithClub(clubA.id, () =>
+      getAdminCourseRegistrations({ courseWhere: {}, locale: "de", t }),
+    );
+    const registrationsB = await runWithClub(clubB.id, () =>
+      getAdminCourseRegistrations({ courseWhere: {}, locale: "de", t }),
+    );
+    assert.deepEqual(
+      registrationsA.map((item) => item.title),
+      [`${tag}-a`],
+    );
+    assert.deepEqual(
+      registrationsB.map((item) => item.title),
+      [`${tag}-b`],
     );
 
     const reportA = await runWithClub(clubA.id, () => loadTennisSeasonReport(2026));
