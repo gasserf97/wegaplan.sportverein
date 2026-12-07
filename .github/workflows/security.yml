@@ -33,6 +33,10 @@ jobs:
   types:
     name: Typecheck
     runs-on: ubuntu-latest
+    env:
+      # prisma generate liest prisma.config.ts und bricht ohne diese Variable ab.
+      # Es wird keine Datenbank angesprochen.
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
