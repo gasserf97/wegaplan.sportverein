@@ -11,7 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { getCurrentUser, requireCourseManager } from "@/lib/auth";
 import { formatEuro } from "@/lib/format";
 import { getServerI18n } from "@/lib/i18n";
-import { getAdminSubscriptionRegistrations } from "@/lib/admin-all-registrations";
+import { courseInCurrentClub, getAdminSubscriptionRegistrations } from "@/lib/admin-all-registrations";
+import { isolatedClubId } from "@/lib/club-scope";
 import { externalPaymentDueCents } from "@/lib/payment-amounts";
 import { planPriceSummary } from "@/lib/pricing";
 import { getManagedSectionIds } from "@/lib/permissions";
@@ -72,8 +73,11 @@ export default async function AdminPlansPage({
     allSelected ? null : selectedIds,
   );
   const planFilter = sectionIdWhere(sectionIds);
+  const club = await isolatedClubId();
   const subscriptionFilter =
-    sectionIds === null ? {} : { plan: sectionIdWhere(sectionIds) };
+    sectionIds === null
+      ? { plan: club }
+      : { plan: { ...sectionIdWhere(sectionIds), ...club } };
   const [rawPlans, subscriptionRegistrations, paidSubscriptions, bundledCoursePayments] =
     await Promise.all([
     prisma.subscriptionPlan.findMany({
@@ -108,12 +112,12 @@ export default async function AdminPlansPage({
     prisma.enrollment.findMany({
       where: {
         status: "PAID",
-        course: {
+        course: await courseInCurrentClub({
           bundledPlanId: { not: null },
           ...(sectionIds === null
             ? {}
             : { bundledPlan: sectionIdWhere(sectionIds) }),
-        },
+        }),
       },
       select: {
         paidCents: true,

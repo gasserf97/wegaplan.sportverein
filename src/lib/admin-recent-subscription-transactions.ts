@@ -1,4 +1,5 @@
 import type { AdminRecentRegistrationItem } from "@/components/admin-recent-registrations";
+import { isolatedClubId } from "@/lib/club-scope";
 import { formatDateTime, formatEuro } from "@/lib/format";
 import type { Locale, TFunction } from "@/lib/i18n/types";
 import { accountingAmountCents } from "@/lib/payment-amounts";
@@ -15,8 +16,11 @@ export async function getAdminRecentSubscriptionTransactionRows(
   t: TFunction,
   take = RECENT_LIMIT,
 ): Promise<Array<{ at: Date; item: AdminRecentRegistrationItem }>> {
+  const scopedWhere: Prisma.SubscriptionWhereInput = {
+    AND: [subscriptionWhere, { plan: await isolatedClubId() }],
+  };
   await importPaidStripeInvoicePayments({
-    subscriptionWhere,
+    subscriptionWhere: scopedWhere,
   }).catch((error) => {
     console.error("Stripe-Rechnungen in Admin-Transaktionen", error);
   });
@@ -24,7 +28,7 @@ export async function getAdminRecentSubscriptionTransactionRows(
   const unlimited = take >= Number.MAX_SAFE_INTEGER;
   const [payments, subscriptions] = await Promise.all([
     prisma.subscriptionPayment.findMany({
-      where: { subscription: subscriptionWhere },
+      where: { subscription: scopedWhere },
       orderBy: { paidAt: "desc" },
       ...(unlimited ? {} : { take }),
       include: {
@@ -36,7 +40,7 @@ export async function getAdminRecentSubscriptionTransactionRows(
     prisma.subscription.findMany({
       where: {
         AND: [
-          subscriptionWhere,
+          scopedWhere,
           {
             status: {
               in: ["PENDING", "ACTIVE", "CANCELLED"],

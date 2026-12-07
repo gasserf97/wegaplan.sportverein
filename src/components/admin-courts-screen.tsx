@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminCourtsPanel } from "@/components/admin-courts";
 import { requireAdmin } from "@/lib/auth";
+import { isolatedClubId } from "@/lib/club-scope";
 import { addDays } from "@/lib/booking";
 import { reservationDisplayLabel } from "@/lib/court-booking";
 import { courtPaths, courtPlaceCopy } from "@/lib/court-sport";
@@ -17,7 +18,7 @@ export async function AdminCourtsScreen({ sport }: { sport: CourtSport }) {
   const weekEnd = addDays(now, 7);
   const paths = courtPaths(sport);
   const copy = courtPlaceCopy(sport);
-  const courtWhere = { sport };
+  const courtWhere = { sport, ...(await isolatedClubId()) };
 
   const [courts, reservations, weekCounts, upcomingCounts, sections] =
     await Promise.all([

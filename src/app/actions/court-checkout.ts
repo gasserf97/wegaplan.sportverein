@@ -1,6 +1,7 @@
 "use server";
 
 import { getCurrentUser } from "@/lib/auth";
+import { isolatedClubId } from "@/lib/club-scope";
 import {
   activateCourtReservation,
   revalidateCourtBookingPaths,
@@ -30,6 +31,7 @@ export async function expireStalePendingCourtReservations() {
     where: {
       status: "PENDING",
       createdAt: { lt: courtCheckoutHoldSince() },
+      court: await isolatedClubId(),
     },
     data: { status: "CANCELLED" },
   });

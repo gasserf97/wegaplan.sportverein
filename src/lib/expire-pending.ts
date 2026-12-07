@@ -1,4 +1,5 @@
 import { checkoutHoldSince } from "@/lib/checkout-hold";
+import { isolatedClubId } from "@/lib/club-scope";
 import { prisma } from "@/lib/prisma";
 import { clearWaitlistOfferData } from "@/lib/waitlist";
 
@@ -24,6 +25,7 @@ export async function expireStalePendingEnrollments() {
       paymentMethod: { not: "BANK_TRANSFER" },
       waitlistOfferToken: null,
       createdAt: { lt: holdSince },
+      course: await isolatedClubId(),
     },
     data: cancelledEnrollmentData,
   });
@@ -57,6 +59,7 @@ export async function expireStalePendingSubscriptions() {
       status: "PENDING",
       paymentMethod: { not: "BANK_TRANSFER" },
       createdAt: { lt: holdSince },
+      plan: await isolatedClubId(),
     },
     data: cancelledSubscriptionData,
   });
@@ -68,6 +71,7 @@ export async function expireStalePendingDeviceReservations() {
     where: {
       status: "PENDING",
       createdAt: { lt: holdSince },
+      device: await isolatedClubId(),
     },
     data: cancelledDeviceReservationData,
   });
