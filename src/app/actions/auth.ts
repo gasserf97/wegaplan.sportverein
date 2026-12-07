@@ -380,8 +380,8 @@ export async function loginAction(
       throw error;
     }
     console.error("loginAction", error);
-    const { isShowcaseMode } = await import("@/lib/showcase");
-    if (isShowcaseMode()) {
+    const { requestShowsDemoLogins } = await import("@/lib/showcase");
+    if (await requestShowsDemoLogins()) {
       const message =
         error instanceof Error ? error.message.slice(0, 180) : "Anmeldung fehlgeschlagen.";
       return { error: message };
@@ -465,8 +465,8 @@ async function loginActionBody(
 
 /** Ein Klick auf einen Beispielzugang. Nur im Showcase-/Demo-Betrieb. */
 export async function demoLoginAction(formData: FormData): Promise<void> {
-  const { isShowcaseMode } = await import("@/lib/showcase");
-  if (!isShowcaseMode()) {
+  const { requestShowsDemoLogins } = await import("@/lib/showcase");
+  if (!(await requestShowsDemoLogins())) {
     redirect("/anmelden");
   }
   const account = findDemoAccount(String(formData.get("username") ?? ""));

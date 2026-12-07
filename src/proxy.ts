@@ -16,7 +16,7 @@ import {
   slugFromHost,
 } from "@/lib/host";
 import { isPlatformPublicPath } from "@/lib/marketing";
-import { demoClubSlug, isShowcaseMode } from "@/lib/showcase";
+import { demoClubSlug, isShowcaseMode, legacyDemoRedirectUrl } from "@/lib/showcase";
 
 /** Gleicher Name wie PLATFORM_COOKIE – hier ohne Prisma/bcrypt importieren. */
 const PLATFORM_SESSION_COOKIE = "platform_session";
@@ -46,6 +46,15 @@ export async function proxy(request: NextRequest) {
     request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "",
   );
   requestHeaders.set("x-club-host", host);
+
+  const legacyDemo = legacyDemoRedirectUrl(host);
+  if (legacyDemo) {
+    const destination = new URL(
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+      legacyDemo,
+    );
+    return NextResponse.redirect(destination, 308);
+  }
 
   const path = request.nextUrl.pathname;
   const onPlatform = isPlatformHost(host);

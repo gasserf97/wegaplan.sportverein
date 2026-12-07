@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getServerI18n } from "@/lib/i18n";
 import { getLoggedInHomePath } from "@/lib/membership";
 import { isUserProfileComplete } from "@/lib/profile-gate";
-import { isShowcaseMode } from "@/lib/showcase";
+import { requestShowsDemoLogins } from "@/lib/showcase";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getServerI18n();
@@ -33,7 +33,7 @@ export default async function LoginPage({
     redirect(await getLoggedInHomePath(user.id));
   }
 
-  if (isShowcaseMode()) {
+  if (await requestShowsDemoLogins()) {
     return (
       <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-start">
         <div>

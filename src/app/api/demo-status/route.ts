@@ -2,39 +2,51 @@ import { compare } from "bcryptjs";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createSessionToken } from "@/lib/session-token";
-import { isShowcaseMode, demoClubSlug } from "@/lib/showcase";
+import { requestHostName, showcaseClubSlug, showsDemoLogins } from "@/lib/showcase";
 import { resolveRequestHost, runWithClub } from "@/lib/tenant";
 
 export const dynamic = "force-dynamic";
 
 /** Nur Showcase: prüft Demo-Bereitschaft ohne Geheimnisse. */
-export async function GET() {
-  if (!isShowcaseMode()) {
+export async function GET(request: Request) {
+  const requestHost = requestHostName(request.headers);
+  const slug = showcaseClubSlug(requestHost);
+  if (!showsDemoLogins(requestHost)) {
     return NextResponse.json({ ok: false, error: "not-showcase" }, { status: 404 });
   }
 
   const host = await resolveRequestHost();
+  const club = await prisma.club.findUnique({
+    where: { slug },
+    select: { id: true },
+  });
   let userCount = -1;
   let adminExists = false;
   let dbError: string | null = null;
   let loginProbe: Record<string, unknown> = {};
 
   try {
-    userCount = await prisma.user.count();
-    const admin = await prisma.user.findFirst({
-      where: { username: "admin" },
-      select: {
-        id: true,
-        clubId: true,
-        passwordHash: true,
-        canLogin: true,
-        emailVerifiedAt: true,
-        role: true,
-        username: true,
-        name: true,
-        email: true,
-      },
-    });
+    userCount = club
+      ? await runWithClub(club.id, () => prisma.user.count())
+      : 0;
+    const admin = club
+      ? await runWithClub(club.id, () =>
+          prisma.user.findFirst({
+            where: { username: "admin" },
+            select: {
+              id: true,
+              clubId: true,
+              passwordHash: true,
+              canLogin: true,
+              emailVerifiedAt: true,
+              role: true,
+              username: true,
+              name: true,
+              email: true,
+            },
+          }),
+        )
+      : null;
     adminExists = Boolean(admin);
 
     if (admin) {
@@ -76,15 +88,19 @@ export async function GET() {
         : "unknown";
   }
 
-  const [courseCount, planCount] = await Promise.all([
-    prisma.course.count().catch(() => -1),
-    prisma.subscriptionPlan.count().catch(() => -1),
-  ]);
+  const [courseCount, planCount] = club
+    ? await runWithClub(club.id, () =>
+        Promise.all([
+          prisma.course.count().catch(() => -1),
+          prisma.subscriptionPlan.count().catch(() => -1),
+        ]),
+      )
+    : [0, 0];
 
   return NextResponse.json({
     ok: !dbError && !("loginError" in loginProbe),
     showcase: true,
-    demoClubSlug: demoClubSlug(),
+    demoClubSlug: slug,
     hostKind: host.kind,
     hostSlug: host.kind === "club" ? host.slug : null,
     hasAuthSecret: Boolean(process.env.AUTH_SECRET?.trim()),
