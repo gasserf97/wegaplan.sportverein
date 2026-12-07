@@ -88,3 +88,15 @@ Der Connect-Webhook liegt auf der Plattform-Domain. Ein Verein ohne Connect-Kont
 ## Technik
 
 Next.js, TypeScript, Tailwind, shadcn/ui, Prisma mit PostgreSQL, Stripe Checkout.
+
+## Sicherheitschecks und Updates
+
+Einmalig unter [Code security](https://github.com/gasserf97/wegaplan.sportverein/settings/security_analysis) einschalten: **Dependabot alerts**, **Dependabot security updates**, **Secret scanning** und **Push protection**. Die Dateien im Repo können diese Schalter nicht selbst setzen.
+
+Danach läuft es ohne weiteren Handgriff, bis auf das Mergen:
+
+- **Montag 07:00 (Europe/Rome).** Dependabot öffnet Pull Requests für npm, GitHub Actions und das Postgres-Image in `docker-compose.yml`. Next, React und Prisma bleiben jeweils in einer eigenen Gruppe, getrennt nach Patch/Minor und Major. Die übrigen Patch- und Minor-Updates kommen in einem Pull Request, andere Major-Updates einzeln. Ein neues Release wartet ein paar Tage (Patch zwei, Minor drei, Major sieben), damit fehlerhafte Veröffentlichungen nicht sofort ankommen. Bekannte Sicherheitslücken warten nicht auf den Montag, sobald Dependabot security updates an ist.
+- **Bei jedem Pull Request, auf `main` und montags.** Die Aktion „Sicherheit“ führt `npm run security:audit` und den Typecheck aus. Der Audit bricht ab, wenn eine hohe oder kritische Lücke in den Produktionsabhängigkeiten einen Fix ohne Major-Sprung hat. Ein angebotener Downgrade zählt nicht als Fix. CodeQL prüft das TypeScript; Funde stehen im Security-Tab.
+- **Merge bleibt manuell.** Grünen Update-PR mergen, Render baut `main` danach wie bisher.
+
+Dieselbe Prüfung lokal: `npm run security:audit`.
