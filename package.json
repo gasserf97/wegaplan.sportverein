@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "node scripts/migrate-on-boot.mjs && next start --hostname 0.0.0.0 --port ${PORT:-4521}",
     "lint": "eslint",
+    "security:audit": "node scripts/security-audit.mjs",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
