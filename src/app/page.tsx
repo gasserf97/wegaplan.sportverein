@@ -6,7 +6,7 @@ import { DemoLogins } from "@/components/demo-logins";
 import { MarketingHome } from "@/components/marketing/marketing-home";
 import { buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth";
-import { isShowcaseMode } from "@/lib/showcase";
+import { requestShowsDemoLogins } from "@/lib/showcase";
 import {
   getLoggedInHomePath,
   getMembershipCheckoutPath,
@@ -47,6 +47,7 @@ export default async function HomePage() {
     return <MarketingHome />;
   }
 
+  const showcase = await requestShowsDemoLogins();
   const { t } = await getServerI18n();
   const clubName = await clubDisplayName();
   const user = await getCurrentUser();
@@ -108,7 +109,7 @@ export default async function HomePage() {
         />
         <div
           className={
-            isShowcaseMode()
+            showcase
               ? "relative mx-auto grid w-full max-w-6xl gap-8 px-4 pt-8 pb-10 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-start lg:gap-10 lg:pt-10 lg:pb-12"
               : "relative mx-auto w-full max-w-6xl px-4 pt-8 pb-10 sm:px-6 lg:pt-10 lg:pb-12"
           }
@@ -135,7 +136,7 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
-          {isShowcaseMode() ? <DemoLogins /> : null}
+          {showcase ? <DemoLogins /> : null}
         </div>
         <ol className="relative mx-auto grid w-full max-w-6xl gap-4 px-4 pb-10 sm:grid-cols-3 sm:px-6 lg:pb-12">
           {guestSteps.map((item) => (

@@ -1,5 +1,10 @@
 import { hash } from "bcryptjs";
 import { prisma } from "../src/lib/prisma";
+import {
+  DEMO_PLATFORM_HOST,
+  DEMO_PLATFORM_SLUG,
+  LEGACY_DEMO_HOST,
+} from "../src/lib/showcase";
 
 function daysFromNow(offsetDays: number, hourUtc = 17) {
   const date = new Date();
@@ -9,12 +14,21 @@ function daysFromNow(offsetDays: number, hourUtc = 17) {
 }
 
 const SEED_EXAMPLES_MARKER = "examples-initialized";
+const PLATFORM_DEMO_MARKER = "platform-demo-examples";
 const FREIZEIT_PLACEHOLDER_ID = "cmfreizeitaktivrest01";
+
+function platformDemoSeed() {
+  return process.env.SEED_PLATFORM_DEMO?.trim() === "1";
+}
+
+function seedTargetSlug() {
+  return platformDemoSeed() ? DEMO_PLATFORM_SLUG : "lajen";
+}
 
 function isShowcaseSeed() {
   if (process.env.SHOWCASE_MODE?.trim() === "1") return true;
   const host = (process.env.RENDER_EXTERNAL_HOSTNAME ?? "").trim().toLowerCase();
-  return host === "asclajen-6y0m.onrender.com";
+  return host === LEGACY_DEMO_HOST;
 }
 
 /** Demo-Logins (admin/max/…), auch wenn der volle Beispiel-Seed schon abgehakt ist. */
@@ -174,8 +188,12 @@ async function ensureDemoLoginUsers(clubId: string) {
 }
 
 async function main() {
+  const slug = seedTargetSlug();
+  const exampleMarker = platformDemoSeed()
+    ? PLATFORM_DEMO_MARKER
+    : SEED_EXAMPLES_MARKER;
   const club = await prisma.club.upsert({
-    where: { slug: "lajen" },
+    where: { slug },
     update: {
       name: "Demo-Verein",
       settings: {
@@ -186,49 +204,80 @@ async function main() {
       },
     },
     create: {
-      id: "club_lajen",
+      ...(slug === "lajen" ? { id: "club_lajen" } : {}),
       name: "Demo-Verein",
-      slug: "lajen",
-      hosts: {
-        create: { id: "host_app_asclajen", host: "localhost" },
-      },
+      slug,
+      ...(slug === "lajen"
+        ? {
+            hosts: {
+              create: { id: "host_app_asclajen", host: "localhost" },
+            },
+          }
+        : {}),
       settings: { create: { showcaseMode: true } },
     },
   });
   const clubId = club.id;
 
-  if (isShowcaseSeed()) {
+  if (isShowcaseSeed() || platformDemoSeed()) {
     await ensureDemoLoginUsers(clubId);
   }
+  if (platformDemoSeed()) {
+    await prisma.clubHost.upsert({
+      where: { host: DEMO_PLATFORM_HOST },
+      update: { clubId },
+      create: { host: DEMO_PLATFORM_HOST, clubId },
+    });
+  }
 
-  const marker = await prisma.seedMarker.findUnique({
-    where: { key: SEED_EXAMPLES_MARKER },
-  });
-  if (marker) return;
+  if (platformDemoSeed()) {
+    const marked = await prisma.seedMarker.findUnique({
+      where: { key: exampleMarker },
+    });
+    if (marked) return;
 
-  const [userCount, courseCount, planCount, sectionCount, restoredSection] =
-    await Promise.all([
-      prisma.user.count(),
-      prisma.course.count(),
-      prisma.subscriptionPlan.count(),
-      prisma.section.count(),
-      prisma.section.findUnique({
-        where: { id: FREIZEIT_PLACEHOLDER_ID },
-        select: { name: true },
-      }),
-    ]);
-  // migrate deploy legt oft nur den Freizeit-Aktiv-Platzhalter an – das ist noch kein Vereinsinhalt.
-  const onlyRestoredPlaceholder =
-    sectionCount === 0 ||
-    (sectionCount === 1 && restoredSection?.name === "Freizeit Aktiv");
-  if (
-    (userCount > 0 && !isShowcaseSeed()) ||
-    courseCount > 0 ||
-    planCount > 0 ||
-    !onlyRestoredPlaceholder
-  ) {
-    await prisma.seedMarker.create({ data: { key: SEED_EXAMPLES_MARKER } });
-    return;
+    const taken = await prisma.course.findUnique({
+      where: { id: "kurs-yoga" },
+      select: { clubId: true },
+    });
+    if (taken && taken.clubId !== clubId) {
+      console.error(
+        "seed: Beispiel-Kurse gehören zu einem anderen Verein, Demo-Inhalt übersprungen",
+      );
+      return;
+    }
+  }
+
+  if (!platformDemoSeed()) {
+    const marker = await prisma.seedMarker.findUnique({
+      where: { key: exampleMarker },
+    });
+    if (marker) return;
+
+    const [userCount, courseCount, planCount, sectionCount, restoredSection] =
+      await Promise.all([
+        prisma.user.count(),
+        prisma.course.count(),
+        prisma.subscriptionPlan.count(),
+        prisma.section.count(),
+        prisma.section.findUnique({
+          where: { id: FREIZEIT_PLACEHOLDER_ID },
+          select: { name: true },
+        }),
+      ]);
+    // migrate deploy legt oft nur den Freizeit-Aktiv-Platzhalter an – das ist noch kein Vereinsinhalt.
+    const onlyRestoredPlaceholder =
+      sectionCount === 0 ||
+      (sectionCount === 1 && restoredSection?.name === "Freizeit Aktiv");
+    if (
+      (userCount > 0 && !isShowcaseSeed()) ||
+      courseCount > 0 ||
+      planCount > 0 ||
+      !onlyRestoredPlaceholder
+    ) {
+      await prisma.seedMarker.create({ data: { key: exampleMarker } });
+      return;
+    }
   }
 
   const adminHash = await hash("Admin1234", 10);
@@ -1230,7 +1279,7 @@ async function main() {
     },
   });
 
-  await prisma.seedMarker.create({ data: { key: SEED_EXAMPLES_MARKER } });
+  await prisma.seedMarker.create({ data: { key: exampleMarker } });
 }
 
 main()

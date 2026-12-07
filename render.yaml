@@ -1,6 +1,7 @@
 # Neues Multi-Verein-Blueprint – eigene Resource-Namen.
-# Legt eine zweite Render-Instanz an und lässt die bestehende
-# ASC-Lajen-Instanz (asclajen / asclajen-db) unberührt.
+# Der Demo-Verein läuft auf diesem Dienst unter demo.wegaclub.com.
+# asclajen-6y0m.onrender.com bleibt als Weiterleitung auf diese Adresse,
+# weil der Link in der E-Mail dorthin zeigt. Diesen Dienst nicht löschen.
 # Deploy: Render → New → Blueprint → Branch main
 
 services:
@@ -35,9 +36,13 @@ services:
         generateValue: true
       - key: NEXT_PUBLIC_APP_URL
         value: https://www.wegaclub.com
-      # Showcase/Demo-Checkout nur lokal – in Produktion fest aus.
+      # Showcase bleibt aus: www.wegaclub.com ist die Marketing-Seite.
+      # Der Demo-Verein liegt unter demo.wegaclub.com (Slug demo).
+      # Der Start-Seed legt nur diesen Verein an, nicht die übrigen.
       - key: SHOWCASE_MODE
         value: "0"
+      - key: SEED_PLATFORM_DEMO
+        value: "1"
       - key: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
         sync: false
       # Plattform-Konto für Stripe Connect. Vereinskonten legt die App an.

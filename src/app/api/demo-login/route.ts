@@ -9,7 +9,7 @@ import {
   sessionCookieSecure,
   SESSION_COOKIE_NAME,
 } from "@/lib/session-token";
-import { demoClubSlug, isShowcaseMode } from "@/lib/showcase";
+import { requestHostName, showcaseClubSlug, showsDemoLogins } from "@/lib/showcase";
 import { runWithClub } from "@/lib/tenant";
 
 export const dynamic = "force-dynamic";
@@ -29,9 +29,11 @@ function failRedirect(request: Request, message: string) {
  * hier setzen wir Cookie und Session zuverlässig.
  */
 export async function POST(request: Request) {
-  if (!isShowcaseMode()) {
+  const host = requestHostName(request.headers);
+  if (!showsDemoLogins(host)) {
     return NextResponse.json({ ok: false, error: "not-showcase" }, { status: 404 });
   }
+  const slug = showcaseClubSlug(host);
 
   const form = await request.formData();
   const account = findDemoAccount(String(form.get("username") ?? ""));
@@ -44,7 +46,7 @@ export async function POST(request: Request) {
   }
 
   const club = await prisma.club.findUnique({
-    where: { slug: demoClubSlug() },
+    where: { slug },
     select: { id: true, active: true },
   });
   if (!club?.active) {
@@ -74,7 +76,7 @@ export async function POST(request: Request) {
     ...sessionCookieOptions(),
     secure: sessionCookieSecure(),
   });
-  response.cookies.set(CLUB_PREVIEW_COOKIE, demoClubSlug(), {
+  response.cookies.set(CLUB_PREVIEW_COOKIE, slug, {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
