@@ -164,9 +164,7 @@ export function CourseForm({
           ))}
         </select>
         <p className="text-xs text-muted-foreground">
-          Nur Sektions-Admins können Kurse für ihre Sektion anlegen. Die
-          Kartenfarbe kommt von der Sektion. Zahlung läuft über die
-          Zahlungsdaten in den Vereinseinstellungen des Betreibers.
+          Auf das ausgewählte Bankkonto werden die Einnahmen gebucht.
         </p>
       </div>
       <div className="grid gap-2">
