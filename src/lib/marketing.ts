@@ -9,6 +9,15 @@ export const MARKETING_DESCRIPTION =
 export const MARKETING_CONTACT_EMAIL = "info@wegaplan.com";
 export const MARKETING_CONTACT_PHONE_IT = "+39 366 123 7571";
 export const MARKETING_CONTACT_PHONE_DE = "+49 151 24051882";
+export const MARKETING_CONTACT_PERSON = {
+  name: "Fabian Gasser",
+  role: "Gründer, wegaPlan GmbH",
+  imageSrc: "/fabian-gasser.jpg",
+  imageAlt:
+    "Fabian Gasser, Gründer von wegaPlan, lächelnd vor einem Fenster",
+  imageWidth: 1080,
+  imageHeight: 1080,
+} as const;
 export const MARKETING_ADDRESS_LINES = [
   "wegaPlan GmbH",
   "Eschenrieder Straße 17",

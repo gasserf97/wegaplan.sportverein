@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { MarketingContactForm } from "@/components/marketing/marketing-contact-form";
 import { MarketingJsonLd } from "@/components/marketing/marketing-json-ld";
 import { MarketingShell } from "@/components/marketing/marketing-shell";
 import {
   MARKETING_ADDRESS_LINES,
   MARKETING_CONTACT_EMAIL,
+  MARKETING_CONTACT_PERSON,
   MARKETING_CONTACT_PHONE_DE,
   MARKETING_CONTACT_PHONE_IT,
 } from "@/lib/marketing";
@@ -41,6 +43,29 @@ export default async function KontaktPage() {
             Erzähl kurz von Mitgliedern, Sektionen und was euch heute Zeit
             kostet. Wir melden uns mit Terminvorschlag für eine Demo.
           </p>
+
+          <div className="mt-10 flex items-center gap-5">
+            <Image
+              src={MARKETING_CONTACT_PERSON.imageSrc}
+              alt={MARKETING_CONTACT_PERSON.imageAlt}
+              width={MARKETING_CONTACT_PERSON.imageWidth}
+              height={MARKETING_CONTACT_PERSON.imageHeight}
+              className="size-28 shrink-0 rounded-full object-cover sm:size-32"
+              sizes="128px"
+              priority
+            />
+            <div>
+              <p className="font-[family-name:var(--font-marketing)] text-2xl font-bold tracking-tight">
+                {MARKETING_CONTACT_PERSON.name}
+              </p>
+              <p className="mt-1 text-base text-[color:color-mix(in_oklab,var(--wc-ink)_65%,transparent)]">
+                {MARKETING_CONTACT_PERSON.role}
+              </p>
+              <p className="mt-2 text-base text-[color:color-mix(in_oklab,var(--wc-ink)_68%,transparent)]">
+                Kein Callcenter – du sprichst direkt mit mir.
+              </p>
+            </div>
+          </div>
 
           <dl className="mt-10 space-y-5 text-base">
             <div>
