@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { platformDomain, supportsClubSubdomains } from "@/lib/host";
+import {
+  platformDomain,
+  publicUrlFromRequest,
+  supportsClubSubdomains,
+} from "@/lib/host";
 import {
   createPlatformEnterToken,
   getPlatformAdmin,
@@ -23,14 +27,14 @@ function isUsablePublicOrigin(value: string) {
 
 /**
  * Top-level navigation (kein Server-Action-Fetch): setzt den Enter-Token
- * und leitet per 302 auf die Vereins-Subdomain weiter. Cross-Origin-Redirects
+ * und leitet per 303 auf die Vereins-Subdomain weiter. Cross-Origin-Redirects
  * funktionieren so ohne CORS; Server Actions würden POST auf die Subdomain
  * folgen und scheitern.
  */
 export async function GET(request: Request) {
   const actor = await getPlatformAdmin();
   if (!actor) {
-    return NextResponse.redirect(new URL("/vereine", request.url));
+    return NextResponse.redirect(publicUrlFromRequest(request, "/vereine"));
   }
 
   const url = new URL(request.url);
@@ -44,7 +48,7 @@ export async function GET(request: Request) {
     select: { slug: true, active: true },
   });
   if (!club?.active) {
-    return NextResponse.redirect(new URL("/vereine", request.url));
+    return NextResponse.redirect(publicUrlFromRequest(request, "/vereine"));
   }
 
   const admin = await prisma.user.findFirst({
@@ -53,7 +57,9 @@ export async function GET(request: Request) {
     select: { id: true },
   });
   if (!admin) {
-    return NextResponse.redirect(new URL(`/vereine/${clubId}`, request.url));
+    return NextResponse.redirect(
+      publicUrlFromRequest(request, `/vereine/${clubId}`),
+    );
   }
 
   const token = await createPlatformEnterToken({
