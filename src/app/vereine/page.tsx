@@ -3,7 +3,6 @@ import {
   platformLoginAction,
   platformLogoutAction,
   createClubAction,
-  openClubAdminAction,
   savePlatformMailAction,
 } from "@/app/actions/platform";
 import { ensurePlatformAdmin, getPlatformAdmin } from "@/lib/platform-auth";
@@ -196,14 +195,12 @@ export default async function ClubsPage({
                 >
                   Einstellungen
                 </a>
-                <form action={openClubAdminAction.bind(null, club.id)}>
-                  <button
-                    type="submit"
-                    className="inline-flex h-8 items-center rounded-md bg-primary px-3 text-sm text-primary-foreground"
-                  >
-                    Als Admin öffnen
-                  </button>
-                </form>
+                <a
+                  href={`/api/platform/open-club?clubId=${encodeURIComponent(club.id)}`}
+                  className="inline-flex h-8 items-center rounded-md bg-primary px-3 text-sm text-primary-foreground"
+                >
+                  Als Admin öffnen
+                </a>
                 <PlatformDeleteClubButton
                   clubId={club.id}
                   clubName={club.name}

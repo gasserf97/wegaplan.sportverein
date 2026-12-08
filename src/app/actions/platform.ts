@@ -8,19 +8,14 @@ import { encryptSecret } from "@/lib/club-secrets";
 import { issueEmailVerification } from "@/lib/email-verification";
 import {
   clearPlatformSession,
-  createPlatformEnterToken,
   getPlatformAdmin,
   loginPlatformAdmin,
   setPlatformSession,
 } from "@/lib/platform-auth";
 import { prisma } from "@/lib/prisma";
 import { incompleteProfilePlaceholders } from "@/lib/profile";
-import { platformDomain, supportsClubSubdomains } from "@/lib/host";
 import {
   clearClubHostCache,
-  clubPublicUrl,
-  platformBaseUrl,
-  requestHostHeader,
   runWithClub,
 } from "@/lib/tenant";
 import { sendClubSampleMails } from "@/lib/club-sample-mails";
@@ -33,16 +28,6 @@ import {
   allocateUniqueUsername,
   usernameCandidateFromEmail,
 } from "@/lib/username";
-
-function isUsablePublicOrigin(value: string) {
-  try {
-    const url = new URL(value);
-    const host = url.hostname.toLowerCase();
-    return host !== "0.0.0.0" && host !== "::" && host !== "[::]";
-  } catch {
-    return false;
-  }
-}
 
 export type PlatformState = { error: string } | null;
 
@@ -609,40 +594,6 @@ export async function resendClubAdminInviteForUserAction(input: {
     redirect(`/vereine/${club.id}?invite=error`);
   }
   redirect(`/vereine/${club.id}?invite=sent`);
-}
-
-export async function openClubAdminAction(clubId: string) {
-  const actor = await requirePlatform();
-  if (!actor) redirect("/vereine");
-  const club = await prisma.club.findUnique({
-    where: { id: clubId },
-    select: { slug: true, active: true },
-  });
-  if (!club?.active) redirect("/vereine");
-  const admin = await prisma.user.findFirst({
-    where: { clubId, role: "ADMIN" },
-    orderBy: { createdAt: "asc" },
-    select: { id: true },
-  });
-  if (!admin) redirect(`/vereine/${clubId}`);
-  const token = await createPlatformEnterToken({
-    userId: admin.id,
-    platformAdminId: actor.id,
-  });
-  const host = await requestHostHeader();
-  // Same-Host-Vorschau auf der Plattform-URL; mit Subdomain auf {slug}.{domain}.
-  // Nie Render-Bind-Adresse 0.0.0.0:10000 verwenden.
-  const preferred = supportsClubSubdomains()
-    ? clubPublicUrl(club.slug, host)
-    : await platformBaseUrl();
-  const fallbackDomain = platformDomain() || "wegaplan.onrender.com";
-  const origin = isUsablePublicOrigin(preferred)
-    ? preferred
-    : `https://${fallbackDomain}`;
-  const url = new URL("/api/platform/enter", origin);
-  url.searchParams.set("token", token);
-  url.searchParams.set("club", club.slug);
-  redirect(url.toString());
 }
 
 export async function savePlatformMailAction(
