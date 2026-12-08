@@ -60,16 +60,19 @@ export async function proxy(request: NextRequest) {
   const onPlatform = isPlatformHost(host);
   const showcase = isShowcaseMode();
 
-  // Marketing-Favicon auf der Betreiber-Domain (nicht Vereinslogo).
+  // Marketing-Favicon auf der Betreiber-Domain (nicht Vereinslogo / ASC-Fallback).
   if (
     request.method === "GET" &&
     onPlatform &&
-    (path === "/favicon.ico" || path === "/apple-touch-icon.png")
+    (path === "/favicon.ico" ||
+      path === "/apple-touch-icon.png" ||
+      path === "/apple-icon.png" ||
+      path.startsWith("/apple-icon"))
   ) {
     const target =
-      path === "/apple-touch-icon.png"
-        ? "/wegaclub-apple-touch-icon.png"
-        : "/wegaclub-favicon.ico";
+      path === "/favicon.ico"
+        ? "/wegaclub-favicon.ico"
+        : "/wegaclub-apple-touch-icon.png";
     return NextResponse.rewrite(new URL(target, request.url));
   }
 
@@ -169,5 +172,7 @@ export const config = {
   matcher: [
     "/((?!_next/static|_next/image|sw.js|manifest.webmanifest|.*\\..*).*)",
     "/favicon.ico",
+    "/apple-touch-icon.png",
+    "/apple-icon.png",
   ],
 };
