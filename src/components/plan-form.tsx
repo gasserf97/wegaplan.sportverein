@@ -458,11 +458,6 @@ export function PlanForm({
               Zusatzmitgliedschaft (z. B. Saisonkarte)
             </option>
           </select>
-          <p className="text-xs text-muted-foreground">
-            Mitgliedschaften schalten Kurse und Zusatzmitgliedschaften frei.
-            Zusatzmitgliedschaften können nur mit gültiger Mitgliedschaft
-            gekauft werden.
-          </p>
         </div>
         <div className="grid gap-2">
           <Label htmlFor="location">Ort (optional)</Label>
