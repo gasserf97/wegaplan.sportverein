@@ -399,7 +399,6 @@ export function CourseForm({
             ))}
           </select>
           <p className="text-xs text-muted-foreground">
-            Nur für den Superadmin. Nur Vereinsmitgliedschaften pro Kalenderjahr.
             Nach Bezahlung bleibt eine laufende Mitgliedschaft bis 31.12.
             bestehen; das Folgejahr wird ohne erneute Zahlung aktiviert. Ohne
             aktuelle Mitgliedschaft wird die Mitgliedschaft für das nächste
