@@ -17,7 +17,7 @@ export default async function NewPlanPage() {
       <h1 className="text-4xl">Neue Mitgliedschaft anlegen</h1>
       <p className="mt-2 mb-8 text-muted-foreground">
         Mitgliedschaften und Saisonkarten mit Preisplan für Erwachsene und
-        Kinder. Das Alter kommt aus dem Geburtsdatum im Konto.
+        Kinder.
       </p>
       <PlanForm sections={sections} />
       <Link href="/admin/abos" className="mt-6 inline-block text-sm underline">
