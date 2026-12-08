@@ -9,6 +9,7 @@ import {
   canViewMembersAdmin,
 } from "@/lib/permissions";
 import { currentClubModules } from "@/lib/club-modules";
+import { requestHidesDemoSectionAdmin } from "@/lib/showcase";
 import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 
 export default async function AdminLayout({
@@ -23,7 +24,7 @@ export default async function AdminLayout({
     redirect("/anmelden?next=/admin");
   }
 
-  const [courseAdmin, staffAdmin, membersView, tennisReporting, tennisCourts, modules] =
+  const [courseAdmin, staffAdmin, membersView, tennisReporting, tennisCourts, modules, hideSections] =
     await Promise.all([
       canAccessCourseAdmin(user),
       canAccessStaffAdmin(user),
@@ -31,6 +32,7 @@ export default async function AdminLayout({
       canAccessTennisReporting(user),
       hasAnyTennisCourt(),
       currentClubModules(),
+      requestHidesDemoSectionAdmin(),
     ]);
 
   if (!courseAdmin && !staffAdmin) {
@@ -83,9 +85,11 @@ export default async function AdminLayout({
               <AdminNavLink href="/admin/verein">
                 {t("nav.adminClub")}
               </AdminNavLink>
-              <AdminNavLink href="/admin/sektionen">
-                {t("nav.adminSections")}
-              </AdminNavLink>
+              {hideSections ? null : (
+                <AdminNavLink href="/admin/sektionen">
+                  {t("nav.adminSections")}
+                </AdminNavLink>
+              )}
               {modules.tennis ? (
                 <AdminNavLink href="/admin/tennisplaetze">
                   {t("nav.adminCourts")}

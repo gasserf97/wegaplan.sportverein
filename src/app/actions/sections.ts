@@ -5,6 +5,7 @@ import { z } from "zod";
 import { COURSE_ACCENTS, resolveAccent } from "@/lib/accents";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { requestHidesDemoSectionAdmin } from "@/lib/showcase";
 import { requireCurrentClubId } from "@/lib/tenant";
 import { formChecked } from "@/lib/form-draft";
 import { sectionListOrderBy } from "@/lib/section-order";
@@ -22,6 +23,11 @@ const sectionNameSchema = z
   .trim()
   .min(2, { error: "Name mindestens 2 Zeichen." })
   .max(80, { error: "Name höchstens 80 Zeichen." });
+
+async function rejectHiddenDemoSections(): Promise<ActionState | null> {
+  if (!(await requestHidesDemoSectionAdmin())) return null;
+  return { error: "Sektionen sind in der Demo nicht verfügbar." };
+}
 
 function revalidateSectionPaths() {
   revalidatePath("/admin/sektionen");
@@ -50,6 +56,8 @@ export async function createSectionAction(
 
   const admin = await requireAdmin();
   if (!admin) return sectionError("Nur Haupt-Administratoren.");
+  const hidden = await rejectHiddenDemoSections();
+  if (hidden) return hidden;
 
   const parsed = sectionNameSchema.safeParse(nameRaw);
   if (!parsed.success) {
@@ -90,6 +98,8 @@ export async function updateSectionNameAction(
 
   const admin = await requireAdmin();
   if (!admin) return sectionError("Nur Haupt-Administratoren.");
+  const hidden = await rejectHiddenDemoSections();
+  if (hidden) return hidden;
 
   const parsed = sectionNameSchema.safeParse(nameRaw);
   if (!parsed.success) {
@@ -123,6 +133,8 @@ export async function updateSectionAccentAction(
 ): Promise<ActionState> {
   const admin = await requireAdmin();
   if (!admin) return { error: "Nur Haupt-Administratoren." };
+  const hidden = await rejectHiddenDemoSections();
+  if (hidden) return hidden;
 
   const accent = resolveAccent(accentRaw);
   if (!(accent in COURSE_ACCENTS) || accent !== accentRaw) {
@@ -153,6 +165,8 @@ export async function updateSectionAccentAction(
 export async function deleteSectionAction(sectionId: string): Promise<ActionState> {
   const admin = await requireAdmin();
   if (!admin) return { error: "Nur Haupt-Administratoren." };
+  const hidden = await rejectHiddenDemoSections();
+  if (hidden) return hidden;
 
   const section = await prisma.section.findUnique({ where: { id: sectionId } });
   if (!section) return { error: "Sektion nicht gefunden." };
@@ -208,6 +222,8 @@ export async function moveSectionAction(
 ): Promise<ActionState> {
   const admin = await requireAdmin();
   if (!admin) return { error: "Nur Haupt-Administratoren." };
+  const hidden = await rejectHiddenDemoSections();
+  if (hidden) return hidden;
 
   const sections = await prisma.section.findMany({
     orderBy: sectionListOrderBy,
@@ -261,6 +277,8 @@ export async function updateSectionCreditAllowedAction(
 ): Promise<ActionState> {
   const admin = await requireAdmin();
   if (!admin) return { error: "Nur Haupt-Administratoren." };
+  const hidden = await rejectHiddenDemoSections();
+  if (hidden) return hidden;
 
   const section = await prisma.section.findUnique({
     where: { id: sectionId },

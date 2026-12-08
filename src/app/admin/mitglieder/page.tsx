@@ -19,6 +19,7 @@ import { prisma } from "@/lib/prisma";
 import { sectionListOrderBy } from "@/lib/section-order";
 import { aboFilterOptions } from "@/lib/staff-membership-filters";
 import { currentlyValidSubscriptionFilter } from "@/lib/subscriptions";
+import { requestHidesDemoSectionAdmin } from "@/lib/showcase";
 import { hasAnyTennisCourt } from "@/lib/tennis-availability";
 
 export const metadata: Metadata = { title: "Mitgliederverwaltung" };
@@ -36,7 +37,10 @@ function compareMembersByName(a: StaffMember, b: StaffMember) {
 export default async function MembersAdminPage() {
   const manager = await requireCourseManager();
   if (!manager) redirect("/admin");
-  const canEdit = await canAccessStaffAdmin(manager);
+  const [canEdit, hideSections] = await Promise.all([
+    canAccessStaffAdmin(manager),
+    requestHidesDemoSectionAdmin(),
+  ]);
 
   const now = new Date();
   const [users, sections, plans, showTennisMembership] = await Promise.all([
@@ -136,12 +140,14 @@ export default async function MembersAdminPage() {
               >
                 Excel exportieren
               </a>
-              <Link
-                href="/admin/sektionen"
-                className="inline-flex h-9 items-center justify-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
-              >
-                Sektionen verwalten
-              </Link>
+              {hideSections ? null : (
+                <Link
+                  href="/admin/sektionen"
+                  className="inline-flex h-9 items-center justify-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+                >
+                  Sektionen verwalten
+                </Link>
+              )}
             </>
           ) : null}
         </div>

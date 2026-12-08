@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   demoClubSlug,
+  hidesDemoSectionAdmin,
   isDemoPlatformHost,
   isShowcaseMode,
   legacyDemoRedirectUrl,
@@ -55,6 +56,13 @@ test("demo.wegaclub.com ist der Demo-Verein, www bleibt Marketing", () => {
     if (previousHost === undefined) delete process.env.RENDER_EXTERNAL_HOSTNAME;
     else process.env.RENDER_EXTERNAL_HOSTNAME = previousHost;
   }
+});
+
+test("Sektionsverwaltung bleibt nur beim Demo-Verein aus", () => {
+  assert.equal(hidesDemoSectionAdmin("demo"), true);
+  assert.equal(hidesDemoSectionAdmin(" Demo "), true);
+  assert.equal(hidesDemoSectionAdmin("lajen"), false);
+  assert.equal(hidesDemoSectionAdmin(""), false);
 });
 
 test("Demo-Slug aus Env oder Standard lajen", () => {

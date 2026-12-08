@@ -35,6 +35,17 @@ export function isDemoPlatformHost(host: string) {
   return normalizeHostHeader(host) === DEMO_PLATFORM_HOST;
 }
 
+/** Der Demo-Verein zeigt die Sektionsverwaltung nicht. Andere Vereine bleiben unverändert. */
+export function hidesDemoSectionAdmin(slug: string) {
+  return slug.trim().toLowerCase() === DEMO_PLATFORM_SLUG;
+}
+
+export async function requestHidesDemoSectionAdmin() {
+  const { resolveRequestHost } = await import("@/lib/tenant");
+  const resolved = await resolveRequestHost();
+  return resolved.kind === "club" && hidesDemoSectionAdmin(resolved.slug);
+}
+
 /**
  * Die alte Demo-Adresse zeigt auf denselben Verein wie demo.wegaclub.com.
  * Der Hostname selbst kann nicht auf den wegaplan-Dienst umgezogen werden.
