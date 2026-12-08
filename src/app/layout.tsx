@@ -21,6 +21,7 @@ import {
   resolveProfileGate,
 } from "@/lib/profile-gate";
 import { LocaleProvider } from "@/components/locale-provider";
+import { GoogleAnalytics } from "@/components/marketing/google-analytics";
 import { ClubEventBanner } from "@/components/club-event-banner";
 import { ImpersonationBanner } from "@/components/impersonation-banner";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
@@ -121,6 +122,7 @@ export default async function RootLayout({
         className={`${geistSans.variable} ${montserrat.variable} ${leagueSpartan.variable} h-full antialiased`}
       >
         <body className="min-h-full bg-background text-foreground">
+          <GoogleAnalytics />
           <LocaleProvider locale={locale}>{children}</LocaleProvider>
         </body>
       </html>

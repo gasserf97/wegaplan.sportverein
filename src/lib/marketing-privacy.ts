@@ -9,7 +9,7 @@ export function getMarketingPrivacyContent() {
   return {
     title: "Datenschutzerklärung",
     updatedLabel: "Stand",
-    updatedAt: "6. Dezember 2026",
+    updatedAt: "8. Dezember 2026",
     intro: [
       `Diese Datenschutzerklärung gilt für die öffentliche Website von ${MARKETING_BRAND} unter der Betreiber-Domain (z. B. www.wegaclub.com). Verantwortliche Stelle ist die ${MARKETING_COMPANY}.`,
       "Für die jeweilige Vereinsplattform (Subdomain oder eigene Domain eines Clubs) gilt die Datenschutzerklärung des jeweiligen Vereins.",
@@ -34,13 +34,20 @@ export function getMarketingPrivacyContent() {
         ],
       },
       {
-        heading: "4. Cookies",
+        heading: "4. Reichweitenmessung (Google Analytics)",
         paragraphs: [
-          "Auf der Marketing-Website setzen wir keine Tracking- oder Werbe-Cookies. Technisch notwendige Cookies können für den Betreiber-Login unter /vereine erforderlich sein.",
+          "Auf der Marketing-Website nutzen wir Google Analytics 4 (Google Ireland Limited / Google LLC), um die Nutzung der Website anonymisiert auszuwerten und unsere Angebote zu verbessern. Dabei können Cookies bzw. ähnliche Technologien gesetzt und Nutzungsdaten (z. B. gekürzte IP-Adresse, Seitenaufrufe, Gerät-/Browserinformationen) an Google übermittelt werden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an Reichweitenanalyse) bzw., soweit erforderlich, Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO.",
+          "Weitere Informationen: https://policies.google.com/privacy. Sie können die Erfassung durch Browser-Einstellungen oder das Google-Browser-Add-on zur Deaktivierung von Google Analytics einschränken.",
         ],
       },
       {
-        heading: "5. Ihre Rechte",
+        heading: "5. Cookies",
+        paragraphs: [
+          "Neben technisch notwendigen Cookies (z. B. für den Betreiber-Login unter /vereine) können im Rahmen von Google Analytics Analyse-Cookies gesetzt werden. Details siehe Abschnitt 4.",
+        ],
+      },
+      {
+        heading: "6. Ihre Rechte",
         paragraphs: [
           "Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen Verarbeitungen auf Basis berechtigter Interessen. Außerdem besteht ein Beschwerderecht bei einer Aufsichtsbehörde.",
         ],
