@@ -15,12 +15,14 @@ import { cn } from "@/lib/utils";
 import { requireAdmin } from "@/lib/auth";
 import { sectionListOrderBy } from "@/lib/section-order";
 import { prisma } from "@/lib/prisma";
+import { requestHidesDemoSectionAdmin } from "@/lib/showcase";
 
 export const metadata: Metadata = { title: "Sektionen" };
 
 export default async function SectionsAdminPage() {
   const admin = await requireAdmin();
   if (!admin) redirect("/admin");
+  if (await requestHidesDemoSectionAdmin()) redirect("/admin");
 
   const sections = await prisma.section.findMany({
     orderBy: sectionListOrderBy,
