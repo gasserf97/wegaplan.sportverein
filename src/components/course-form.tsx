@@ -294,8 +294,6 @@ export function CourseForm({
             Zum Beispiel Mittwoch, 19:30–21:00. Auf der Kurskarte steht dann
             „Mittwochs 19:30–21:00“. Sind Start- und Enddatum gesetzt, zeigt die
             Karte außerdem, wie viele Einheiten in diesem Zeitraum liegen.
-            Gebuchte Kurse erscheinen so auch im Kalender, ab jetzt bis zum
-            Enddatum. Vergangene Stunden kommen nicht dazu.
           </p>
         </fieldset>
         <div className="grid gap-2">
