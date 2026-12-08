@@ -230,8 +230,7 @@ export function PlanForm({
           ))}
         </select>
         <p className="text-xs text-muted-foreground">
-          Ordnet die Mitgliedschaft der Buchhaltung zu; Zahlung über die
-          Zahlungsdaten in den Vereinseinstellungen des Betreibers.
+          Auf das ausgewählte Bankkonto werden die Einnahmen gebucht.
         </p>
       </div>
       <div className="grid gap-2">
