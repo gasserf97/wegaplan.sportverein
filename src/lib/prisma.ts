@@ -187,6 +187,8 @@ function createPrisma() {
 
   const adapter = new PrismaPg({
     connectionString,
+    // node-pg hält sonst 10 Verbindungen offen.
+    max: 5,
     // node-pg validiert SSL strenger als der alte Rust-Engine; Render/Managed-PG
     // liefert oft Zertifikate, die sonst P1010 auslösen.
     ssl:
