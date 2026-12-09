@@ -32,6 +32,9 @@ services:
       # Zwei Arenen geben den Speicher frei, sobald die Datei fertig ist.
       - key: MALLOC_ARENA_MAX
         value: "2"
+      # Gemeinsamer Pool für alle Vereine auf diesem Dienst (nicht pro Verein).
+      - key: DATABASE_POOL_MAX
+        value: "20"
       - key: DATABASE_URL
         fromDatabase:
           name: wegaplan-db

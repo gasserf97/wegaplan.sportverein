@@ -179,6 +179,16 @@ function tenantOps(
   };
 }
 
+/** Parallele Verbindungen im Web-Prozess. Alle Vereine teilen diesen Pool. */
+function databasePoolMax() {
+  const raw = process.env.DATABASE_POOL_MAX?.trim();
+  if (raw) {
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  return 20;
+}
+
 function createPrisma() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
@@ -187,8 +197,9 @@ function createPrisma() {
 
   const adapter = new PrismaPg({
     connectionString,
-    // node-pg hält sonst 10 Verbindungen offen.
-    max: 5,
+    // Ein Pool für den ganzen Web-Prozess (alle Vereine). 20 hält genug
+    // parallele Anfragen, bleibt unter dem Render-Postgres-Limit (~100).
+    max: databasePoolMax(),
     // node-pg validiert SSL strenger als der alte Rust-Engine; Render/Managed-PG
     // liefert oft Zertifikate, die sonst P1010 auslösen.
     ssl:
