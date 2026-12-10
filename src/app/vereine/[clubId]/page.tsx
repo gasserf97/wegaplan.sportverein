@@ -222,7 +222,8 @@ export default async function ClubSettingsPage({
           Webhook in jedem dieser Konten:{" "}
           <code className="break-all text-foreground">{webhookUrl}</code>. Events:{" "}
           <code>checkout.session.completed</code>,{" "}
-          <code>checkout.session.expired</code>, <code>invoice.paid</code>.
+          <code>checkout.session.expired</code>,{" "}
+          <code>payment_intent.succeeded</code>, <code>invoice.paid</code>.
         </p>
         {club.sections.length === 0 ? (
           <p className="text-sm text-muted-foreground">

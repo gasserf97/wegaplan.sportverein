@@ -13,7 +13,11 @@ import {
   platformWebhookSecret,
   saveConnectAccount,
 } from "@/lib/stripe-connect";
-import { getStripeWithKey, stripeSubscriptionIdFromInvoice } from "@/lib/stripe";
+import {
+  findCheckoutSessionIdForPaymentIntent,
+  getStripeWithKey,
+  stripeSubscriptionIdFromInvoice,
+} from "@/lib/stripe";
 import { currentClubId, runWithClub } from "@/lib/tenant";
 import type Stripe from "stripe";
 
@@ -52,6 +56,21 @@ async function handleStripeEvent(event: Stripe.Event) {
     const session = event.data.object;
     if (session.id && (session.payment_status === "paid" || session.status === "complete")) {
       await fulfillStripeSession(session.id);
+    }
+  }
+
+  // Fallback: PaymentIntent war bezahlt, checkout.session.completed kam nicht an.
+  // Dieselbe Bestätigungslogik wie der manuelle session_id=cs_…-Link.
+  if (event.type === "payment_intent.succeeded") {
+    const intent = event.data.object as Stripe.PaymentIntent;
+    if (intent.id) {
+      const sessionId = await findCheckoutSessionIdForPaymentIntent(
+        intent.id,
+        event.account,
+      );
+      if (sessionId) {
+        await fulfillStripeSession(sessionId);
+      }
     }
   }
 
