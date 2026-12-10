@@ -157,6 +157,74 @@ export async function withStripeAccounts<T>(
     : new Error("Stripe-Ressource in keinem Konto gefunden.");
 }
 
+type StripeCheckoutListClient = {
+  checkout: {
+    sessions: {
+      list: (params: {
+        payment_intent: string;
+        limit: number;
+      }) => Promise<{ data: Array<{ id?: string | null }> }>;
+    };
+  };
+};
+
+/**
+ * Checkout-Session (cs_…) in einer Client-Liste suchen.
+ * Leere Treffer → nächstes Konto; falsches Konto → überspringen.
+ */
+export async function checkoutSessionIdFromStripeClients(
+  paymentIntentId: string,
+  clients: StripeCheckoutListClient[],
+): Promise<string | null> {
+  const intentId = cleanStripeEnv(paymentIntentId);
+  if (!intentId || clients.length === 0) return null;
+
+  const seen = new Set<StripeCheckoutListClient>();
+  for (const stripe of clients) {
+    if (seen.has(stripe)) continue;
+    seen.add(stripe);
+    try {
+      const listed = await stripe.checkout.sessions.list({
+        payment_intent: intentId,
+        limit: 1,
+      });
+      const sessionId = listed.data[0]?.id?.trim() ?? "";
+      if (sessionId) return sessionId;
+    } catch (error) {
+      if (isWrongStripeAccountError(error)) continue;
+      throw error;
+    }
+  }
+  return null;
+}
+
+/**
+ * Checkout-Session (cs_…) zu einem PaymentIntent finden.
+ * Durchsucht Connect- und Legacy-Konten; optional zuerst das Event-Konto.
+ */
+export async function findCheckoutSessionIdForPaymentIntent(
+  paymentIntentId: string,
+  preferredStripeAccount?: string | null,
+): Promise<string | null> {
+  const intentId = cleanStripeEnv(paymentIntentId);
+  if (!intentId) return null;
+
+  const {
+    getConnectClient,
+    platformStripeSecret,
+    stripeClientsForLookup,
+  } = await import("@/lib/stripe-connect");
+
+  const clients: Stripe[] = [];
+  const preferred = cleanStripeEnv(preferredStripeAccount);
+  if (preferred && platformStripeSecret()) {
+    clients.push(getConnectClient(preferred));
+  }
+  clients.push(...(await stripeClientsForLookup()));
+
+  return checkoutSessionIdFromStripeClients(intentId, clients);
+}
+
 /** Falsches Konto, ungültiger Key oder unbekannte Resource → nächsten Key versuchen. */
 export function isWrongStripeAccountError(error: unknown) {
   const err = error as {
