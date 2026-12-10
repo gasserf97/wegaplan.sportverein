@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Seiten bleiben auf der Disk. Die zweite Kopie im Prozess (Standard 50 MB) entfällt.
+  cacheMaxMemorySize: 0,
   serverExternalPackages: [
     "@prisma/client",
     "@prisma/adapter-pg",
