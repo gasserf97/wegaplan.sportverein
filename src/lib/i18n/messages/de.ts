@@ -1296,14 +1296,14 @@ export const de = {
     tableServices: "Leistungen",
     tableReference: "Verwendungszweck",
     tableConfirmedBy: "Bestätigt von",
-    creditAccountsTitle: "Noch zu verbrauchendes Tennis-Guthaben",
+    creditAccountsTitle: "Noch zu verbrauchendes Guthaben",
     creditAccountsDesc:
-      "Dieses Guthaben gilt nur für Tennisplätze. Beträge aus Überweisungs-Stornos (Kurs/Fuhrpark) warten unter „Zurückzuweisende Überweisungen“ und sind bis zur Bestätigung nicht für Tennis buchbar. Kartenzahlungen werden direkt über Stripe erstattet.",
-    creditTotalAll: "Tennis-Guthaben gesamt",
-    personsWithCreditOne: "Person mit Tennis-Guthaben",
-    personsWithCreditMany: "Personen mit Tennis-Guthaben",
+      "Nur Sektionen mit aktiviertem Guthaben. Beträge aus Überweisungs-Stornos (Kurs/Fuhrpark) warten unter „Zurückzuweisende Überweisungen“ und sind bis zur Bestätigung nicht buchbar. Kartenzahlungen werden direkt über Stripe erstattet.",
+    creditTotalAll: "Guthaben gesamt",
+    personsWithCreditOne: "Person mit Guthaben",
+    personsWithCreditMany: "Personen mit Guthaben",
     creditAccountsEmpty:
-      "Derzeit liegt auf keinem Tennis-Guthaben-Konto ein Betrag.",
+      "Derzeit liegt auf keinem Guthaben-Konto ein Betrag.",
     creditAccountNoTransactions:
       "Noch keine Buchungen auf diesem Guthaben-Konto.",
   },

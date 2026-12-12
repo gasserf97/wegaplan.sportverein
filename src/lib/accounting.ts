@@ -163,12 +163,12 @@ export async function getAccountingAccess(userId: string) {
   const sections = access.isGlobalAdmin
     ? await prisma.section.findMany({
         orderBy: sectionListOrderBy,
-        select: { id: true, name: true },
+        select: { id: true, name: true, creditAllowed: true },
       })
     : await prisma.section.findMany({
         where: { id: { in: access.sectionAdminIds } },
         orderBy: sectionListOrderBy,
-        select: { id: true, name: true },
+        select: { id: true, name: true, creditAllowed: true },
       });
 
   return {

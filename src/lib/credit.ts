@@ -512,32 +512,45 @@ export async function getCreditTransactions(userId: string) {
   });
 }
 
-export async function loadCreditAccountsReport(): Promise<CreditAccountsReport> {
-  const users = await prisma.user.findMany({
-    where: { creditBalanceCents: { gt: 0 } },
-    orderBy: [{ creditBalanceCents: "desc" }, { name: "asc" }],
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      username: true,
-      creditBalanceCents: true,
-      creditTransactions: {
-        where: { sectionId: null },
-        orderBy: { createdAt: "desc" },
-        select: {
-          id: true,
-          amountCents: true,
-          kind: true,
-          description: true,
-          enrollmentId: true,
-          createdAt: true,
-        },
-      },
-    },
-  });
+export async function loadCreditAccountsReport(options?: {
+  /** Nur diese Sektionen; fehlt = alle Sektionen mit Guthaben. */
+  sectionIds?: string[];
+}): Promise<CreditAccountsReport> {
+  const sectionIds = options?.sectionIds?.filter(Boolean);
+  const sectionScope =
+    sectionIds && sectionIds.length > 0
+      ? { sectionId: { in: sectionIds } }
+      : { section: { creditAllowed: true } };
+
+  // Vereinsweites Guthaben (ohne Sektion) nur in der Gesamtansicht.
+  const users =
+    sectionIds && sectionIds.length > 0
+      ? []
+      : await prisma.user.findMany({
+          where: { creditBalanceCents: { gt: 0 } },
+          orderBy: [{ creditBalanceCents: "desc" }, { name: "asc" }],
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            username: true,
+            creditBalanceCents: true,
+            creditTransactions: {
+              where: { sectionId: null },
+              orderBy: { createdAt: "desc" },
+              select: {
+                id: true,
+                amountCents: true,
+                kind: true,
+                description: true,
+                enrollmentId: true,
+                createdAt: true,
+              },
+            },
+          },
+        });
   const sectionAccounts = await prisma.sectionCreditAccount.findMany({
-    where: { balanceCents: { gt: 0 } },
+    where: { balanceCents: { gt: 0 }, ...sectionScope },
     orderBy: [{ balanceCents: "desc" }, { user: { name: "asc" } }],
     select: {
       balanceCents: true,
