@@ -75,6 +75,8 @@ export type BankTransferRow = {
   creditAppliedCents: number;
   createdAt: Date;
   approvedAt: Date | null;
+  /** Admin-Name (oder System), sobald die Überweisung bestätigt ist. */
+  confirmedBy: string | null;
   pending: boolean;
   items: AccountingPayment[];
   approveKind: "course" | "subscription";
@@ -1076,6 +1078,13 @@ export async function loadAccountingReport(
         }
         return latest;
       }, null);
+      const confirmedByNames = [
+        ...new Set(
+          items
+            .map((item) => item.confirmedBy?.trim())
+            .filter((name): name is string => Boolean(name)),
+        ),
+      ];
       const first = items[0];
       const bookingCents = items.reduce((sum, item) => sum + item.amountCents, 0);
       const creditAppliedCents = items.reduce(
@@ -1095,6 +1104,8 @@ export async function loadAccountingReport(
           items[0].createdAt,
         ),
         approvedAt,
+        confirmedBy:
+          confirmedByNames.length > 0 ? confirmedByNames.join(", ") : null,
         pending,
         items,
         approveKind: first.approveKind ?? "course",

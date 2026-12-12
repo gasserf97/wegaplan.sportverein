@@ -561,96 +561,119 @@ function BankTransferTable({
         {t("accounting.bankTransfersEmpty")}
       </p>
     ) : (
-      <Table layout="fixed">
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-[5.5rem]">{t("accounting.tableDate")}</TableHead>
-            <TableHead className={tableCellTruncate}>
-              {t("accounting.tableReference")}
-            </TableHead>
-            <TableHead className={tableCellTruncate}>
-              {t("accounting.tableServices")}
-            </TableHead>
-            {showSection ? (
-              <TableHead className={`w-[6rem] ${tableCellTruncate}`}>
-                {t("accounting.tableSection")}
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="whitespace-nowrap">
+                {t("accounting.tableDate")}
               </TableHead>
-            ) : null}
-            <TableHead className="w-[5.25rem]">{t("accounting.tableStatus")}</TableHead>
-            <TableHead className="w-[4.75rem] text-right">
-              {t("accounting.tableAmount")}
-            </TableHead>
-            <TableHead className={tableHeadActions} />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={row.paymentReference}>
-              <TableCell>{formatShortDate(row.createdAt)}</TableCell>
-              <TableCell
-                className={`font-mono text-xs ${tableCellTruncate}`}
-                title={row.paymentReference}
-              >
-                {row.paymentReference}
-              </TableCell>
-              <TableCell>
-                <ul className="grid gap-0.5 text-xs">
-                  {row.items.map((item) => (
-                    <li
-                      key={item.id}
-                      className={tableCellTruncate}
-                      title={`${paymentPersonLabel(item.memberName, item.payerName, t)} – ${item.title}`}
-                    >
-                      {paymentPersonLabel(item.memberName, item.payerName, t)} –{" "}
-                      {item.title}
-                    </li>
-                  ))}
-                </ul>
-              </TableCell>
+              <TableHead className="whitespace-nowrap">
+                {t("accounting.tableReference")}
+              </TableHead>
+              <TableHead>{t("accounting.tableServices")}</TableHead>
               {showSection ? (
-                <TableCell className={tableCellTruncate}>
-                  {[...new Set(row.items.map((item) => item.sectionName))].join(
-                    ", ",
-                  )}
-                </TableCell>
+                <TableHead className="whitespace-nowrap">
+                  {t("accounting.tableSection")}
+                </TableHead>
               ) : null}
-              <TableCell className="text-xs">
-                {row.pending
-                  ? t("accounting.statusPending")
-                  : t("accounting.statusPaid")}
-              </TableCell>
-              <TableCell className="text-right text-xs whitespace-nowrap">
-                <p>{formatEuro(row.amountCents)}</p>
-                {row.creditAppliedCents > 0 ? (
-                  <p
-                    className="mt-0.5 text-[0.65rem] text-muted-foreground"
-                    title={t("accounting.bankTransferCreditNote", {
-                      booking: formatEuro(row.bookingCents),
-                      credit: formatEuro(row.creditAppliedCents),
-                    })}
-                  >
-                    {t("accounting.bankTransferCreditHint", {
-                      credit: formatEuro(row.creditAppliedCents),
-                    })}
-                  </p>
-                ) : null}
-              </TableCell>
-              <TableCell className={tableCellActions}>
-                {row.pending && row.approveId ? (
-                  <ApproveBankTransferButton
-                    kind={row.approveKind}
-                    id={row.approveId}
-                  />
-                ) : row.approvedAt ? (
-                  <span className="text-xs text-muted-foreground">
-                    {formatShortDate(row.approvedAt)}
-                  </span>
-                ) : null}
-              </TableCell>
+              <TableHead className="whitespace-nowrap">
+                {t("accounting.tableStatus")}
+              </TableHead>
+              <TableHead className="whitespace-nowrap text-right">
+                {t("accounting.tableAmount")}
+              </TableHead>
+              <TableHead className="whitespace-nowrap">
+                {t("accounting.tableConfirmedBy")}
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {rows.map((row) => {
+              const sectionLabel = [
+                ...new Set(row.items.map((item) => item.sectionName)),
+              ].join(", ");
+              return (
+                <TableRow key={row.paymentReference}>
+                  <TableCell className="align-top text-xs whitespace-nowrap">
+                    {formatShortDate(row.createdAt)}
+                  </TableCell>
+                  <TableCell
+                    className="align-top font-mono text-xs whitespace-nowrap"
+                    title={row.paymentReference}
+                  >
+                    {row.paymentReference}
+                  </TableCell>
+                  <TableCell className="align-top">
+                    <ul className="grid gap-0.5 text-xs">
+                      {row.items.map((item) => {
+                        const label = `${paymentPersonLabel(item.memberName, item.payerName, t)} – ${item.title}`;
+                        return (
+                          <li key={item.id} className="break-words" title={label}>
+                            {label}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </TableCell>
+                  {showSection ? (
+                    <TableCell
+                      className="align-top text-xs break-words"
+                      title={sectionLabel}
+                    >
+                      {sectionLabel}
+                    </TableCell>
+                  ) : null}
+                  <TableCell className="align-top text-xs whitespace-nowrap">
+                    {row.pending
+                      ? t("accounting.statusPending")
+                      : t("accounting.statusPaid")}
+                  </TableCell>
+                  <TableCell className="align-top text-right text-xs whitespace-nowrap">
+                    <p>{formatEuro(row.amountCents)}</p>
+                    {row.creditAppliedCents > 0 ? (
+                      <p
+                        className="mt-0.5 text-[0.65rem] text-muted-foreground"
+                        title={t("accounting.bankTransferCreditNote", {
+                          booking: formatEuro(row.bookingCents),
+                          credit: formatEuro(row.creditAppliedCents),
+                        })}
+                      >
+                        {t("accounting.bankTransferCreditHint", {
+                          credit: formatEuro(row.creditAppliedCents),
+                        })}
+                      </p>
+                    ) : null}
+                  </TableCell>
+                  <TableCell className="align-top text-xs">
+                    {row.pending && row.approveId ? (
+                      <ApproveBankTransferButton
+                        kind={row.approveKind}
+                        id={row.approveId}
+                      />
+                    ) : row.approvedAt || row.confirmedBy ? (
+                      <div className="grid gap-0.5">
+                        {row.confirmedBy ? (
+                          <p className="font-medium break-words">
+                            {row.confirmedBy}
+                          </p>
+                        ) : null}
+                        {row.approvedAt ? (
+                          <p className="text-muted-foreground whitespace-nowrap">
+                            {formatShortDate(row.approvedAt)}
+                          </p>
+                        ) : null}
+                      </div>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
     );
 
   if (collapsible) {
