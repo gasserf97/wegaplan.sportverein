@@ -32,6 +32,7 @@ import { getServerI18n } from "@/lib/i18n";
 import { canManageCourse } from "@/lib/permissions";
 import { coursePriceSummary } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
+import { registrationContactPhone } from "@/lib/registration-contact";
 import { registrationPaymentLabel } from "@/lib/registration-payment";
 import { cn } from "@/lib/utils";
 
@@ -72,8 +73,8 @@ export default async function CourseEnrollmentsAdminPage({
     },
     orderBy: { createdAt: "desc" },
     include: {
-      user: { select: { name: true, email: true } },
-      purchasedBy: { select: { name: true } },
+      user: { select: { name: true, email: true, phone: true, birthDate: true } },
+      purchasedBy: { select: { name: true, phone: true } },
       documents: true,
     },
   });
@@ -188,6 +189,7 @@ export default async function CourseEnrollmentsAdminPage({
               <TableRow>
                 <TableHead>Teilnehmer</TableHead>
                 <TableHead className={tableCellTruncate}>Gebucht von</TableHead>
+                <TableHead className="whitespace-nowrap">{t("common.phone")}</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>{t("admin.tablePayment")}</TableHead>
                 <TableHead>Bestätigung</TableHead>
@@ -236,6 +238,13 @@ export default async function CourseEnrollmentsAdminPage({
                     </TableCell>
                     <TableCell className={tableCellTruncate}>
                       {item.purchasedBy?.name ?? "—"}
+                    </TableCell>
+                    <TableCell className="text-sm whitespace-nowrap">
+                      {registrationContactPhone({
+                        birthDate: item.user.birthDate,
+                        phone: item.user.phone,
+                        purchasedByPhone: item.purchasedBy?.phone,
+                      }) ?? "—"}
                     </TableCell>
                     <TableCell>
                       <Badge
