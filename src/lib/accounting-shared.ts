@@ -1,7 +1,21 @@
 export const ALL_SECTIONS = "alle";
 export const ALL_TIME = "alle";
 
-export type AccountingSection = { id: string; name: string };
+export type AccountingSection = {
+  id: string;
+  name: string;
+  /** Sektion darf Guthaben führen (Admin → Sektionen). */
+  creditAllowed: boolean;
+};
+
+/** Guthaben-Block in der Buchhaltung: gefilterte Sektion oder mind. eine erlaubte. */
+export function shouldShowCreditAccounts(input: {
+  selectedSection: AccountingSection | null;
+  sections: AccountingSection[];
+}) {
+  if (input.selectedSection) return input.selectedSection.creditAllowed;
+  return input.sections.some((section) => section.creditAllowed);
+}
 
 export const ACCOUNTING_PERIOD_KEYS = [
   "alle",

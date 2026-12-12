@@ -38,6 +38,7 @@ import {
   type BankTransferRow,
   type PendingRefundAccountingRow,
 } from "@/lib/accounting";
+import { shouldShowCreditAccounts } from "@/lib/accounting-shared";
 
 import { loadCreditAccountsReport } from "@/lib/credit";
 import { hasAnyTennisCourt } from "@/lib/tennis-availability";
@@ -77,16 +78,15 @@ export default async function AccountingPage({
     report.selectedKey === ALL_SECTIONS
       ? null
       : report.sections.find((section) => section.id === report.selectedKey);
-  const showTennisCredit =
-    tennisCourts &&
-    ((report.isGlobalAdmin && report.selectedKey === ALL_SECTIONS) ||
-      selectedSection?.name === "Tennis" ||
-      (report.selectedKey === ALL_SECTIONS &&
-        report.sections.length === 1 &&
-        report.sections[0]?.name === "Tennis"));
+  const showCreditAccounts = shouldShowCreditAccounts({
+    selectedSection: selectedSection ?? null,
+    sections: report.sections,
+  });
 
-  const creditReport = showTennisCredit
-    ? await loadCreditAccountsReport()
+  const creditReport = showCreditAccounts
+    ? await loadCreditAccountsReport(
+        selectedSection ? { sectionIds: [selectedSection.id] } : undefined,
+      )
     : null;
 
   const combinedLabel =
