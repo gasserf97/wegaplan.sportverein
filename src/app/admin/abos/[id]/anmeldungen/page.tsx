@@ -38,6 +38,7 @@ import {
   type DocumentRequirement,
 } from "@/lib/plan-documents";
 import { prisma } from "@/lib/prisma";
+import { registrationContactPhone } from "@/lib/registration-contact";
 import { registrationPaymentLabel } from "@/lib/registration-payment";
 import { isSubscriptionCheckedOff } from "@/lib/subscription-checkoff";
 import {
@@ -67,9 +68,15 @@ type EnrollmentRow = {
   paidCents: number | null;
   bankTransferApprovedAt: Date | null;
   stripeSessionId: string | null;
-  user: { id: string; name: string; email: string };
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    phone: string;
+    birthDate: Date;
+  };
   answersByQuestionId: Map<string, string>;
-  purchasedBy: { name: string } | null;
+  purchasedBy: { name: string; phone: string } | null;
   payments: Array<{ amountCents: number; source: string }>;
   checkedOffAt: Date | null;
   checkedOffPeriodEnd: Date | null;
@@ -140,8 +147,16 @@ export default async function PlanEnrollmentsAdminPage({
 
   const now = new Date();
   const include = {
-    user: { select: { id: true, name: true, email: true } },
-    purchasedBy: { select: { name: true } },
+    user: {
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        birthDate: true,
+      },
+    },
+    purchasedBy: { select: { name: true, phone: true } },
     checkedOffBy: { select: { name: true } },
     documents: {
       select: {
@@ -382,6 +397,9 @@ function EnrollmentTable({
             <TableHead className={tableCellTruncate}>
               {t("admin.tableBookedBy")}
             </TableHead>
+            <TableHead className="whitespace-nowrap">
+              {t("common.phone")}
+            </TableHead>
             <TableHead>{t("admin.tableStatus")}</TableHead>
             <TableHead>{t("admin.tablePayment")}</TableHead>
             <TableHead>{t("admin.tableAutoRenew")}</TableHead>
@@ -465,6 +483,13 @@ function EnrollmentTable({
                 </TableCell>
                 <TableCell className={tableCellTruncate}>
                   {item.purchasedBy?.name ?? "—"}
+                </TableCell>
+                <TableCell className="text-sm whitespace-nowrap">
+                  {registrationContactPhone({
+                    birthDate: item.user.birthDate,
+                    phone: item.user.phone,
+                    purchasedByPhone: item.purchasedBy?.phone,
+                  }) ?? "—"}
                 </TableCell>
                 <TableCell>
                   <Badge variant={settled && valid ? "default" : "secondary"}>
